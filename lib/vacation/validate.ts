@@ -1,6 +1,6 @@
 // [fork] Urlaub: request body parsing and pure rule checks (SPEC 12.43 points 1, 5).
-import { MAX_NOTE_LENGTH, MAX_VACATION_DAYS, type DateRange, type VacationAction, type VacationErrorCode } from "@/lib/vacation/types";
-import { overlaps, rangeDays } from "@/lib/vacation/dates";
+import { MAX_NOTE_LENGTH, MAX_VACATION_DAYS, type DateRange, type VacationAction, type VacationErrorCode, type VacationSpan } from "@/lib/vacation/types";
+import { rangeDays, spansOverlap } from "@/lib/vacation/dates";
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; error: VacationErrorCode };
 
@@ -21,28 +21,39 @@ export function parseNote(value: unknown, required: boolean): Parsed<string | nu
   return { ok: true, value: note.length > 0 ? note : null };
 }
 
-export function parseRangeBody(body: unknown): Parsed<{ startDate: string; endDate: string; note: string | null }> {
+// [fork] SPEC 12.46: HH:MM, 24 hours.
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+type RangeBody = { startDate: string; endDate: string; startTime: string | null; endTime: string | null; note: string | null };
+
+export function parseRangeBody(body: unknown): Parsed<RangeBody> {
   if (typeof body !== "object" || body === null) return { ok: false, error: "invalid" };
-  const { startDate, endDate, note } = body as Record<string, unknown>;
+  const { startDate, endDate, startTime, endTime, note } = body as Record<string, unknown>;
   if (!isDate(startDate) || !isDate(endDate) || startDate > endDate) return { ok: false, error: "invalid" };
   const parsedNote = parseNote(note, false);
   if (!parsedNote.ok) return parsedNote;
-  return { ok: true, value: { startDate, endDate, note: parsedNote.value } };
+  const noTime = (startTime === undefined || startTime === null) && (endTime === undefined || endTime === null);
+  if (noTime) return { ok: true, value: { startDate, endDate, startTime: null, endTime: null, note: parsedNote.value } };
+  // SPEC 12.46: a timed absence is one day with both times, start before end.
+  if (typeof startTime !== "string" || typeof endTime !== "string" || !TIME.test(startTime) || !TIME.test(endTime) || startTime >= endTime || startDate !== endDate) {
+    return { ok: false, error: "invalidTime" };
+  }
+  return { ok: true, value: { startDate, endDate, startTime, endTime, note: parsedNote.value } };
 }
 
-function shapeError(range: DateRange, blocking: DateRange[]): VacationErrorCode | null {
+function shapeError(range: VacationSpan, blocking: VacationSpan[]): VacationErrorCode | null {
   if (rangeDays(range) > MAX_VACATION_DAYS) return "tooLong";
-  if (blocking.some((b) => overlaps(b, range))) return "overlap";
+  if (blocking.some((b) => spansOverlap(b, range))) return "overlap";
   return null;
 }
 
-export function checkNewRange(range: DateRange, today: string, blocking: DateRange[]): VacationErrorCode | null {
+export function checkNewRange(range: VacationSpan, today: string, blocking: VacationSpan[]): VacationErrorCode | null {
   if (range.from <= today) return "begun";
   return shapeError(range, blocking);
 }
 
 /** Begun days are immutable: a running vacation keeps its start and ends today at the earliest. */
-export function checkChange(current: DateRange, next: DateRange, today: string, blocking: DateRange[]): VacationErrorCode | null {
+export function checkChange(current: DateRange, next: VacationSpan, today: string, blocking: VacationSpan[]): VacationErrorCode | null {
   if (current.to < today) return "begun";
   if (current.from <= today) {
     if (next.from !== current.from || next.to < today) return "begun";
@@ -72,14 +83,14 @@ export function parsePreviewAction(body: unknown): Parsed<VacationAction> {
       const range = parseRangeBody(a);
       if (!userId) return { ok: false, error: "invalid" };
       if (!range.ok) return range;
-      return { ok: true, value: { kind: "enter", userId, startDate: range.value.startDate, endDate: range.value.endDate } };
+      return { ok: true, value: { kind: "enter", userId, startDate: range.value.startDate, endDate: range.value.endDate, startTime: range.value.startTime, endTime: range.value.endTime } };
     }
     case "change": {
       const vacationId = idOf(a.vacationId);
       const range = parseRangeBody(a);
       if (!vacationId) return { ok: false, error: "invalid" };
       if (!range.ok) return range;
-      return { ok: true, value: { kind: "change", vacationId, startDate: range.value.startDate, endDate: range.value.endDate } };
+      return { ok: true, value: { kind: "change", vacationId, startDate: range.value.startDate, endDate: range.value.endDate, startTime: range.value.startTime, endTime: range.value.endTime } };
     }
     case "approve":
     case "cancel": {

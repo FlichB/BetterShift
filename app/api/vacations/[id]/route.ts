@@ -20,7 +20,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     if (denied) return denied;
     const range = parseRangeBody(await readJson(request));
     if (!range.ok) return vacationError(range.error);
-    const updated = await changeVacation(id, { startDate: range.value.startDate, endDate: range.value.endDate }, session.userId, new Date());
+    const updated = await changeVacation(id, { startDate: range.value.startDate, endDate: range.value.endDate, startTime: range.value.startTime, endTime: range.value.endTime }, session.userId, new Date());
     await logVacationAction("vacation.changed", session.userId, updated, request, { previousStart: row.startDate, previousEnd: row.endDate });
     outlookWorker.kick();
     return NextResponse.json(updated);

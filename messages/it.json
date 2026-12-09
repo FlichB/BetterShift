@@ -2007,6 +2007,7 @@
       "forbidden": "Non hai il permesso di farlo.",
       "invalid": "Controlla i dati inseriti.",
       "reasonRequired": "Indica un motivo.",
+      "invalidTime": "Per «parte del giorno» indica un giorno e un orario da–a (inizio prima della fine).",
       "tooLong": "Le ferie possono durare al massimo 366 giorni.",
       "notEligible": "Solo i membri di un calendario con ferie possono avere ferie.",
       "begun": "I giorni passati e oggi non possono più essere modificati.",

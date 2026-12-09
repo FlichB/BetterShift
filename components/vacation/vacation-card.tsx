@@ -22,6 +22,8 @@ function vacationErrorText(t: T, code: string): string | null {
       return t("vacation.errors.forbidden");
     case "invalid":
       return t("vacation.errors.invalid");
+    case "invalidTime":
+      return t("vacation.errors.invalidTime");
     case "reasonRequired":
       return t("vacation.errors.reasonRequired");
     case "tooLong":

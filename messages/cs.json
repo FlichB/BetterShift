@@ -2007,6 +2007,7 @@
       "forbidden": "K tomu nemáš oprávnění.",
       "invalid": "Zkontroluj zadané údaje.",
       "reasonRequired": "Uveď prosím důvod.",
+      "invalidTime": "Pro „část dne“ zadej jeden den a čas od–do (začátek před koncem).",
       "tooLong": "Dovolená může trvat nejvýše 366 dní.",
       "notEligible": "Dovolenou mohou mít jen členové kalendáře s dovolenou.",
       "begun": "Minulé dny a dnešek už nelze měnit.",

@@ -2007,6 +2007,7 @@
       "forbidden": "No tienes permiso para hacer eso.",
       "invalid": "Revisa los datos introducidos.",
       "reasonRequired": "Indica un motivo.",
+      "invalidTime": "Para «parte del día» indica un día y una hora desde–hasta (inicio antes del fin).",
       "tooLong": "Unas vacaciones pueden durar como máximo 366 días.",
       "notEligible": "Solo los miembros de un calendario con vacaciones pueden tener vacaciones.",
       "begun": "Los días pasados y el día de hoy ya no se pueden modificar.",

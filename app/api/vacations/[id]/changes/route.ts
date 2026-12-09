@@ -22,18 +22,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     let startDate: string | undefined;
     let endDate: string | undefined;
+    let startTime: string | null = null;
+    let endTime: string | null = null;
     let note: string | null;
     if (kind === "change") {
       const range = parseRangeBody(raw);
       if (!range.ok) return vacationError(range.error);
-      ({ startDate, endDate, note } = range.value);
+      ({ startDate, endDate, startTime, endTime, note } = range.value);
     } else {
       const parsed = parseNote(raw.note, false);
       if (!parsed.ok) return vacationError(parsed.error);
       note = parsed.value;
     }
 
-    const change = await requestChange(id, session.userId, { kind, startDate, endDate, note }, new Date());
+    const change = await requestChange(id, session.userId, { kind, startDate, endDate, startTime, endTime, note }, new Date());
     const vacation = db.select().from(vacations).where(eq(vacations.id, id)).get();
     if (vacation) await logVacationAction("vacation.change_requested", session.userId, vacation, request, { changeKind: kind, note });
     outlookWorker.kick();

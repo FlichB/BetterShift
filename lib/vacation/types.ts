@@ -26,7 +26,8 @@ export type VacationErrorCode =
   | "wrongStatus"
   | "changePending"
   | "rotationUnavailable"
-  | "reasonRequired";
+  | "reasonRequired"
+  | "invalidTime";
 
 export const MAX_VACATION_DAYS = 366;
 export const MAX_NOTE_LENGTH = 500;
@@ -37,11 +38,17 @@ export interface DateRange {
   to: string;
 }
 
+/** A vacation's span: whole days, or one day from startTime to endTime (SPEC 12.46). */
+export interface VacationSpan extends DateRange {
+  startTime: string | null;
+  endTime: string | null;
+}
+
 /** The actions that change approved vacations; each one previews and replans. */
 export type VacationAction =
   | { kind: "approve"; vacationId: string }
-  | { kind: "enter"; userId: string; startDate: string; endDate: string }
-  | { kind: "change"; vacationId: string; startDate: string; endDate: string }
+  | { kind: "enter"; userId: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null }
+  | { kind: "change"; vacationId: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null }
   | { kind: "cancel"; vacationId: string }
   | { kind: "approveChange"; changeId: string };
 
@@ -50,6 +57,8 @@ export interface VacationChangeView {
   kind: ChangeKind;
   startDate: string | null;
   endDate: string | null;
+  startTime: string | null;
+  endTime: string | null;
   note: string | null;
   status: ChangeStatus;
   decisionNote: string | null;
@@ -60,6 +69,8 @@ export interface VacationView {
   user: { id: string; name: string };
   startDate: string;
   endDate: string;
+  startTime: string | null;
+  endTime: string | null;
   note: string | null;
   status: VacationStatus;
   decisionNote: string | null;

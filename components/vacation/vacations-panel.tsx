@@ -131,13 +131,13 @@ export function VacationsPanel() {
       );
     } else if (mode === "enter" && userId) {
       setPreview({
-        action: { kind: "enter", userId, startDate, endDate },
+        action: { kind: "enter", userId, startDate, endDate, startTime: null, endTime: null },
         confirmText: t("vacation.enter"),
         run: () => m.enter.mutate({ userId, startDate, endDate, note }, done(t("vacation.done.entered"), closeSheet)),
       });
     } else if (mode === "change" && vacation) {
       setPreview({
-        action: { kind: "change", vacationId: vacation.id, startDate, endDate },
+        action: { kind: "change", vacationId: vacation.id, startDate, endDate, startTime: null, endTime: null },
         confirmText: t("vacation.actions.edit"),
         run: () => m.change.mutate({ id: vacation.id, startDate, endDate }, done(t("vacation.done.changed"), closeSheet)),
       });

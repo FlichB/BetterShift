@@ -46,7 +46,7 @@ describe("previewAction", () => {
   it("attaches the gaps to the rotation", async () => {
     const s = await setup();
     db.insert(vacations).values({ userId: s.m2, startDate: "2027-01-12", endDate: "2027-01-12", status: "approved", requestedBy: s.m2 }).run();
-    const preview = await previewAction({ kind: "enter", userId: s.m0, startDate: WEEK.from, endDate: WEEK.to }, now);
+    const preview = await previewAction({ kind: "enter", userId: s.m0, startDate: WEEK.from, endDate: WEEK.to, startTime: null, endTime: null }, now);
     expect(preview.rotations[0].staffing).toEqual([{ rotationId: s.rotation.id, rotationName: "Samstagsdienst", date: "2027-01-12", present: 5, minimum: 6 }]);
   });
 });

@@ -2007,6 +2007,7 @@
       "forbidden": "Tu n'as pas l'autorisation de faire cela.",
       "invalid": "Vérifie tes saisies.",
       "reasonRequired": "Indique un motif.",
+      "invalidTime": "Pour « partie de la journée », indique un jour et une heure de–à (début avant fin).",
       "tooLong": "Un congé peut durer 366 jours au maximum.",
       "notEligible": "Seuls les membres d'un calendrier avec congés peuvent avoir des congés.",
       "begun": "Les jours passés et aujourd'hui ne peuvent plus être modifiés.",

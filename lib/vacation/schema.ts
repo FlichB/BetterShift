@@ -17,6 +17,9 @@ export const vacations = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     startDate: text("start_date").notNull(),
     endDate: text("end_date").notNull(),
+    // [fork] SPEC 12.46: both null = whole days; otherwise one day from startTime to endTime (HH:MM).
+    startTime: text("start_time"),
+    endTime: text("end_time"),
     note: text("note"),
     status: text("status").$type<VacationStatus>().notNull(),
     requestedBy: text("requested_by").references(() => user.id, { onDelete: "set null" }),
@@ -46,6 +49,9 @@ export const vacationChanges = sqliteTable(
     kind: text("kind").$type<ChangeKind>().notNull(),
     startDate: text("start_date"),
     endDate: text("end_date"),
+    // [fork] SPEC 12.46: both null = whole days; otherwise one day from startTime to endTime (HH:MM).
+    startTime: text("start_time"),
+    endTime: text("end_time"),
     note: text("note"),
     status: text("status").$type<ChangeStatus>().notNull(),
     requestedBy: text("requested_by").references(() => user.id, { onDelete: "set null" }),

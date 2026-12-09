@@ -17,7 +17,8 @@ import { checkCancel, checkChange, checkNewRange } from "@/lib/vacation/validate
 
 export { VacationServiceError };
 
-type RangeBody = { startDate: string; endDate: string; note: string | null };
+// Times are optional until Task 2 of SPEC 12.46 threads them through every caller; missing = whole days.
+type RangeBody = { startDate: string; endDate: string; startTime?: string | null; endTime?: string | null; note: string | null };
 const fail = (code: ConstructorParameters<typeof VacationServiceError>[0]): never => {
   throw new VacationServiceError(code);
 };
@@ -39,7 +40,7 @@ function reload(id: string): Vacation {
 
 export async function requestVacation(userId: string, body: RangeBody, now: Date): Promise<Vacation> {
   if (!canRequestVacation(userId)) fail("notEligible");
-  const range = { from: body.startDate, to: body.endDate };
+  const range = { from: body.startDate, to: body.endDate, startTime: body.startTime ?? null, endTime: body.endTime ?? null };
   const error = checkNewRange(range, today(now), blockingRanges(db, userId));
   if (error) fail(error);
   return db.transaction((tx) => {
@@ -75,12 +76,12 @@ export async function approveVacation(id: string, actorId: string, now: Date): P
   const v = loadVacation(id);
   if (v.status !== "pending") fail("wrongStatus");
   // Re-check: another vacation may have been approved since the request.
-  const error = checkNewRange({ from: v.startDate, to: v.endDate }, today(now), blockingRanges(db, v.userId, { vacationId: id }));
+  const error = checkNewRange({ from: v.startDate, to: v.endDate, startTime: v.startTime, endTime: v.endTime }, today(now), blockingRanges(db, v.userId, { vacationId: id }));
   if (error) fail(error);
   const { changedFrom } = resolveAction(db, { kind: "approve", vacationId: id }, today(now));
   await runWithReplan(v.userId, changedFrom, actorId, now, (tx) => {
     ensureChanged(tx.update(vacations).set({ status: "approved", decidedBy: actorId, decidedAt: now, updatedAt: now }).where(and(eq(vacations.id, id), eq(vacations.status, "pending"))).run());
-    const late = checkNewRange({ from: v.startDate, to: v.endDate }, today(now), blockingRanges(tx, v.userId, { vacationId: id }));
+    const late = checkNewRange({ from: v.startDate, to: v.endDate, startTime: v.startTime, endTime: v.endTime }, today(now), blockingRanges(tx, v.userId, { vacationId: id }));
     if (late) fail(late);
     enqueueVacation(tx, "vacation_approved", id, actorId, now);
   });
@@ -89,11 +90,11 @@ export async function approveVacation(id: string, actorId: string, now: Date): P
 
 export async function enterVacation(userId: string, body: RangeBody, actorId: string, now: Date): Promise<Vacation> {
   if (!canRequestVacation(userId)) fail("notEligible");
-  const error = checkNewRange({ from: body.startDate, to: body.endDate }, today(now), blockingRanges(db, userId));
+  const error = checkNewRange({ from: body.startDate, to: body.endDate, startTime: body.startTime ?? null, endTime: body.endTime ?? null }, today(now), blockingRanges(db, userId));
   if (error) fail(error);
-  const { changedFrom } = resolveAction(db, { kind: "enter", userId, startDate: body.startDate, endDate: body.endDate }, today(now));
+  const { changedFrom } = resolveAction(db, { kind: "enter", userId, startDate: body.startDate, endDate: body.endDate, startTime: body.startTime ?? null, endTime: body.endTime ?? null }, today(now));
   const id = await runWithReplan(userId, changedFrom, actorId, now, (tx) => {
-    const late = checkNewRange({ from: body.startDate, to: body.endDate }, today(now), blockingRanges(tx, userId));
+    const late = checkNewRange({ from: body.startDate, to: body.endDate, startTime: body.startTime ?? null, endTime: body.endTime ?? null }, today(now), blockingRanges(tx, userId));
     if (late) fail(late);
     const row = tx
       .insert(vacations)
@@ -117,15 +118,15 @@ export async function enterVacation(userId: string, body: RangeBody, actorId: st
   return reload(id);
 }
 
-export async function changeVacation(id: string, range: { startDate: string; endDate: string }, actorId: string, now: Date): Promise<Vacation> {
+export async function changeVacation(id: string, range: { startDate: string; endDate: string; startTime?: string | null; endTime?: string | null }, actorId: string, now: Date): Promise<Vacation> {
   const v = loadVacation(id);
   if (v.status !== "approved") fail("wrongStatus");
-  const error = checkChange({ from: v.startDate, to: v.endDate }, { from: range.startDate, to: range.endDate }, today(now), blockingRanges(db, v.userId, { vacationId: id }));
+  const error = checkChange({ from: v.startDate, to: v.endDate }, { from: range.startDate, to: range.endDate, startTime: range.startTime ?? null, endTime: range.endTime ?? null }, today(now), blockingRanges(db, v.userId, { vacationId: id }));
   if (error) fail(error);
-  const { changedFrom } = resolveAction(db, { kind: "change", vacationId: id, ...range }, today(now));
+  const { changedFrom } = resolveAction(db, { kind: "change", vacationId: id, ...range, startTime: range.startTime ?? null, endTime: range.endTime ?? null }, today(now));
   await runWithReplan(v.userId, changedFrom, actorId, now, (tx) => {
     ensureChanged(tx.update(vacations).set({ startDate: range.startDate, endDate: range.endDate, updatedAt: now }).where(and(eq(vacations.id, id), eq(vacations.status, "approved"))).run());
-    const late = checkChange({ from: v.startDate, to: v.endDate }, { from: range.startDate, to: range.endDate }, today(now), blockingRanges(tx, v.userId, { vacationId: id }));
+    const late = checkChange({ from: v.startDate, to: v.endDate }, { from: range.startDate, to: range.endDate, startTime: range.startTime ?? null, endTime: range.endTime ?? null }, today(now), blockingRanges(tx, v.userId, { vacationId: id }));
     if (late) fail(late);
     // A pending change request of the person is answered by the direct change.
     tx.update(vacationChanges).set({ status: "rejected", decidedBy: actorId, decidedAt: now, updatedAt: now }).where(and(eq(vacationChanges.vacationId, id), eq(vacationChanges.status, "pending"))).run();
@@ -151,7 +152,7 @@ export async function cancelVacation(id: string, actorId: string, now: Date): Pr
 export async function requestChange(
   id: string,
   actorId: string,
-  body: { kind: ChangeKind; startDate?: string; endDate?: string; note: string | null },
+  body: { kind: ChangeKind; startDate?: string; endDate?: string; startTime?: string | null; endTime?: string | null; note: string | null },
   now: Date
 ): Promise<VacationChange> {
   const v = loadVacation(id);
@@ -164,7 +165,7 @@ export async function requestChange(
     if (error) fail(error);
   } else {
     if (!body.startDate || !body.endDate) fail("invalid");
-    const error = checkChange(current, { from: body.startDate!, to: body.endDate! }, today(now), blockingRanges(db, v.userId, { vacationId: id }));
+    const error = checkChange(current, { from: body.startDate!, to: body.endDate!, startTime: body.startTime ?? null, endTime: body.endTime ?? null }, today(now), blockingRanges(db, v.userId, { vacationId: id }));
     if (error) fail(error);
   }
   return db.transaction((tx) => {
@@ -197,7 +198,7 @@ export async function approveChange(changeId: string, actorId: string, now: Date
   const error =
     c.kind === "cancel"
       ? checkCancel(current, today(now))
-      : checkChange(current, { from: c.startDate!, to: c.endDate! }, today(now), blockingRanges(db, v.userId, { vacationId: v.id }));
+      : checkChange(current, { from: c.startDate!, to: c.endDate!, startTime: c.startTime, endTime: c.endTime }, today(now), blockingRanges(db, v.userId, { vacationId: v.id }));
   if (error) fail(error);
   const { changedFrom } = resolveAction(db, { kind: "approveChange", changeId }, today(now));
   await runWithReplan(v.userId, changedFrom, actorId, now, (tx) => {
@@ -206,7 +207,7 @@ export async function approveChange(changeId: string, actorId: string, now: Date
     if (c.kind === "cancel") ensureChanged(tx.update(vacations).set({ status: "cancelled", updatedAt: now }).where(approvedOnly).run());
     else {
       ensureChanged(tx.update(vacations).set({ startDate: c.startDate!, endDate: c.endDate!, updatedAt: now }).where(approvedOnly).run());
-      const late = checkChange({ from: v.startDate, to: v.endDate }, { from: c.startDate!, to: c.endDate! }, today(now), blockingRanges(tx, v.userId, { vacationId: v.id }));
+      const late = checkChange({ from: v.startDate, to: v.endDate }, { from: c.startDate!, to: c.endDate!, startTime: c.startTime, endTime: c.endTime }, today(now), blockingRanges(tx, v.userId, { vacationId: v.id }));
       if (late) fail(late);
     }
     // An approved cancel request reads like a cancellation for the person.
@@ -246,11 +247,13 @@ function views(rows: Vacation[]): VacationView[] {
       user: { id: r.userId, name: people.get(r.userId) ?? "" },
       startDate: r.startDate,
       endDate: r.endDate,
+      startTime: r.startTime,
+      endTime: r.endTime,
       note: r.note,
       status: r.status,
       decisionNote: r.decisionNote,
       direct: r.requestedBy !== r.userId,
-      pendingChange: c ? { id: c.id, kind: c.kind, startDate: c.startDate, endDate: c.endDate, note: c.note, status: c.status, decisionNote: c.decisionNote } : null,
+      pendingChange: c ? { id: c.id, kind: c.kind, startDate: c.startDate, endDate: c.endDate, startTime: c.startTime, endTime: c.endTime, note: c.note, status: c.status, decisionNote: c.decisionNote } : null,
     };
   });
 }

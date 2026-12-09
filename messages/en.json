@@ -2007,6 +2007,7 @@
       "forbidden": "You are not allowed to do that.",
       "invalid": "Please check your input.",
       "reasonRequired": "Please give a reason.",
+      "invalidTime": "For \"part of the day\" give one day and a time from–to (start before end).",
       "tooLong": "A vacation can last at most 366 days.",
       "notEligible": "Only members of a calendar with vacation can have vacation.",
       "begun": "Past days and today can no longer be changed.",

@@ -22,7 +22,7 @@ describe("permissions", () => {
 describe("previewAction", () => {
   it("shows the Plätze that change, without writing", async () => {
     const s = await seedDuties();
-    const preview = await previewAction({ kind: "enter", userId: s.m0, startDate: "2026-11-07", endDate: "2026-11-07" }, now);
+    const preview = await previewAction({ kind: "enter", userId: s.m0, startDate: "2026-11-07", endDate: "2026-11-07", startTime: null, endTime: null }, now);
     expect(preview.rotations).toHaveLength(1);
     const change = preview.rotations[0].changes.find((c) => c.date === "2026-11-07");
     expect(change?.before).toContain("M1");

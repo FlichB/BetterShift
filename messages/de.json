@@ -2007,6 +2007,7 @@
       "forbidden": "Dafür fehlt dir die Berechtigung.",
       "invalid": "Bitte prüfe die Eingaben.",
       "reasonRequired": "Bitte gib eine Begründung an.",
+      "invalidTime": "Bitte gib für „Teil des Tages“ einen Tag und eine Uhrzeit von–bis an (Beginn vor Ende).",
       "tooLong": "Ein Urlaub darf höchstens 366 Tage dauern.",
       "notEligible": "Urlaub gibt es nur für Mitglieder eines Kalenders mit Urlaub.",
       "begun": "Vergangene oder heutige Tage lassen sich nicht mehr ändern.",

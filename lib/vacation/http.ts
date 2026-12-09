@@ -13,6 +13,7 @@ export const STATUS: Record<VacationErrorCode, number> = {
   forbidden: 403,
   invalid: 400,
   reasonRequired: 400,
+  invalidTime: 400,
   tooLong: 400,
   notEligible: 409,
   begun: 409,
