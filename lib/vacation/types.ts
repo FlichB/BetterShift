@@ -94,3 +94,9 @@ export interface RotationPreview {
 export interface VacationPreview {
   rotations: RotationPreview[];
 }
+
+/** SPEC 12.45: the calendar's Urlaub switch; a calendar with a rotation always has Urlaub. */
+export interface CalendarVacationSetting {
+  enabled: boolean;
+  hasRotation: boolean;
+}

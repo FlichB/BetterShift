@@ -1994,6 +1994,12 @@
     "outlookIssues": "Outlook: {count, plural, one {# Urlaubstermin fehlerhaft} other {# Urlaubstermine fehlerhaft}} – {message}",
     "entryTitle": "{name} Urlaub",
     "calendarHint": "Urlaub – Details unter Urlaub",
+    "calendarSetting": {
+      "title": "Urlaub in diesem Kalender",
+      "hint": "Mitglieder können hier Urlaub beantragen; genehmigter Urlaub erscheint im Kalender.",
+      "forced": "Kalender mit Rotation haben Urlaub immer.",
+      "failed": "Die Einstellung konnte nicht gespeichert werden."
+    },
     "errors": {
       "notFound": "Urlaub nicht gefunden.",
       "forbidden": "Dafür fehlt dir die Berechtigung.",

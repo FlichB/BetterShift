@@ -1994,6 +1994,12 @@
     "outlookIssues": "Outlook: {count, plural, one {# chybná událost dovolené} few {# chybné události dovolené} other {# chybných událostí dovolené}} – {message}",
     "entryTitle": "{name} dovolená",
     "calendarHint": "Dovolená – podrobnosti v sekci Dovolená",
+    "calendarSetting": {
+      "title": "Dovolená v tomto kalendáři",
+      "hint": "Členové zde mohou žádat o dovolenou; schválená dovolená se zobrazí v kalendáři.",
+      "forced": "Kalendáře s rotací mají dovolenou vždy.",
+      "failed": "Nastavení se nepodařilo uložit."
+    },
     "errors": {
       "notFound": "Dovolená nebyla nalezena.",
       "forbidden": "K tomu nemáš oprávnění.",

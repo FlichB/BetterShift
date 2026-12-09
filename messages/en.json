@@ -1994,6 +1994,12 @@
     "outlookIssues": "Outlook: {count, plural, one {# vacation event failed} other {# vacation events failed}} – {message}",
     "entryTitle": "{name} vacation",
     "calendarHint": "Vacation – details under Vacation",
+    "calendarSetting": {
+      "title": "Vacation in this calendar",
+      "hint": "Members can request vacation here; approved vacation shows in the calendar.",
+      "forced": "Calendars with a rotation always have vacation.",
+      "failed": "The setting could not be saved."
+    },
     "errors": {
       "notFound": "Vacation not found.",
       "forbidden": "You are not allowed to do that.",

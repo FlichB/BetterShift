@@ -1994,6 +1994,12 @@
     "outlookIssues": "Outlook: {count, plural, one {# evento di ferie con errore} other {# eventi di ferie con errore}} – {message}",
     "entryTitle": "{name} ferie",
     "calendarHint": "Ferie – dettagli sotto Ferie",
+    "calendarSetting": {
+      "title": "Ferie in questo calendario",
+      "hint": "I membri possono richiedere ferie qui; le ferie approvate compaiono nel calendario.",
+      "forced": "I calendari con rotazione hanno sempre le ferie.",
+      "failed": "Impossibile salvare l'impostazione."
+    },
     "errors": {
       "notFound": "Ferie non trovate.",
       "forbidden": "Non hai il permesso di farlo.",

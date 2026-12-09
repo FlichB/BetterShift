@@ -9,7 +9,7 @@ import { rotationQueryKeys } from "@/lib/rotation/query-keys";
 import type { StaffingGap } from "@/lib/staffing/index";
 import { swapQueryKeys } from "@/lib/swap/query-keys";
 import { vacationQueryKeys } from "@/lib/vacation/query-keys";
-import type { VacationAction, VacationBoard, VacationPreview } from "@/lib/vacation/types";
+import type { CalendarVacationSetting, VacationAction, VacationBoard, VacationPreview } from "@/lib/vacation/types";
 
 /** `request` sets the JSON content type itself whenever a body is present. */
 const send = (method: string, body?: unknown): RequestInit => ({
@@ -97,4 +97,35 @@ export function useVacationMutations() {
     ),
     withdrawChange: useVacationMutation((id: string) => request(`/api/vacation-changes/${id}/withdraw`, send("POST"))),
   };
+}
+
+/** SPEC 12.45: the Urlaub switch of a calendar, for whoever manages its settings. */
+export function useCalendarVacationSetting(calendarId: string, enabled = true) {
+  return useQuery({
+    queryKey: vacationQueryKeys.calendarSetting(calendarId),
+    queryFn: () => request<CalendarVacationSetting>(`/api/calendars/${calendarId}/vacation-settings`),
+    enabled,
+  });
+}
+
+export function useSetCalendarVacation(calendarId: string) {
+  const queryClient = useQueryClient();
+  const key = vacationQueryKeys.calendarSetting(calendarId);
+  return useMutation<CalendarVacationSetting, SwapApiError, boolean, { previous?: CalendarVacationSetting }>({
+    mutationFn: (enabled) => request<CalendarVacationSetting>(`/api/calendars/${calendarId}/vacation-settings`, send("PUT", { enabled })),
+    onMutate: async (enabled) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<CalendarVacationSetting>(key);
+      if (previous) queryClient.setQueryData<CalendarVacationSetting>(key, { ...previous, enabled });
+      return { previous };
+    },
+    onError: (_error, _enabled, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: vacationQueryKeys.all }),
+        queryClient.invalidateQueries({ queryKey: swapQueryKeys.calendarState(calendarId) }),
+      ]),
+  });
 }

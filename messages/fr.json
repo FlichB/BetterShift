@@ -1994,6 +1994,12 @@
     "outlookIssues": "Outlook : {count, plural, one {# événement de congé en erreur} other {# événements de congé en erreur}} – {message}",
     "entryTitle": "{name} congés",
     "calendarHint": "Congés – détails sous Congés",
+    "calendarSetting": {
+      "title": "Congés dans ce calendrier",
+      "hint": "Les membres peuvent demander des congés ici ; les congés approuvés apparaissent dans le calendrier.",
+      "forced": "Les calendriers avec rotation ont toujours les congés.",
+      "failed": "Le réglage n'a pas pu être enregistré."
+    },
     "errors": {
       "notFound": "Congé introuvable.",
       "forbidden": "Tu n'as pas l'autorisation de faire cela.",
