@@ -8,8 +8,11 @@ import { outlookEvents } from "@/lib/outlook/schema";
 import { vacationOutbox, vacations } from "@/lib/vacation/schema";
 import { calendarState } from "@/lib/swap/service";
 import { approveVacation, listBoard, requestVacation } from "@/lib/vacation/service";
-import { now } from "@/lib/swap/__tests__/fixtures";
-import { createUser, seedTeam } from "@/tests/helpers/seed";
+import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
+import { createUser, seedTeam, shareCalendar } from "@/tests/helpers/seed";
+import { calendars } from "@/lib/db/schema";
+import { seedPermissionBundles } from "@/lib/auth/permissions";
+import { defaultBundleDefinitionsForNewCalendar } from "@/lib/permission-bundles";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 
@@ -90,5 +93,57 @@ describe("outlook issues", () => {
     expect((await listBoard(ownerId, 2026, now)).outlookIssues).toEqual({ failed: 1, message: "ErrorInvalidRecipients" });
     expect((await listBoard(m, 2026, now)).outlookIssues).toBeNull();
     vi.unstubAllEnvs();
+  });
+});
+
+describe("Verwaltung nur über Rotationskalender", () => {
+  /** A calendar of the user's own with the Urlaub switch on. */
+  function ownVacationCalendar(userId: string): string {
+    const id = crypto.randomUUID();
+    db.insert(calendars).values({ id, name: "Privat", color: "#10b981", ownerId: userId }).run();
+    seedPermissionBundles(id, defaultBundleDefinitionsForNewCalendar());
+    setVacationCalendar(id, true);
+    return id;
+  }
+
+  it("(a) a calendar of one's own does not make a rotation member their own Verwaltung", async () => {
+    const s = await seedDuties();
+    ownVacationCalendar(s.m1);
+    expect(await isManagerOf(s.m1, s.m1)).toBe(false);
+    expect((await managedUserIds(s.m1)).has(s.m1)).toBe(false);
+  });
+
+  it("(b) sharing a calendar of one's own does not make anyone the Verwaltung of a rotation member", async () => {
+    const s = await seedDuties();
+    const a = createUser("Kollege");
+    const c = ownVacationCalendar(a);
+    shareCalendar(c, s.m1, "read", a);
+    expect(await isManagerOf(a, s.m1)).toBe(false);
+    expect((await managedUserIds(a)).has(s.m1)).toBe(false);
+  });
+
+  it("(c) the owner of the rotation calendar stays the Verwaltung", async () => {
+    const s = await seedDuties();
+    const a = createUser("Kollege");
+    shareCalendar(ownVacationCalendar(a), s.m1, "read", a);
+    expect(await isManagerOf(s.team.ownerId, s.m1)).toBe(true);
+    expect((await managedUserIds(s.team.ownerId)).has(s.m1)).toBe(true);
+  });
+
+  it("(d) a person without a rotation is managed through their Urlaubskalender", async () => {
+    const { calendarId, ownerId, memberIds } = seedTeam({ members: 1 });
+    setVacationCalendar(calendarId, true);
+    expect(await isManagerOf(ownerId, memberIds[0])).toBe(true);
+    expect((await managedUserIds(ownerId)).has(memberIds[0])).toBe(true);
+  });
+
+  it("(e) sends a rotation member's request to the rotation calendar's Verwaltung only", async () => {
+    const s = await seedDuties();
+    const a = createUser("Kollege");
+    shareCalendar(ownVacationCalendar(a), s.m1, "read", a);
+    const v = await requestVacation(s.m1, range, now);
+    const to = (await resolveVacationRecipients("vacation_requested", v, s.m1)).map((r) => r.id);
+    expect(to).toContain(s.team.ownerId);
+    expect(to).not.toContain(a);
   });
 });

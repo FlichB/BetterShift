@@ -54,6 +54,22 @@ export function vacationCalendarIds(userId: string): string[] {
   return candidates.filter((id) => enabled.has(id)).sort();
 }
 
+/**
+ * The calendars whose Verwaltung decides on the user's Urlaub, sorted: the calendars of the user's
+ * rotations, or, for someone in no rotation, all their Urlaubskalender. A calendar of one's own
+ * therefore never makes anyone the Verwaltung of a rotation member.
+ */
+export function decidingCalendarIds(userId: string): string[] {
+  const rotationCalendars = db
+    .selectDistinct({ id: rotations.calendarId })
+    .from(rotationMembers)
+    .innerJoin(rotations, eq(rotations.id, rotationMembers.rotationId))
+    .where(eq(rotationMembers.userId, userId))
+    .all()
+    .map((r) => r.id);
+  return rotationCalendars.length > 0 ? rotationCalendars.sort() : vacationCalendarIds(userId);
+}
+
 /** Members of an Urlaubskalender; empty for any other calendar. */
 export function vacationMemberIds(calendarId: string): string[] {
   if (!isVacationCalendar(calendarId)) return [];
