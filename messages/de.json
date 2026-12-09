@@ -1958,7 +1958,16 @@
         "vacationChangeRejected": "Deine Änderung zum Urlaub von {from} bis {to} wurde abgelehnt.",
         "vacationEntered": "Für dich wurde Urlaub von {from} bis {to} eingetragen. Deine Dienste in diesem Zeitraum wurden neu verteilt.",
         "vacationChanged": "Dein Urlaub wurde geändert: jetzt {from} bis {to} (vorher {previous}).",
-        "vacationCancelled": "Dein Urlaub von {from} bis {to} wurde storniert."
+        "vacationCancelled": "Dein Urlaub von {from} bis {to} wurde storniert.",
+        "vacationRequestedTimed": "{holder} beantragt Urlaub am {from}.",
+        "vacationChangeRequestedTimed": "{holder} möchte den Urlaub am {from} ändern oder stornieren.",
+        "vacationApprovedTimed": "Dein Urlaub am {from} ist genehmigt. Deine Dienste in diesem Zeitraum wurden neu verteilt.",
+        "vacationRejectedTimed": "Dein Urlaubsantrag am {from} wurde abgelehnt.",
+        "vacationChangeApprovedTimed": "Deine Änderung ist genehmigt: Urlaub jetzt am {from} (vorher {previous}).",
+        "vacationChangeRejectedTimed": "Deine Änderung zum Urlaub am {from} wurde abgelehnt.",
+        "vacationEnteredTimed": "Für dich wurde Urlaub am {from} eingetragen. Deine Dienste in diesem Zeitraum wurden neu verteilt.",
+        "vacationChangedTimed": "Dein Urlaub wurde geändert: jetzt am {from} (vorher {previous}).",
+        "vacationCancelledTimed": "Dein Urlaub am {from} wurde storniert."
       },
       "kind": {
         "give": "Abgabe – wer annimmt, übernimmt den Dienst.",

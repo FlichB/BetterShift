@@ -1958,7 +1958,16 @@
         "vacationChangeRejected": "Ta modification des congés du {from} au {to} a été refusée.",
         "vacationEntered": "Des congés du {from} au {to} ont été enregistrés pour toi. Tes services de cette période ont été réattribués.",
         "vacationChanged": "Tes congés ont été modifiés : désormais du {from} au {to} (avant : {previous}).",
-        "vacationCancelled": "Tes congés du {from} au {to} ont été annulés."
+        "vacationCancelled": "Tes congés du {from} au {to} ont été annulés.",
+        "vacationRequestedTimed": "{holder} demande des congés le {from}.",
+        "vacationChangeRequestedTimed": "{holder} souhaite modifier ou annuler les congés du {from}.",
+        "vacationApprovedTimed": "Tes congés du {from} sont approuvés. Tes services de cette période ont été réattribués.",
+        "vacationRejectedTimed": "Ta demande de congés du {from} a été refusée.",
+        "vacationChangeApprovedTimed": "Ta modification est approuvée : congés désormais le {from} (avant : {previous}).",
+        "vacationChangeRejectedTimed": "Ta modification des congés du {from} a été refusée.",
+        "vacationEnteredTimed": "Des congés le {from} ont été enregistrés pour toi. Tes services de cette période ont été réattribués.",
+        "vacationChangedTimed": "Tes congés ont été modifiés : désormais le {from} (avant : {previous}).",
+        "vacationCancelledTimed": "Tes congés du {from} ont été annulés."
       },
       "kind": {
         "give": "Cession – celui qui accepte reprend le service.",

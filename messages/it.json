@@ -1958,7 +1958,16 @@
         "vacationChangeRejected": "La tua modifica delle ferie dal {from} al {to} è stata rifiutata.",
         "vacationEntered": "Sono state registrate per te ferie dal {from} al {to}. I tuoi turni in questo periodo sono stati riassegnati.",
         "vacationChanged": "Le tue ferie sono state modificate: ora dal {from} al {to} (prima: {previous}).",
-        "vacationCancelled": "Le tue ferie dal {from} al {to} sono state annullate."
+        "vacationCancelled": "Le tue ferie dal {from} al {to} sono state annullate.",
+        "vacationRequestedTimed": "{holder} richiede ferie il {from}.",
+        "vacationChangeRequestedTimed": "{holder} vuole modificare o annullare le ferie del {from}.",
+        "vacationApprovedTimed": "Le tue ferie del {from} sono approvate. I tuoi turni in questo periodo sono stati riassegnati.",
+        "vacationRejectedTimed": "La tua richiesta di ferie del {from} è stata rifiutata.",
+        "vacationChangeApprovedTimed": "La tua modifica è approvata: ferie ora il {from} (prima: {previous}).",
+        "vacationChangeRejectedTimed": "La tua modifica delle ferie del {from} è stata rifiutata.",
+        "vacationEnteredTimed": "Sono state registrate per te ferie il {from}. I tuoi turni in questo periodo sono stati riassegnati.",
+        "vacationChangedTimed": "Le tue ferie sono state modificate: ora il {from} (prima: {previous}).",
+        "vacationCancelledTimed": "Le tue ferie del {from} sono state annullate."
       },
       "kind": {
         "give": "Cessione – chi accetta prende il turno.",

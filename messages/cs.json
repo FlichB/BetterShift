@@ -1958,7 +1958,16 @@
         "vacationChangeRejected": "Tvoje změna dovolené od {from} do {to} byla zamítnuta.",
         "vacationEntered": "Byla pro tebe zapsána dovolená od {from} do {to}. Tvé služby v tomto období byly přerozděleny.",
         "vacationChanged": "Tvoje dovolená byla změněna: nyní od {from} do {to} (dříve {previous}).",
-        "vacationCancelled": "Tvoje dovolená od {from} do {to} byla zrušena."
+        "vacationCancelled": "Tvoje dovolená od {from} do {to} byla zrušena.",
+        "vacationRequestedTimed": "{holder} žádá o dovolenou dne {from}.",
+        "vacationChangeRequestedTimed": "{holder} chce změnit nebo zrušit dovolenou dne {from}.",
+        "vacationApprovedTimed": "Tvoje dovolená dne {from} je schválena. Tvé služby v tomto období byly přerozděleny.",
+        "vacationRejectedTimed": "Tvoje žádost o dovolenou dne {from} byla zamítnuta.",
+        "vacationChangeApprovedTimed": "Tvoje změna je schválena: dovolená nyní dne {from} (dříve {previous}).",
+        "vacationChangeRejectedTimed": "Tvoje změna dovolené dne {from} byla zamítnuta.",
+        "vacationEnteredTimed": "Byla pro tebe zapsána dovolená dne {from}. Tvé služby v tomto období byly přerozděleny.",
+        "vacationChangedTimed": "Tvoje dovolená byla změněna: nyní dne {from} (dříve {previous}).",
+        "vacationCancelledTimed": "Tvoje dovolená dne {from} byla zrušena."
       },
       "kind": {
         "give": "Předání – kdo přijme, převezme službu.",

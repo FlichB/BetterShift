@@ -1958,7 +1958,16 @@
         "vacationChangeRejected": "Your change to the vacation from {from} to {to} was declined.",
         "vacationEntered": "Vacation from {from} to {to} was entered for you. Your duties in that period were reassigned.",
         "vacationChanged": "Your vacation was changed: now {from} to {to} (before {previous}).",
-        "vacationCancelled": "Your vacation from {from} to {to} was cancelled."
+        "vacationCancelled": "Your vacation from {from} to {to} was cancelled.",
+        "vacationRequestedTimed": "{holder} requests vacation on {from}.",
+        "vacationChangeRequestedTimed": "{holder} wants to change or cancel the vacation on {from}.",
+        "vacationApprovedTimed": "Your vacation on {from} is approved. Your duties in that period were reassigned.",
+        "vacationRejectedTimed": "Your vacation request on {from} was declined.",
+        "vacationChangeApprovedTimed": "Your change is approved: vacation now on {from} (before {previous}).",
+        "vacationChangeRejectedTimed": "Your change to the vacation on {from} was declined.",
+        "vacationEnteredTimed": "Vacation on {from} was entered for you. Your duties in that period were reassigned.",
+        "vacationChangedTimed": "Your vacation was changed: now on {from} (before {previous}).",
+        "vacationCancelledTimed": "Your vacation on {from} was cancelled."
       },
       "kind": {
         "give": "Hand-over – whoever accepts takes the duty.",

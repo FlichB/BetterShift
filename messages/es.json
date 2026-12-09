@@ -1958,7 +1958,16 @@
         "vacationChangeRejected": "Tu cambio de las vacaciones del {from} al {to} fue rechazado.",
         "vacationEntered": "Se han registrado para ti vacaciones del {from} al {to}. Tus turnos en ese periodo se han reasignado.",
         "vacationChanged": "Tus vacaciones se han modificado: ahora del {from} al {to} (antes {previous}).",
-        "vacationCancelled": "Tus vacaciones del {from} al {to} fueron canceladas."
+        "vacationCancelled": "Tus vacaciones del {from} al {to} fueron canceladas.",
+        "vacationRequestedTimed": "{holder} solicita vacaciones el {from}.",
+        "vacationChangeRequestedTimed": "{holder} quiere modificar o cancelar las vacaciones del {from}.",
+        "vacationApprovedTimed": "Tus vacaciones del {from} están aprobadas. Tus turnos en ese periodo se han reasignado.",
+        "vacationRejectedTimed": "Tu solicitud de vacaciones del {from} fue rechazada.",
+        "vacationChangeApprovedTimed": "Tu cambio está aprobado: vacaciones ahora el {from} (antes {previous}).",
+        "vacationChangeRejectedTimed": "Tu cambio de las vacaciones del {from} fue rechazado.",
+        "vacationEnteredTimed": "Se han registrado para ti vacaciones el {from}. Tus turnos en ese periodo se han reasignado.",
+        "vacationChangedTimed": "Tus vacaciones se han modificado: ahora el {from} (antes {previous}).",
+        "vacationCancelledTimed": "Tus vacaciones del {from} fueron canceladas."
       },
       "kind": {
         "give": "Cesión – quien acepta se queda con el turno.",

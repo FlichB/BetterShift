@@ -54,8 +54,8 @@ export async function dispatchVacationNotifications(client: GraphClient, config:
       const holder = db.select({ name: user.name }).from(user).where(eq(user.id, vacation.userId)).get();
       const range =
         row.kind === "vacation_change_requested" && change?.kind === "change"
-          ? { startDate: change.startDate!, endDate: change.endDate! }
-          : { startDate: vacation.startDate, endDate: vacation.endDate };
+          ? { startDate: change.startDate!, endDate: change.endDate!, startTime: change.startTime, endTime: change.endTime }
+          : { startDate: vacation.startDate, endDate: vacation.endDate, startTime: vacation.startTime, endTime: vacation.endTime };
       const mail = renderVacationMail(
         {
           kind: row.kind,
