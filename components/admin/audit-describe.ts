@@ -260,6 +260,10 @@ export function useAuditDescription() {
         case "dayoff.dropped":
           return t("adminAudit.describe.dayOffDropped", { date: text(m, "dutyDate"), calendar });
         // [fork] Urlaub
+        case "calendar.vacation_toggled":
+          return field(m, "enabled") === true
+            ? t("adminAudit.describe.calendarVacationEnabled", { calendar })
+            : t("adminAudit.describe.calendarVacationDisabled", { calendar });
         case "vacation.requested":
           return t("adminAudit.describe.vacationRequested", { from: text(m, "startDate"), to: text(m, "endDate") });
         case "vacation.approved":

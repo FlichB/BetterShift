@@ -1,6 +1,9 @@
 // [fork] Kalender-Schalter Urlaub (SPEC 12.45).
 import { NextRequest } from "next/server";
+import { and, eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
+import { db } from "@/lib/db";
+import { auditLogs } from "@/lib/db/schema";
 import { GET, PUT } from "@/app/api/calendars/[id]/vacation-settings/route";
 import { isVacationCalendar } from "@/lib/vacation/calendars";
 import { seedTeam } from "@/tests/helpers/seed";
@@ -32,5 +35,28 @@ describe("calendar vacation setting route", () => {
     session.userId = ownerId;
     expect((await put(calendarId, { enabled: "yes" })).status).toBe(400);
     expect((await put(crypto.randomUUID(), { enabled: true })).status).toBe(404);
+  });
+
+  it("checks the session before telling whether a calendar exists", async () => {
+    session.userId = null;
+    expect((await put(crypto.randomUUID(), { enabled: true })).status).toBe(403);
+    const read = await GET(new NextRequest("http://localhost/api/calendars/x/vacation-settings"), ctx(crypto.randomUUID()));
+    expect(read.status).toBe(403);
+  });
+
+  it("writes an audit entry for each switch", async () => {
+    const { calendarId, ownerId } = seedTeam({ members: 0 });
+    session.userId = ownerId;
+    await put(calendarId, { enabled: true });
+    await put(calendarId, { enabled: false });
+    const logs = db
+      .select()
+      .from(auditLogs)
+      .where(and(eq(auditLogs.resourceId, calendarId), eq(auditLogs.action, "calendar.vacation_toggled")))
+      .all();
+    expect(logs.map((l) => ({ userId: l.userId, resourceType: l.resourceType, ...JSON.parse(l.metadata!) }))).toEqual([
+      { userId: ownerId, resourceType: "calendar", calendarId, calendarName: "Team", enabled: true },
+      { userId: ownerId, resourceType: "calendar", calendarId, calendarName: "Team", enabled: false },
+    ]);
   });
 });

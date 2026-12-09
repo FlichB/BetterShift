@@ -1199,6 +1199,8 @@
       "telemetryAutoSendFailed": "Échec de l'envoi automatique de la télémétrie",
       "dayOffNotificationFailed": "Impossible d'envoyer l'e-mail du jour de repos ({kind})",
       "rotationYearDeltaSet": "Rotation « {name} » : delta {year} modifié",
+      "calendarVacationEnabled": "Congés activés dans le calendrier « {calendar} »",
+      "calendarVacationDisabled": "Congés désactivés dans le calendrier « {calendar} »",
       "vacationRequested": "Congé {from}–{to} demandé",
       "vacationApproved": "Congé {from}–{to} approuvé",
       "vacationRejected": "Congé {from}–{to} refusé",

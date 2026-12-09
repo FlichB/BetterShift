@@ -4,8 +4,11 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { calendars } from "@/lib/db/schema";
 import { getSessionUser } from "@/lib/auth/sessions";
+import { logUserAction } from "@/lib/audit-log";
 import { rateLimit } from "@/lib/rate-limiter";
 import { canManageRotations } from "@/lib/rotation/permissions";
+import { calendarNameOf } from "@/lib/rotation/references";
+import type { CalendarVacationToggledMetadata } from "@/lib/vacation/audit";
 import { calendarHasRotation, isVacationCalendar, setVacationCalendar } from "@/lib/vacation/calendars";
 import { readJson } from "@/lib/vacation/http";
 import type { CalendarVacationSetting } from "@/lib/vacation/types";
@@ -14,12 +17,14 @@ type Context = { params: Promise<{ id: string }> };
 
 const settingOf = (calendarId: string): CalendarVacationSetting => ({ enabled: isVacationCalendar(calendarId), hasRotation: calendarHasRotation(calendarId) });
 
+/** The session comes first, so that nobody without one learns whether a calendar exists. */
 async function authorize(request: NextRequest, calendarId: string): Promise<{ userId: string } | NextResponse> {
+  const user = await getSessionUser(request.headers);
+  if (!user) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   if (!db.select({ id: calendars.id }).from(calendars).where(eq(calendars.id, calendarId)).get()) {
     return NextResponse.json({ error: "notFound" }, { status: 404 });
   }
-  const user = await getSessionUser(request.headers);
-  if (!user || !(await canManageRotations(user.id, calendarId))) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  if (!(await canManageRotations(user.id, calendarId))) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   return { userId: user.id };
 }
 
@@ -40,5 +45,13 @@ export async function PUT(request: NextRequest, { params }: Context) {
   const enabled = typeof body === "object" && body !== null ? (body as { enabled?: unknown }).enabled : undefined;
   if (typeof enabled !== "boolean") return NextResponse.json({ error: "invalid" }, { status: 400 });
   setVacationCalendar(id, enabled);
+  await logUserAction<CalendarVacationToggledMetadata>({
+    action: "calendar.vacation_toggled",
+    userId: auth.userId,
+    resourceType: "calendar",
+    resourceId: id,
+    metadata: { calendarId: id, calendarName: calendarNameOf(id), enabled },
+    request,
+  });
   return NextResponse.json(settingOf(id));
 }

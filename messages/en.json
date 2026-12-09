@@ -1199,6 +1199,8 @@
       "telemetryAutoSendFailed": "Sending telemetry automatically failed",
       "dayOffNotificationFailed": "Day-off mail could not be sent ({kind})",
       "rotationYearDeltaSet": "Rotation “{name}”: delta for {year} changed",
+      "calendarVacationEnabled": "Vacation switched on in calendar \"{calendar}\"",
+      "calendarVacationDisabled": "Vacation switched off in calendar \"{calendar}\"",
       "vacationRequested": "Vacation {from}–{to} requested",
       "vacationApproved": "Vacation {from}–{to} approved",
       "vacationRejected": "Vacation {from}–{to} rejected",

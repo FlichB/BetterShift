@@ -10,6 +10,13 @@ export interface VacationNotificationFailedMetadata {
   message: string;
 }
 
+/** The Urlaub switch of a calendar (action "calendar.vacation_toggled"). */
+export interface CalendarVacationToggledMetadata {
+  calendarId: string;
+  calendarName: string;
+  enabled: boolean;
+}
+
 export type VacationAuditAction =
   | "vacation.requested"
   | "vacation.approved"

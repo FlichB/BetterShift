@@ -1199,6 +1199,8 @@
       "telemetryAutoSendFailed": "Automatické odeslání telemetrie se nezdařilo",
       "dayOffNotificationFailed": "E-mail o volnu se nepodařilo odeslat ({kind})",
       "rotationYearDeltaSet": "Rotace „{name}“: delta pro {year} změněna",
+      "calendarVacationEnabled": "Dovolená zapnuta v kalendáři „{calendar}“",
+      "calendarVacationDisabled": "Dovolená vypnuta v kalendáři „{calendar}“",
       "vacationRequested": "Dovolená {from}–{to} požádána",
       "vacationApproved": "Dovolená {from}–{to} schválena",
       "vacationRejected": "Dovolená {from}–{to} zamítnuta",

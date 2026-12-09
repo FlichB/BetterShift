@@ -1199,6 +1199,8 @@
       "telemetryAutoSendFailed": "Error al enviar la telemetría automáticamente",
       "dayOffNotificationFailed": "No se pudo enviar el correo del día libre ({kind})",
       "rotationYearDeltaSet": "Rotación «{name}»: delta de {year} modificado",
+      "calendarVacationEnabled": "Vacaciones activadas en el calendario «{calendar}»",
+      "calendarVacationDisabled": "Vacaciones desactivadas en el calendario «{calendar}»",
       "vacationRequested": "Vacaciones {from}–{to} solicitadas",
       "vacationApproved": "Vacaciones {from}–{to} aprobadas",
       "vacationRejected": "Vacaciones {from}–{to} rechazadas",

@@ -1199,6 +1199,8 @@
       "telemetryAutoSent": "Telemetriedaten automatisch gesendet",
       "telemetryAutoSendFailed": "Automatisches Senden der Telemetriedaten fehlgeschlagen",
       "dayOffNotificationFailed": "Dienstfrei-Mail konnte nicht gesendet werden ({kind})",
+      "calendarVacationEnabled": "Urlaub im Kalender „{calendar}“ eingeschaltet",
+      "calendarVacationDisabled": "Urlaub im Kalender „{calendar}“ ausgeschaltet",
       "vacationRequested": "Urlaub {from}–{to} beantragt",
       "vacationApproved": "Urlaub {from}–{to} genehmigt",
       "vacationRejected": "Urlaub {from}–{to} abgelehnt",
