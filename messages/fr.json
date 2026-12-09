@@ -1961,11 +1961,11 @@
         "vacationCancelled": "Tes congés du {from} au {to} ont été annulés.",
         "vacationRequestedTimed": "{holder} demande des congés le {from}.",
         "vacationChangeRequestedTimed": "{holder} souhaite modifier ou annuler les congés du {from}.",
-        "vacationApprovedTimed": "Tes congés du {from} sont approuvés. Tes services de cette période ont été réattribués.",
+        "vacationApprovedTimed": "Tes congés du {from} sont approuvés.",
         "vacationRejectedTimed": "Ta demande de congés du {from} a été refusée.",
         "vacationChangeApprovedTimed": "Ta modification est approuvée : congés désormais le {from} (avant : {previous}).",
         "vacationChangeRejectedTimed": "Ta modification des congés du {from} a été refusée.",
-        "vacationEnteredTimed": "Des congés le {from} ont été enregistrés pour toi. Tes services de cette période ont été réattribués.",
+        "vacationEnteredTimed": "Des congés le {from} ont été enregistrés pour toi.",
         "vacationChangedTimed": "Tes congés ont été modifiés : désormais le {from} (avant : {previous}).",
         "vacationCancelledTimed": "Tes congés du {from} ont été annulés."
       },
@@ -2086,15 +2086,20 @@
       "after": "Après",
       "understaffed": "Le {date}, seules {filled} places sur {capacity} sont occupées.",
       "staffing": "Le {date}, {present, plural, one {seule # personne} other {seules # personnes}} sur au moins {minimum} seraient présentes.",
-      "hint": "Après confirmation, les services sont redistribués à partir du congé. Les personnes concernées reçoivent de nouvelles invitations Outlook."
+      "hint": "Après confirmation, les services sont redistribués à partir du congé. Les personnes concernées reçoivent de nouvelles invitations Outlook.",
+      "hintPlain": "Aucun service n'est redistribué."
     },
     "done": {
       "requested": "Congé demandé.",
       "approved": "Congé approuvé, services redistribués.",
+      "approvedPlain": "Congé approuvé.",
       "rejected": "Demande refusée.",
       "entered": "Congé saisi, services redistribués.",
+      "enteredPlain": "Congé saisi.",
       "changed": "Congé modifié, services redistribués.",
+      "changedPlain": "Congé modifié.",
       "cancelled": "Congé annulé, services redistribués.",
+      "cancelledPlain": "Congé annulé.",
       "withdrawn": "Retiré.",
       "changeRequested": "Changement demandé."
     }

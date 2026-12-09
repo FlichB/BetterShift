@@ -46,6 +46,17 @@ describe("render", () => {
     expect(mail.html).toContain("https://app/swaps?tab=vacation");
   });
 
+  it("names a single-day previous period once", async () => {
+    const { t, locale } = await getMailTranslator();
+    const mail = renderVacationMail(
+      { kind: "vacation_changed", holderName: "Mia", startDate: "2027-01-14", endDate: "2027-01-14", startTime: "08:00", endTime: "10:00", previousStart: "2027-01-13", previousEnd: "2027-01-13", note: null, appUrl: "https://app" },
+      t,
+      locale
+    );
+    expect(mail.html).toContain("13.01.2027");
+    expect(mail.html).not.toContain(" bis ");
+  });
+
   it("names the time of day once for a timed absence", async () => {
     const { t, locale } = await getMailTranslator();
     const mail = renderVacationMail(

@@ -1961,11 +1961,11 @@
         "vacationCancelled": "Your vacation from {from} to {to} was cancelled.",
         "vacationRequestedTimed": "{holder} requests vacation on {from}.",
         "vacationChangeRequestedTimed": "{holder} wants to change or cancel the vacation on {from}.",
-        "vacationApprovedTimed": "Your vacation on {from} is approved. Your duties in that period were reassigned.",
+        "vacationApprovedTimed": "Your vacation on {from} is approved.",
         "vacationRejectedTimed": "Your vacation request on {from} was declined.",
         "vacationChangeApprovedTimed": "Your change is approved: vacation now on {from} (before {previous}).",
         "vacationChangeRejectedTimed": "Your change to the vacation on {from} was declined.",
-        "vacationEnteredTimed": "Vacation on {from} was entered for you. Your duties in that period were reassigned.",
+        "vacationEnteredTimed": "Vacation on {from} was entered for you.",
         "vacationChangedTimed": "Your vacation was changed: now on {from} (before {previous}).",
         "vacationCancelledTimed": "Your vacation on {from} was cancelled."
       },
@@ -2086,15 +2086,20 @@
       "after": "After",
       "understaffed": "On {date} only {filled} of {capacity} places are filled.",
       "staffing": "On {date} only {present} of at least {minimum} would be present.",
-      "hint": "After confirming, duties from the vacation on are redistributed. Those affected get new Outlook invitations."
+      "hint": "After confirming, duties from the vacation on are redistributed. Those affected get new Outlook invitations.",
+      "hintPlain": "No duties are redistributed."
     },
     "done": {
       "requested": "Vacation requested.",
       "approved": "Vacation approved, duties redistributed.",
+      "approvedPlain": "Vacation approved.",
       "rejected": "Request declined.",
       "entered": "Vacation entered, duties redistributed.",
+      "enteredPlain": "Vacation entered.",
       "changed": "Vacation changed, duties redistributed.",
+      "changedPlain": "Vacation changed.",
       "cancelled": "Vacation cancelled, duties redistributed.",
+      "cancelledPlain": "Vacation cancelled.",
       "withdrawn": "Withdrawn.",
       "changeRequested": "Change requested."
     }

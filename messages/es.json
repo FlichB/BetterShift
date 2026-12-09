@@ -1961,11 +1961,11 @@
         "vacationCancelled": "Tus vacaciones del {from} al {to} fueron canceladas.",
         "vacationRequestedTimed": "{holder} solicita vacaciones el {from}.",
         "vacationChangeRequestedTimed": "{holder} quiere modificar o cancelar las vacaciones del {from}.",
-        "vacationApprovedTimed": "Tus vacaciones del {from} están aprobadas. Tus turnos en ese periodo se han reasignado.",
+        "vacationApprovedTimed": "Tus vacaciones del {from} están aprobadas.",
         "vacationRejectedTimed": "Tu solicitud de vacaciones del {from} fue rechazada.",
         "vacationChangeApprovedTimed": "Tu cambio está aprobado: vacaciones ahora el {from} (antes {previous}).",
         "vacationChangeRejectedTimed": "Tu cambio de las vacaciones del {from} fue rechazado.",
-        "vacationEnteredTimed": "Se han registrado para ti vacaciones el {from}. Tus turnos en ese periodo se han reasignado.",
+        "vacationEnteredTimed": "Se han registrado para ti vacaciones el {from}.",
         "vacationChangedTimed": "Tus vacaciones se han modificado: ahora el {from} (antes {previous}).",
         "vacationCancelledTimed": "Tus vacaciones del {from} fueron canceladas."
       },
@@ -2086,15 +2086,20 @@
       "after": "Después",
       "understaffed": "El {date} solo están ocupadas {filled} de {capacity} plazas.",
       "staffing": "El {date} solo estarían presentes {present} de al menos {minimum}.",
-      "hint": "Al confirmar, los turnos se redistribuyen a partir de las vacaciones. Las personas afectadas reciben nuevas invitaciones de Outlook."
+      "hint": "Al confirmar, los turnos se redistribuyen a partir de las vacaciones. Las personas afectadas reciben nuevas invitaciones de Outlook.",
+      "hintPlain": "No se redistribuye ningún turno."
     },
     "done": {
       "requested": "Vacaciones solicitadas.",
       "approved": "Vacaciones aprobadas, turnos redistribuidos.",
+      "approvedPlain": "Vacaciones aprobadas.",
       "rejected": "Solicitud rechazada.",
       "entered": "Vacaciones registradas, turnos redistribuidos.",
+      "enteredPlain": "Vacaciones registradas.",
       "changed": "Vacaciones cambiadas, turnos redistribuidos.",
+      "changedPlain": "Vacaciones cambiadas.",
       "cancelled": "Vacaciones canceladas, turnos redistribuidos.",
+      "cancelledPlain": "Vacaciones canceladas.",
       "withdrawn": "Retirado.",
       "changeRequested": "Cambio solicitado."
     }

@@ -319,7 +319,7 @@ Die **Mindestbesetzung** legt fest, wie viele Teilnehmer einer Rotation an jedem
 
 **Einstellen.** Im Rotationsformular den Schalter „Mindestbesetzung an Werktagen“ einschalten und bei „Mindestens anwesend“ eine Zahl von 1 bis Teilnehmerzahl − 1 eingeben (das Formular zeigt „von {n} Teilnehmern“). Ausgeschaltet ist alles wie bisher. Das Speichern gleicht die Dienstfreie sofort ab.
 
-**Wer gilt als abwesend.** Genehmigter Urlaub und jedes Dienstfrei mit Datum (Standard, Verschoben, Vereinbart), und zwar aus jeder Rotation der Person, nicht nur aus dieser. Nicht gezählt werden Urlaubsanträge, gesperrte und entfallene Dienstfreie.
+**Wer gilt als abwesend.** Genehmigter ganztägiger Urlaub (eine Abwesenheit mit Uhrzeit zählt nicht, SPEC 12.46) und jedes Dienstfrei mit Datum (Standard, Verschoben, Vereinbart), und zwar aus jeder Rotation der Person, nicht nur aus dieser. Nicht gezählt werden Urlaubsanträge, gesperrte und entfallene Dienstfreie.
 
 **Wirkung auf Dienstfrei.**
 

@@ -35,8 +35,13 @@ export interface VacationAuditMetadata {
   holderUserId: string;
   startDate: string;
   endDate: string;
+  /** SPEC 12.46: the time of day of a timed absence; null for whole days. */
+  startTime?: string | null;
+  endTime?: string | null;
   previousStart?: string;
   previousEnd?: string;
+  previousStartTime?: string | null;
+  previousEndTime?: string | null;
   changeKind?: "change" | "cancel";
   note?: string | null;
 }
@@ -48,7 +53,7 @@ export interface VacationAuditMetadata {
 export async function logVacationAction(
   action: VacationAuditAction,
   actorId: string,
-  vacation: { id: string; userId: string; startDate: string; endDate: string },
+  vacation: { id: string; userId: string; startDate: string; endDate: string; startTime?: string | null; endTime?: string | null },
   request: Request,
   extra: Partial<VacationAuditMetadata> = {}
 ): Promise<void> {
@@ -58,7 +63,15 @@ export async function logVacationAction(
       userId: actorId,
       resourceType: "vacation",
       resourceId: vacation.id,
-      metadata: { vacationId: vacation.id, holderUserId: vacation.userId, startDate: vacation.startDate, endDate: vacation.endDate, ...extra },
+      metadata: {
+        vacationId: vacation.id,
+        holderUserId: vacation.userId,
+        startDate: vacation.startDate,
+        endDate: vacation.endDate,
+        startTime: vacation.startTime ?? null,
+        endTime: vacation.endTime ?? null,
+        ...extra,
+      },
       request,
     });
   } catch (error) {

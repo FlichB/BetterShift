@@ -20,7 +20,8 @@ export function PreviewDialog({
   action: VacationAction;
   confirmText: string;
   onCancel: () => void;
-  onConfirm: () => void;
+  /** affected: at least one duty is reassigned, so the caller can word its success message. */
+  onConfirm: (affected: boolean) => void;
 }) {
   const t = useTranslations();
   const fmt = useVacationFormat();
@@ -35,6 +36,8 @@ export function PreviewDialog({
   // lockedNonMember names a person the preview carries no name for; the generator preview shows it.
   const shown = (w: PlanWarning): w is Exclude<PlanWarning, { kind: "lockedNonMember" }> => w.kind !== "lockedNonMember";
   const rotations = (preview.data?.rotations ?? []).filter((r) => r.changes.length > 0 || r.warnings.some(shown) || r.staffing.length > 0);
+  // A timed absence (SPEC 12.46) or a vacation without duties reassigns nothing; the texts must not claim it.
+  const affected = rotations.some((r) => r.changes.length > 0);
   const names = (list: string[]) => (list.length > 0 ? list.join(", ") : "–");
   const warningText = (w: Exclude<PlanWarning, { kind: "lockedNonMember" }>) => {
     switch (w.kind) {
@@ -52,10 +55,10 @@ export function PreviewDialog({
       open
       onOpenChange={(open) => !open && onCancel()}
       title={t("vacation.preview.title")}
-      description={t("vacation.preview.hint")}
+      description={affected ? t("vacation.preview.hint") : t("vacation.preview.hintPlain")}
       confirmText={confirmText}
       confirmDisabled={!preview.isSuccess}
-      onConfirm={onConfirm}
+      onConfirm={() => onConfirm(affected)}
     >
       <div className="flex max-h-[50vh] flex-col gap-4 overflow-y-auto">
         {(preview.isIdle || preview.isPending) && (

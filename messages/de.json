@@ -1961,11 +1961,11 @@
         "vacationCancelled": "Dein Urlaub von {from} bis {to} wurde storniert.",
         "vacationRequestedTimed": "{holder} beantragt Urlaub am {from}.",
         "vacationChangeRequestedTimed": "{holder} möchte den Urlaub am {from} ändern oder stornieren.",
-        "vacationApprovedTimed": "Dein Urlaub am {from} ist genehmigt. Deine Dienste in diesem Zeitraum wurden neu verteilt.",
+        "vacationApprovedTimed": "Dein Urlaub am {from} ist genehmigt.",
         "vacationRejectedTimed": "Dein Urlaubsantrag am {from} wurde abgelehnt.",
         "vacationChangeApprovedTimed": "Deine Änderung ist genehmigt: Urlaub jetzt am {from} (vorher {previous}).",
         "vacationChangeRejectedTimed": "Deine Änderung zum Urlaub am {from} wurde abgelehnt.",
-        "vacationEnteredTimed": "Für dich wurde Urlaub am {from} eingetragen. Deine Dienste in diesem Zeitraum wurden neu verteilt.",
+        "vacationEnteredTimed": "Für dich wurde Urlaub am {from} eingetragen.",
         "vacationChangedTimed": "Dein Urlaub wurde geändert: jetzt am {from} (vorher {previous}).",
         "vacationCancelledTimed": "Dein Urlaub am {from} wurde storniert."
       },
@@ -2086,15 +2086,20 @@
       "after": "Nachher",
       "understaffed": "Am {date} ist nur {filled} von {capacity} Plätzen besetzt.",
       "staffing": "Am {date} wären nur {present} von mindestens {minimum} anwesend.",
-      "hint": "Nach dem Bestätigen werden die Dienste ab dem Urlaub neu verteilt. Betroffene bekommen neue Outlook-Einladungen."
+      "hint": "Nach dem Bestätigen werden die Dienste ab dem Urlaub neu verteilt. Betroffene bekommen neue Outlook-Einladungen.",
+      "hintPlain": "Es werden keine Dienste neu verteilt."
     },
     "done": {
       "requested": "Urlaub beantragt.",
       "approved": "Urlaub genehmigt, Dienste neu verteilt.",
+      "approvedPlain": "Urlaub genehmigt.",
       "rejected": "Antrag abgelehnt.",
       "entered": "Urlaub eingetragen, Dienste neu verteilt.",
+      "enteredPlain": "Urlaub eingetragen.",
       "changed": "Urlaub geändert, Dienste neu verteilt.",
+      "changedPlain": "Urlaub geändert.",
       "cancelled": "Urlaub storniert, Dienste neu verteilt.",
+      "cancelledPlain": "Urlaub storniert.",
       "withdrawn": "Zurückgezogen.",
       "changeRequested": "Änderung beantragt."
     }

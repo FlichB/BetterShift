@@ -50,7 +50,13 @@ function leadOf(ctx: VacationMailContext, t: MailTranslator, locale: string): st
   // SPEC 12.46: a timed absence reads "Mittwoch, 13.01.2027, 08:00–10:00"; it is one day, so the Timed texts name it once.
   const from = timed ? `${day(ctx.startDate, locale)}, ${ctx.startTime}–${ctx.endTime}` : day(ctx.startDate, locale);
   const to = day(ctx.endDate, locale);
-  const previous = ctx.previousStart && ctx.previousEnd ? t("notifications.mail.vacationRange", { from: day(ctx.previousStart, locale), to: day(ctx.previousEnd, locale) }) : "";
+  // A single previous day is named once; its time of day, if any, is not stored.
+  const previous =
+    ctx.previousStart && ctx.previousEnd
+      ? ctx.previousStart === ctx.previousEnd
+        ? day(ctx.previousStart, locale)
+        : t("notifications.mail.vacationRange", { from: day(ctx.previousStart, locale), to: day(ctx.previousEnd, locale) })
+      : "";
   const holder = ctx.holderName;
   switch (ctx.kind) {
     case "vacation_requested":

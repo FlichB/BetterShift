@@ -33,7 +33,8 @@ interface SheetState {
 interface PreviewState {
   action: VacationAction;
   confirmText: string;
-  run: () => void;
+  /** affected: the preview reassigned at least one duty. */
+  run: (affected: boolean) => void;
 }
 interface ReasonState {
   kind: "reject" | "rejectChange" | "requestCancel";
@@ -92,7 +93,7 @@ export function VacationsPanel() {
         setPreview({
           action: { kind: "approve", vacationId: v.id },
           confirmText: t("vacation.actions.approve"),
-          run: () => m.approve.mutate(v.id, done(t("vacation.done.approved"))),
+          run: (affected) => m.approve.mutate(v.id, done(affected ? t("vacation.done.approved") : t("vacation.done.approvedPlain"))),
         });
         break;
       case "approveChange":
@@ -100,10 +101,18 @@ export function VacationsPanel() {
           setPreview({
             action: { kind: "approveChange", changeId: change.id },
             confirmText: t("vacation.actions.approveChange"),
-            run: () =>
+            run: (affected) =>
               m.approveChange.mutate(
                 change.id,
-                done(change.kind === "cancel" ? t("vacation.done.cancelled") : t("vacation.done.changed"))
+                done(
+                  change.kind === "cancel"
+                    ? affected
+                      ? t("vacation.done.cancelled")
+                      : t("vacation.done.cancelledPlain")
+                    : affected
+                      ? t("vacation.done.changed")
+                      : t("vacation.done.changedPlain")
+                )
               ),
           });
         break;
@@ -111,7 +120,7 @@ export function VacationsPanel() {
         setPreview({
           action: { kind: "cancel", vacationId: v.id },
           confirmText: t("vacation.actions.cancel"),
-          run: () => m.cancel.mutate(v.id, done(t("vacation.done.cancelled"))),
+          run: (affected) => m.cancel.mutate(v.id, done(affected ? t("vacation.done.cancelled") : t("vacation.done.cancelledPlain"))),
         });
         break;
     }
@@ -133,13 +142,15 @@ export function VacationsPanel() {
       setPreview({
         action: { kind: "enter", userId, startDate, endDate, startTime, endTime },
         confirmText: t("vacation.enter"),
-        run: () => m.enter.mutate({ userId, startDate, endDate, startTime, endTime, note }, done(t("vacation.done.entered"), closeSheet)),
+        run: (affected) =>
+          m.enter.mutate({ userId, startDate, endDate, startTime, endTime, note }, done(affected ? t("vacation.done.entered") : t("vacation.done.enteredPlain"), closeSheet)),
       });
     } else if (mode === "change" && vacation) {
       setPreview({
         action: { kind: "change", vacationId: vacation.id, startDate, endDate, startTime, endTime },
         confirmText: t("vacation.actions.edit"),
-        run: () => m.change.mutate({ id: vacation.id, startDate, endDate, startTime, endTime }, done(t("vacation.done.changed"), closeSheet)),
+        run: (affected) =>
+          m.change.mutate({ id: vacation.id, startDate, endDate, startTime, endTime }, done(affected ? t("vacation.done.changed") : t("vacation.done.changedPlain"), closeSheet)),
       });
     }
   };
@@ -243,9 +254,9 @@ export function VacationsPanel() {
           action={preview.action}
           confirmText={preview.confirmText}
           onCancel={() => setPreview(null)}
-          onConfirm={() => {
+          onConfirm={(affected) => {
             setPreview(null);
-            preview.run();
+            preview.run(affected);
           }}
         />
       )}

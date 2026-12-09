@@ -1961,11 +1961,11 @@
         "vacationCancelled": "Le tue ferie dal {from} al {to} sono state annullate.",
         "vacationRequestedTimed": "{holder} richiede ferie il {from}.",
         "vacationChangeRequestedTimed": "{holder} vuole modificare o annullare le ferie del {from}.",
-        "vacationApprovedTimed": "Le tue ferie del {from} sono approvate. I tuoi turni in questo periodo sono stati riassegnati.",
+        "vacationApprovedTimed": "Le tue ferie del {from} sono approvate.",
         "vacationRejectedTimed": "La tua richiesta di ferie del {from} è stata rifiutata.",
         "vacationChangeApprovedTimed": "La tua modifica è approvata: ferie ora il {from} (prima: {previous}).",
         "vacationChangeRejectedTimed": "La tua modifica delle ferie del {from} è stata rifiutata.",
-        "vacationEnteredTimed": "Sono state registrate per te ferie il {from}. I tuoi turni in questo periodo sono stati riassegnati.",
+        "vacationEnteredTimed": "Sono state registrate per te ferie il {from}.",
         "vacationChangedTimed": "Le tue ferie sono state modificate: ora il {from} (prima: {previous}).",
         "vacationCancelledTimed": "Le tue ferie del {from} sono state annullate."
       },
@@ -2086,15 +2086,20 @@
       "after": "Dopo",
       "understaffed": "Il {date} sono occupati solo {filled} posti su {capacity}.",
       "staffing": "Il {date} sarebbero presenti solo {present} su almeno {minimum}.",
-      "hint": "Dopo la conferma, i turni vengono ridistribuiti a partire dalle ferie. Le persone interessate ricevono nuovi inviti Outlook."
+      "hint": "Dopo la conferma, i turni vengono ridistribuiti a partire dalle ferie. Le persone interessate ricevono nuovi inviti Outlook.",
+      "hintPlain": "Nessun turno viene ridistribuito."
     },
     "done": {
       "requested": "Ferie richieste.",
       "approved": "Ferie approvate, turni ridistribuiti.",
+      "approvedPlain": "Ferie approvate.",
       "rejected": "Richiesta rifiutata.",
       "entered": "Ferie inserite, turni ridistribuiti.",
+      "enteredPlain": "Ferie inserite.",
       "changed": "Ferie modificate, turni ridistribuiti.",
+      "changedPlain": "Ferie modificate.",
       "cancelled": "Ferie annullate, turni ridistribuiti.",
+      "cancelledPlain": "Ferie annullate.",
       "withdrawn": "Ritirato.",
       "changeRequested": "Modifica richiesta."
     }

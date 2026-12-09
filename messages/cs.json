@@ -1961,11 +1961,11 @@
         "vacationCancelled": "Tvoje dovolená od {from} do {to} byla zrušena.",
         "vacationRequestedTimed": "{holder} žádá o dovolenou dne {from}.",
         "vacationChangeRequestedTimed": "{holder} chce změnit nebo zrušit dovolenou dne {from}.",
-        "vacationApprovedTimed": "Tvoje dovolená dne {from} je schválena. Tvé služby v tomto období byly přerozděleny.",
+        "vacationApprovedTimed": "Tvoje dovolená dne {from} je schválena.",
         "vacationRejectedTimed": "Tvoje žádost o dovolenou dne {from} byla zamítnuta.",
         "vacationChangeApprovedTimed": "Tvoje změna je schválena: dovolená nyní dne {from} (dříve {previous}).",
         "vacationChangeRejectedTimed": "Tvoje změna dovolené dne {from} byla zamítnuta.",
-        "vacationEnteredTimed": "Byla pro tebe zapsána dovolená dne {from}. Tvé služby v tomto období byly přerozděleny.",
+        "vacationEnteredTimed": "Byla pro tebe zapsána dovolená dne {from}.",
         "vacationChangedTimed": "Tvoje dovolená byla změněna: nyní dne {from} (dříve {previous}).",
         "vacationCancelledTimed": "Tvoje dovolená dne {from} byla zrušena."
       },
@@ -2086,15 +2086,20 @@
       "after": "Potom",
       "understaffed": "Dne {date} je obsazeno jen {filled} z {capacity} míst.",
       "staffing": "Dne {date} by bylo přítomno jen {present} z minimálně {minimum}.",
-      "hint": "Po potvrzení se služby od dovolené znovu rozdělí. Dotčení dostanou nové pozvánky v Outlooku."
+      "hint": "Po potvrzení se služby od dovolené znovu rozdělí. Dotčení dostanou nové pozvánky v Outlooku.",
+      "hintPlain": "Žádné služby se znovu nerozdělují."
     },
     "done": {
       "requested": "O dovolenou bylo požádáno.",
       "approved": "Dovolená schválena, služby znovu rozděleny.",
+      "approvedPlain": "Dovolená schválena.",
       "rejected": "Žádost zamítnuta.",
       "entered": "Dovolená zapsána, služby znovu rozděleny.",
+      "enteredPlain": "Dovolená zapsána.",
       "changed": "Dovolená změněna, služby znovu rozděleny.",
+      "changedPlain": "Dovolená změněna.",
       "cancelled": "Dovolená zrušena, služby znovu rozděleny.",
+      "cancelledPlain": "Dovolená zrušena.",
       "withdrawn": "Staženo.",
       "changeRequested": "O změnu bylo požádáno."
     }
