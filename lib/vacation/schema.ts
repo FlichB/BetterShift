@@ -1,7 +1,7 @@
 // [fork] Urlaub tables (SPEC 12.43, design §2). Migrated through the fork track (drizzle/fork).
 import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { user } from "@/lib/db/schema";
+import { calendars, user } from "@/lib/db/schema";
 import type { NotificationStatus } from "@/lib/notify/schema";
 import type { ChangeKind, ChangeStatus, VacationNotificationKind, VacationStatus } from "@/lib/vacation/types";
 
@@ -90,6 +90,14 @@ export const vacationOutbox = sqliteTable(
   (table) => [index("vacation_outbox_due_idx").on(table.status, table.nextAttemptAt)]
 );
 
-export type Vacation = typeof vacations.$inferSelect;
+/** [fork] SPEC 12.45: Urlaub switched on for a calendar. Calendars with a rotation have Urlaub without a row. */
+export const calendarVacationSettings = sqliteTable("calendar_vacation_settings", {
+  calendarId: text("calendar_id")
+    .primaryKey()
+    .references(() => calendars.id, { onDelete: "cascade" }),
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+});
+
+export type Vacation =typeof vacations.$inferSelect;
 export type VacationChange = typeof vacationChanges.$inferSelect;
 export type VacationOutboxRow = typeof vacationOutbox.$inferSelect;
