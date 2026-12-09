@@ -10,9 +10,10 @@ import { transferDayOff } from "@/lib/dayoff/service"; // [fork]
 import { calendars, shiftSignups, shifts, user } from "@/lib/db/schema";
 import { enqueueSwapEvent, offerKind } from "@/lib/notify/enqueue";
 import { addDays, hasStarted } from "@/lib/rotation/dates"; // [fork] addDays
-import { rotationDuties, rotationMembers, rotationSlotLocks, rotations } from "@/lib/rotation/schema"; // [fork] rotationMembers
+import { rotationDuties, rotationSlotLocks, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
 import { isOnVacation } from "@/lib/vacation/dates"; // [fork]
+import { vacationMemberIds } from "@/lib/vacation/calendars"; // [fork]
 import { logResolved } from "@/lib/swap/audit";
 import {
   checkAccept,
@@ -697,20 +698,14 @@ export function calendarState(calendarId: string, now: Date): Omit<CalendarSwapS
     .where(and(eq(rotations.calendarId, calendarId), eq(rotations.dayOffEnabled, true), isNotNull(dayOffs.shiftId), gte(dayOffs.date, addDays(formatDateToLocal(now), -60))))
     .all()
     .filter((r) => r.date && ["standard", "moved", "agreed"].includes(r.status));
-  // [fork] Urlaub: approved vacations of Teilnehmer of this calendar's rotations, from 60 days back
-  const members = db
-    .select({ userId: rotationMembers.userId })
-    .from(rotationMembers)
-    .innerJoin(rotations, eq(rotations.id, rotationMembers.rotationId))
-    .where(eq(rotations.calendarId, calendarId))
-    .all()
-    .map((r) => r.userId);
+  // [fork] Urlaub (SPEC 12.45): approved vacations of the members of this Urlaubskalender, from 60 days back
+  const members = vacationMemberIds(calendarId);
   const vacationRows = members.length
     ? db
         .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, name: user.name, email: user.email })
         .from(vacations)
         .innerJoin(user, eq(user.id, vacations.userId))
-        .where(and(inArray(vacations.userId, [...new Set(members)]), eq(vacations.status, "approved"), gte(vacations.endDate, addDays(formatDateToLocal(now), -60))))
+        .where(and(inArray(vacations.userId, members), eq(vacations.status, "approved"), gte(vacations.endDate, addDays(formatDateToLocal(now), -60))))
         .all()
     : [];
   return {

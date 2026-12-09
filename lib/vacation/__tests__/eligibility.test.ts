@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { resolveVacationRecipients } from "@/lib/vacation/recipients";
 import { canRequestVacation, isManagerOf, managedUserIds } from "@/lib/vacation/permissions";
 import { setVacationCalendar } from "@/lib/vacation/calendars";
-import { vacationOutbox } from "@/lib/vacation/schema";
+import { vacationOutbox, vacations } from "@/lib/vacation/schema";
+import { calendarState } from "@/lib/swap/service";
 import { approveVacation, listBoard, requestVacation } from "@/lib/vacation/service";
 import { now } from "@/lib/swap/__tests__/fixtures";
 import { createUser, seedTeam } from "@/tests/helpers/seed";
@@ -59,5 +60,19 @@ describe("vacation without a rotation", () => {
     const stranger = createUser("Fremd");
     const board = await listBoard(stranger, 2026, now);
     expect(board).toMatchObject({ canRequest: false, isManager: false });
+  });
+});
+
+describe("team calendar", () => {
+  it("shows an approved vacation in every vacation calendar of the person, not elsewhere", () => {
+    const a = seedTeam({ members: 1 });
+    const b = seedTeam({ members: 0 });
+    const m = a.memberIds[0];
+    setVacationCalendar(a.calendarId, true);
+    db.insert(vacations).values({ userId: m, startDate: "2026-12-01", endDate: "2026-12-03", status: "approved", requestedBy: m }).run();
+    expect(calendarState(a.calendarId, now).vacations.map((v) => v.userId)).toEqual([m]);
+    expect(calendarState(b.calendarId, now).vacations).toEqual([]);
+    setVacationCalendar(a.calendarId, false);
+    expect(calendarState(a.calendarId, now).vacations).toEqual([]);
   });
 });
