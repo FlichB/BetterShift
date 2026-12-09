@@ -235,7 +235,7 @@ export function RequestSheet({
         )}
 
         {/* Mindestbesetzung (SPEC 12.44): informs, never blocks; no names */}
-        {(mode === "request" || mode === "enter") && staffing.isSuccess && gapDates.length > 0 && (
+        {(mode === "request" || mode === "enter") && !form.timed && staffing.isSuccess && gapDates.length > 0 && (
           <InfoNote icon={AlertTriangle}>
             {t("vacation.requestStaffing", {
               count: gapDates.length,
