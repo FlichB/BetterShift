@@ -124,12 +124,12 @@ export async function enterVacation(userId: string, body: RangeBody, actorId: st
 export async function changeVacation(id: string, range: TimedRange, actorId: string, now: Date): Promise<Vacation> {
   const v = loadVacation(id);
   if (v.status !== "approved") fail("wrongStatus");
-  const error = checkChange({ from: v.startDate, to: v.endDate }, spanOf(range), today(now), blockingRanges(db, v.userId, { vacationId: id }));
+  const error = checkChange(spanOf(v), spanOf(range), today(now), blockingRanges(db, v.userId, { vacationId: id }));
   if (error) fail(error);
   const { changedFrom, replan } = resolveAction(db, { kind: "change", vacationId: id, startDate: range.startDate, endDate: range.endDate, startTime: range.startTime, endTime: range.endTime }, today(now));
   await maybeReplan(replan, v.userId, changedFrom, actorId, now, (tx) => {
     ensureChanged(tx.update(vacations).set({ startDate: range.startDate, endDate: range.endDate, startTime: range.startTime, endTime: range.endTime, updatedAt: now }).where(and(eq(vacations.id, id), eq(vacations.status, "approved"))).run());
-    const late = checkChange({ from: v.startDate, to: v.endDate }, spanOf(range), today(now), blockingRanges(tx, v.userId, { vacationId: id }));
+    const late = checkChange(spanOf(v), spanOf(range), today(now), blockingRanges(tx, v.userId, { vacationId: id }));
     if (late) fail(late);
     // A pending change request of the person is answered by the direct change.
     tx.update(vacationChanges).set({ status: "rejected", decidedBy: actorId, decidedAt: now, updatedAt: now }).where(and(eq(vacationChanges.vacationId, id), eq(vacationChanges.status, "pending"))).run();
@@ -141,7 +141,7 @@ export async function changeVacation(id: string, range: TimedRange, actorId: str
 export async function cancelVacation(id: string, actorId: string, now: Date): Promise<Vacation> {
   const v = loadVacation(id);
   if (v.status !== "approved") fail("wrongStatus");
-  const error = checkCancel({ from: v.startDate, to: v.endDate }, today(now));
+  const error = checkCancel(spanOf(v), today(now));
   if (error) fail(error);
   const { changedFrom, replan } = resolveAction(db, { kind: "cancel", vacationId: id }, today(now));
   await maybeReplan(replan, v.userId, changedFrom, actorId, now, (tx) => {
@@ -162,7 +162,7 @@ export async function requestChange(
   if (v.userId !== actorId) fail("forbidden");
   if (v.status !== "approved") fail("wrongStatus");
   if (db.select().from(vacationChanges).where(and(eq(vacationChanges.vacationId, id), eq(vacationChanges.status, "pending"))).get()) fail("changePending");
-  const current = { from: v.startDate, to: v.endDate };
+  const current = spanOf(v);
   if (body.kind === "cancel") {
     const error = checkCancel(current, today(now));
     if (error) fail(error);
@@ -199,7 +199,7 @@ export async function approveChange(changeId: string, actorId: string, now: Date
   if (c.status !== "pending") fail("wrongStatus");
   const v = loadVacation(c.vacationId);
   if (v.status !== "approved") fail("wrongStatus");
-  const current = { from: v.startDate, to: v.endDate };
+  const current = spanOf(v);
   const error =
     c.kind === "cancel"
       ? checkCancel(current, today(now))
@@ -212,7 +212,7 @@ export async function approveChange(changeId: string, actorId: string, now: Date
     if (c.kind === "cancel") ensureChanged(tx.update(vacations).set({ status: "cancelled", updatedAt: now }).where(approvedOnly).run());
     else {
       ensureChanged(tx.update(vacations).set({ startDate: c.startDate!, endDate: c.endDate!, startTime: c.startTime, endTime: c.endTime, updatedAt: now }).where(approvedOnly).run());
-      const late = checkChange({ from: v.startDate, to: v.endDate }, { from: c.startDate!, to: c.endDate!, startTime: c.startTime, endTime: c.endTime }, today(now), blockingRanges(tx, v.userId, { vacationId: v.id }));
+      const late = checkChange(spanOf(v), { from: c.startDate!, to: c.endDate!, startTime: c.startTime, endTime: c.endTime }, today(now), blockingRanges(tx, v.userId, { vacationId: v.id }));
       if (late) fail(late);
     }
     // An approved cancel request reads like a cancellation for the person.

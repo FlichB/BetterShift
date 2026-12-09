@@ -52,10 +52,15 @@ export function checkNewRange(range: VacationSpan, today: string, blocking: Vaca
   return shapeError(range, blocking);
 }
 
-/** Begun days are immutable: a running vacation keeps its start and ends today at the earliest. */
-export function checkChange(current: DateRange, next: VacationSpan, today: string, blocking: VacationSpan[]): VacationErrorCode | null {
+/**
+ * Begun days are immutable: a running vacation keeps its start and ends today at the earliest.
+ * SPEC 12.46: a timed absence has begun from 00:00 of its day, so neither it nor a begun
+ * whole-day vacation can be retimed or switched between whole day and part of a day.
+ */
+export function checkChange(current: VacationSpan, next: VacationSpan, today: string, blocking: VacationSpan[]): VacationErrorCode | null {
   if (current.to < today) return "begun";
   if (current.from <= today) {
+    if (current.startTime !== null || next.startTime !== null) return "begun";
     if (next.from !== current.from || next.to < today) return "begun";
   } else if (next.from <= today) {
     return "begun";

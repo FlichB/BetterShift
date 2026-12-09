@@ -47,18 +47,32 @@ describe("checkNewRange", () => {
 
 describe("checkChange", () => {
   it("allows any future change of a vacation that has not begun", () => {
-    expect(checkChange({ from: "2027-04-01", to: "2027-04-05" }, { from: "2027-04-02", to: "2027-04-09", startTime: null, endTime: null }, today, [])).toBeNull();
-    expect(checkChange({ from: "2027-04-01", to: "2027-04-05" }, { from: "2027-03-10", to: "2027-04-09", startTime: null, endTime: null }, today, [])).toBe("begun");
+    expect(checkChange({ from: "2027-04-01", to: "2027-04-05", startTime: null, endTime: null }, { from: "2027-04-02", to: "2027-04-09", startTime: null, endTime: null }, today, [])).toBeNull();
+    expect(checkChange({ from: "2027-04-01", to: "2027-04-05", startTime: null, endTime: null }, { from: "2027-03-10", to: "2027-04-09", startTime: null, endTime: null }, today, [])).toBe("begun");
   });
   it("only moves the end of a running vacation, not before today", () => {
-    const running = { from: "2027-03-08", to: "2027-03-20" };
+    const running = { from: "2027-03-08", to: "2027-03-20", startTime: null, endTime: null };
     expect(checkChange(running, { from: "2027-03-08", to: "2027-03-12", startTime: null, endTime: null }, today, [])).toBeNull();
     expect(checkChange(running, { from: "2027-03-08", to: "2027-03-09", startTime: null, endTime: null }, today, [])).toBe("begun");
     expect(checkChange(running, { from: "2027-03-09", to: "2027-03-20", startTime: null, endTime: null }, today, [])).toBe("begun");
   });
+  it("keeps shortening and extending a running whole-day vacation as before", () => {
+    const running = { from: "2027-03-10", to: "2027-03-14", startTime: null, endTime: null };
+    expect(checkChange(running, { from: "2027-03-10", to: "2027-03-10", startTime: null, endTime: null }, today, [])).toBeNull();
+    expect(checkChange(running, { from: "2027-03-10", to: "2027-03-20", startTime: null, endTime: null }, today, [])).toBeNull();
+  });
+  it("freezes a timed absence once its day has begun (SPEC 12.46)", () => {
+    const timedToday = { from: today, to: today, startTime: "08:00", endTime: "12:00" };
+    expect(checkChange(timedToday, { from: today, to: today, startTime: "09:00", endTime: "12:00" }, today, [])).toBe("begun");
+    expect(checkChange(timedToday, { from: today, to: today, startTime: null, endTime: null }, today, [])).toBe("begun");
+    expect(checkChange({ from: today, to: "2027-03-12", startTime: null, endTime: null }, { from: today, to: today, startTime: "08:00", endTime: "12:00" }, today, [])).toBe("begun");
+    // A timed absence that has not begun can still be retimed.
+    const timedLater = { from: "2027-03-11", to: "2027-03-11", startTime: "08:00", endTime: "12:00" };
+    expect(checkChange(timedLater, { from: "2027-03-11", to: "2027-03-11", startTime: "09:00", endTime: "12:00" }, today, [])).toBeNull();
+  });
   it("rejects past vacations and overlaps", () => {
-    expect(checkChange({ from: "2027-03-01", to: "2027-03-05" }, { from: "2027-03-01", to: "2027-03-12", startTime: null, endTime: null }, today, [])).toBe("begun");
-    expect(checkChange({ from: "2027-04-01", to: "2027-04-05" }, { from: "2027-04-01", to: "2027-04-10", startTime: null, endTime: null }, today, [{ from: "2027-04-10", to: "2027-04-12", startTime: null, endTime: null }])).toBe("overlap");
+    expect(checkChange({ from: "2027-03-01", to: "2027-03-05", startTime: null, endTime: null }, { from: "2027-03-01", to: "2027-03-12", startTime: null, endTime: null }, today, [])).toBe("begun");
+    expect(checkChange({ from: "2027-04-01", to: "2027-04-05", startTime: null, endTime: null }, { from: "2027-04-01", to: "2027-04-10", startTime: null, endTime: null }, today, [{ from: "2027-04-10", to: "2027-04-12", startTime: null, endTime: null }])).toBe("overlap");
   });
 });
 

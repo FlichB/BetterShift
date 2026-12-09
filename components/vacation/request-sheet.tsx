@@ -166,6 +166,8 @@ export function RequestSheet({
         <ChoiceChips<"full" | "timed">
           value={form.timed ? "timed" : "full"}
           onChange={(kind) => form.setTimed(kind === "timed")}
+          // SPEC 12.46: once begun, a vacation can neither switch between whole day and part of a day nor be retimed.
+          disabled={form.running}
           options={[
             { value: "full", label: t("vacation.kind.full") },
             { value: "timed", label: t("vacation.kind.timed") },
@@ -192,6 +194,7 @@ export function RequestSheet({
                   type="time"
                   step={300}
                   value={form.startTime}
+                  disabled={form.running}
                   onChange={(e) => form.setStartTime(e.target.value)}
                   className={inputClass}
                 />
@@ -202,6 +205,7 @@ export function RequestSheet({
                   type="time"
                   step={300}
                   value={form.endTime}
+                  disabled={form.running}
                   onChange={(e) => form.setEndTime(e.target.value)}
                   className={inputClass}
                 />
