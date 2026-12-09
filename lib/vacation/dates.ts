@@ -1,5 +1,5 @@
 // [fork] Urlaub: date helpers and database reads shared by generator input, swap guard, Dienstfrei and validation.
-import { and, eq, gte, inArray, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 import { addDays, toDayNumber } from "@/lib/rotation/dates";
 import type { Reader } from "@/lib/dayoff/workdays";
 import { vacationChanges, vacations } from "@/lib/vacation/schema";
@@ -24,14 +24,17 @@ export function spansOverlap(a: VacationSpan, b: VacationSpan): boolean {
   return a.startTime < b.endTime && b.startTime < a.endTime;
 }
 
-/** Approved vacations per user, sorted by start. */
+/** SPEC 12.46: timed absences are information only; planning reads see whole-day vacations. */
+const wholeDays = isNull(vacations.startTime);
+
+/** Approved whole-day vacations per user, sorted by start. */
 export function approvedRanges(reader: Reader, userIds: readonly string[]): Map<string, DateRange[]> {
   const result = new Map<string, DateRange[]>();
   if (userIds.length === 0) return result;
   const rows = reader
     .select({ userId: vacations.userId, from: vacations.startDate, to: vacations.endDate })
     .from(vacations)
-    .where(and(inArray(vacations.userId, [...userIds]), eq(vacations.status, "approved")))
+    .where(and(inArray(vacations.userId, [...userIds]), eq(vacations.status, "approved"), wholeDays))
     .all()
     .sort((a, b) => a.from.localeCompare(b.from));
   for (const r of rows) {
@@ -51,7 +54,7 @@ export function vacationDateSet(reader: Reader, userId: string, from: string): S
   const rows = reader
     .select({ from: vacations.startDate, to: vacations.endDate })
     .from(vacations)
-    .where(and(eq(vacations.userId, userId), eq(vacations.status, "approved"), gte(vacations.endDate, from)))
+    .where(and(eq(vacations.userId, userId), eq(vacations.status, "approved"), gte(vacations.endDate, from), wholeDays))
     .all();
   return new Set(rows.flatMap((r) => expandRange(r).filter((d) => d >= from)));
 }

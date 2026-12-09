@@ -36,7 +36,7 @@ describe("replanning around a one-day vacation", () => {
     const before = snapshot();
     const member = before.get(date)![index];
 
-    const v = await requestVacation(member, { startDate: date, endDate: date, note: null }, now);
+    const v = await requestVacation(member, { startDate: date, endDate: date, startTime: null, endTime: null, note: null }, now);
     await approveVacation(v.id, s.team.ownerId, now);
     const approved = snapshot();
     for (const d of SATURDAYS.filter((d) => d < date)) expect(approved.get(d)).toEqual(before.get(d));

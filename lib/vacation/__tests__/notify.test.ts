@@ -23,7 +23,7 @@ beforeEach(() => {
 describe("recipients", () => {
   it("sends requests to the Verwaltung and decisions to the person, honouring switches", async () => {
     const s = await seedDuties();
-    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-02", note: null }, now);
+    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-02", startTime: null, endTime: null, note: null }, now);
     expect((await resolveVacationRecipients("vacation_requested", v, s.m1)).map((r) => r.id)).toEqual([s.team.ownerId]);
     expect((await resolveVacationRecipients("vacation_approved", v, s.team.ownerId)).map((r) => r.id)).toEqual([s.m1]);
     setPreferences(s.m1, { ...getPreferences(s.m1), myVacations: false });
@@ -50,7 +50,7 @@ describe("render", () => {
 describe("dispatch", () => {
   it("sends pending rows and skips decided requests", async () => {
     const s = await seedDuties();
-    await enterVacation(s.m2, { startDate: "2026-12-01", endDate: "2026-12-02", note: null }, s.team.ownerId, now);
+    await enterVacation(s.m2, { startDate: "2026-12-01", endDate: "2026-12-02", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
     const graph = new FakeGraph();
     const result = await dispatchVacationNotifications(graph, getOutlookConfig()!, now);
     expect(result.sent).toBe(1);

@@ -35,30 +35,30 @@ const kinds = () => db.select({ kind: vacationOutbox.kind }).from(vacationOutbox
 describe("requests", () => {
   it("requests, withdraws and rejects", async () => {
     const s = await seedDuties();
-    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-10", note: null }, now);
+    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-10", startTime: null, endTime: null, note: null }, now);
     expect(v.status).toBe("pending");
     expect(kinds()).toEqual(["vacation_requested"]);
     await expect(withdrawVacation(v.id, s.m2, now)).rejects.toMatchObject({ code: "forbidden" });
     expect((await withdrawVacation(v.id, s.m1, now)).status).toBe("withdrawn");
 
-    const w = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-10", note: null }, now);
+    const w = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-10", startTime: null, endTime: null, note: null }, now);
     expect((await rejectVacation(w.id, s.team.ownerId, "Inventur", now)).decisionNote).toBe("Inventur");
     expect(kinds()).toContain("vacation_rejected");
   });
 
   it("refuses non-members, overlaps and begun days", async () => {
     const s = await seedDuties();
-    await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-10", note: null }, now);
-    await expect(requestVacation(s.m1, { startDate: "2026-12-10", endDate: "2026-12-12", note: null }, now)).rejects.toMatchObject({ code: "overlap" });
-    await expect(requestVacation(s.m1, { startDate: "2026-10-22", endDate: "2026-10-23", note: null }, now)).rejects.toMatchObject({ code: "begun" });
-    await expect(requestVacation(createUser("Fremd"), { startDate: "2026-12-01", endDate: "2026-12-02", note: null }, now)).rejects.toMatchObject({ code: "notEligible" });
+    await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-10", startTime: null, endTime: null, note: null }, now);
+    await expect(requestVacation(s.m1, { startDate: "2026-12-10", endDate: "2026-12-12", startTime: null, endTime: null, note: null }, now)).rejects.toMatchObject({ code: "overlap" });
+    await expect(requestVacation(s.m1, { startDate: "2026-10-22", endDate: "2026-10-23", startTime: null, endTime: null, note: null }, now)).rejects.toMatchObject({ code: "begun" });
+    await expect(requestVacation(createUser("Fremd"), { startDate: "2026-12-01", endDate: "2026-12-02", startTime: null, endTime: null, note: null }, now)).rejects.toMatchObject({ code: "notEligible" });
   });
 });
 
 describe("approve and enter replan", () => {
   it("approving takes the person off their duties", async () => {
     const s = await seedDuties();
-    const v = await requestVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", note: null }, now);
+    const v = await requestVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", startTime: null, endTime: null, note: null }, now);
     const approved = await approveVacation(v.id, s.team.ownerId, now);
     expect(approved.status).toBe("approved");
     expect(s.holders(s.duty("2026-11-07"))).not.toContain(s.m0);
@@ -67,9 +67,9 @@ describe("approve and enter replan", () => {
 
   it("entering, changing and cancelling replan from the earlier start", async () => {
     const s = await seedDuties();
-    const v = await enterVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", note: null }, s.team.ownerId, now);
+    const v = await enterVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
     expect(v.status).toBe("approved");
-    await changeVacation(v.id, { startDate: "2026-11-20", endDate: "2026-11-22" }, s.team.ownerId, now);
+    await changeVacation(v.id, { startDate: "2026-11-20", endDate: "2026-11-22", startTime: null, endTime: null }, s.team.ownerId, now);
     const holders1107 = s.holders(s.duty("2026-11-07"));
     expect(s.holders(s.duty("2026-11-21"))).not.toContain(s.m0);
     await cancelVacation(v.id, s.team.ownerId, now);
@@ -82,7 +82,7 @@ describe("approve and enter replan", () => {
 describe("change requests", () => {
   it("one open request, approved with replan", async () => {
     const s = await seedDuties();
-    const v = await enterVacation(s.m3, { startDate: "2026-11-12", endDate: "2026-11-16", note: null }, s.team.ownerId, now);
+    const v = await enterVacation(s.m3, { startDate: "2026-11-12", endDate: "2026-11-16", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
     const c = await requestChange(v.id, s.m3, { kind: "cancel", note: "doch nicht" }, now);
     await expect(requestChange(v.id, s.m3, { kind: "cancel", note: null }, now)).rejects.toMatchObject({ code: "changePending" });
     await approveChange(c.id, s.team.ownerId, now);
@@ -96,7 +96,7 @@ describe("change requests", () => {
 describe("listBoard", () => {
   it("shows own vacations to the person and requests to the Verwaltung", async () => {
     const s = await seedDuties();
-    await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-03", note: "Familie" }, now);
+    await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-03", startTime: null, endTime: null, note: "Familie" }, now);
     const mine = await listBoard(s.m1, 2026, now);
     expect(mine.mine).toHaveLength(1);
     expect(mine.isManager).toBe(false);
@@ -111,7 +111,7 @@ describe("listBoard", () => {
 describe("write-time guards", () => {
   it("lets exactly one of two concurrent approvals through", async () => {
     const s = await seedDuties();
-    const v = await requestVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", note: null }, now);
+    const v = await requestVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", startTime: null, endTime: null, note: null }, now);
     const results = await Promise.allSettled([approveVacation(v.id, s.team.ownerId, now), approveVacation(v.id, s.team.ownerId, now)]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     const failed = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
@@ -121,7 +121,7 @@ describe("write-time guards", () => {
 
   it("refuses to approve a withdrawn request", async () => {
     const s = await seedDuties();
-    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-03", note: null }, now);
+    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-03", startTime: null, endTime: null, note: null }, now);
     db.update(vacations).set({ status: "withdrawn" }).where(eq(vacations.id, v.id)).run();
     await expect(approveVacation(v.id, s.team.ownerId, now)).rejects.toMatchObject({ code: "wrongStatus" });
   });
@@ -164,7 +164,7 @@ describe("rotations that cannot be planned (final review I1)", () => {
   it("enters a vacation when another rotation of the person has nothing planned", async () => {
     const s = await seedDuties();
     await second(s, false);
-    const v = await enterVacation(s.m1, { startDate: "2026-11-07", endDate: "2026-11-07", note: null }, s.team.ownerId, now);
+    const v = await enterVacation(s.m1, { startDate: "2026-11-07", endDate: "2026-11-07", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
     expect(v.status).toBe("approved");
     expect(s.holders(s.duty("2026-11-07"))).not.toContain(s.m1);
   });
@@ -172,7 +172,7 @@ describe("rotations that cannot be planned (final review I1)", () => {
   it("answers 409 rotationUnavailable when a rotation to replan has no template", async () => {
     const s = await seedDuties();
     await second(s, true);
-    const error = await enterVacation(s.m1, { startDate: "2026-11-07", endDate: "2026-11-07", note: null }, s.team.ownerId, now).catch((e) => e);
+    const error = await enterVacation(s.m1, { startDate: "2026-11-07", endDate: "2026-11-07", startTime: null, endTime: null, note: null }, s.team.ownerId, now).catch((e) => e);
     expect(error).toBeInstanceOf(RotationServiceError);
     const res = vacationErrorResponse(error, "x");
     expect(res.status).toBe(409);
@@ -184,7 +184,7 @@ describe("rotations that cannot be planned (final review I1)", () => {
 describe("change approval and approve-time guards (final review M4)", () => {
   it("approving a change request moves the dates and mails the approval", async () => {
     const s = await seedDuties();
-    const v = await enterVacation(s.m3, { startDate: "2026-11-12", endDate: "2026-11-16", note: null }, s.team.ownerId, now);
+    const v = await enterVacation(s.m3, { startDate: "2026-11-12", endDate: "2026-11-16", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
     const c = await requestChange(v.id, s.m3, { kind: "change", startDate: "2026-12-10", endDate: "2026-12-14", note: null }, now);
     const approved = await approveChange(c.id, s.team.ownerId, now);
     expect(approved.status).toBe("approved");
@@ -197,7 +197,7 @@ describe("change approval and approve-time guards (final review M4)", () => {
 
   it("refuses to approve a request that overlaps a vacation approved meanwhile", async () => {
     const s = await seedDuties();
-    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-03", note: null }, now);
+    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-03", startTime: null, endTime: null, note: null }, now);
     // Approved meanwhile, e.g. entered by another Verwaltung in a second tab.
     db.insert(vacations).values({ userId: s.m1, startDate: "2026-12-03", endDate: "2026-12-05", status: "approved", requestedBy: s.team.ownerId }).run();
     await expect(approveVacation(v.id, s.team.ownerId, now)).rejects.toMatchObject({ code: "overlap" });

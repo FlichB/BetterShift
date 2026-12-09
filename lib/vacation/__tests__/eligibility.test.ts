@@ -20,7 +20,7 @@ beforeEach(() => {
   db.delete(vacationOutbox).run();
 });
 
-const range = { startDate: "2026-12-01", endDate: "2026-12-03", note: null };
+const range = { startDate: "2026-12-01", endDate: "2026-12-03", startTime: null, endTime: null, note: null };
 
 describe("vacation without a rotation", () => {
   it("lets a share member of a vacation calendar request, and the calendar owner approve", async () => {
