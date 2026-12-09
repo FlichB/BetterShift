@@ -2014,6 +2014,7 @@
       "rotationUnavailable": "Rotaci této osoby teď nelze znovu naplánovat (chybí šablona nebo jsou přihlášky vypnuté). Zkontroluj rotaci."
     },
     "tab": "Dovolená",
+    "menu": "Dovolená",
     "mine": "Moje dovolené",
     "requests": "Otevřené žádosti",
     "calendar": "Kalendář dovolených",

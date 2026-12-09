@@ -2014,6 +2014,7 @@
       "rotationUnavailable": "Al momento non è possibile ripianificare una rotazione di questa persona (modello mancante o iscrizioni disattivate). Controlla la rotazione."
     },
     "tab": "Ferie",
+    "menu": "Ferie",
     "mine": "Le mie ferie",
     "requests": "Richieste aperte",
     "calendar": "Calendario ferie",

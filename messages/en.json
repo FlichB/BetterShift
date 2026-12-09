@@ -2014,6 +2014,7 @@
       "rotationUnavailable": "A rotation of this person cannot be replanned right now (template missing or sign-ups off). Please check the rotation."
     },
     "tab": "Vacation",
+    "menu": "Vacation",
     "mine": "My vacations",
     "requests": "Open requests",
     "calendar": "Vacation calendar",

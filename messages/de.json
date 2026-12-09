@@ -2014,6 +2014,7 @@
       "rotationUnavailable": "Eine Rotation dieser Person kann gerade nicht neu geplant werden (Vorlage fehlt oder Anmeldungen sind aus). Bitte die Rotation prüfen."
     },
     "tab": "Urlaub",
+    "menu": "Urlaub",
     "mine": "Meine Urlaube",
     "requests": "Offene Anträge",
     "calendar": "Urlaubskalender",

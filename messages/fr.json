@@ -2014,6 +2014,7 @@
       "rotationUnavailable": "Une rotation de cette personne ne peut pas être replanifiée pour le moment (modèle manquant ou inscriptions désactivées). Vérifie la rotation."
     },
     "tab": "Congés",
+    "menu": "Congés",
     "mine": "Mes congés",
     "requests": "Demandes ouvertes",
     "calendar": "Calendrier des congés",

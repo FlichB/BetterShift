@@ -2014,6 +2014,7 @@
       "rotationUnavailable": "Ahora mismo no se puede volver a planificar una rotación de esta persona (falta la plantilla o las inscripciones están desactivadas). Revisa la rotación."
     },
     "tab": "Vacaciones",
+    "menu": "Vacaciones",
     "mine": "Mis vacaciones",
     "requests": "Solicitudes abiertas",
     "calendar": "Calendario de vacaciones",

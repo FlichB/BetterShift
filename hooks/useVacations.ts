@@ -99,12 +99,19 @@ export function useVacationMutations() {
   };
 }
 
+/** Whether the Urlaub entry points show: the caller may request or decides as Verwaltung (SPEC 12.45). */
+export function useHasVacation(enabled: boolean): boolean {
+  const board = useVacationBoard(new Date().getFullYear(), enabled);
+  return Boolean(board.data?.canRequest || board.data?.isManager);
+}
+
 /** SPEC 12.45: the Urlaub switch of a calendar, for whoever manages its settings. */
 export function useCalendarVacationSetting(calendarId: string, enabled = true) {
   return useQuery({
     queryKey: vacationQueryKeys.calendarSetting(calendarId),
     queryFn: () => request<CalendarVacationSetting>(`/api/calendars/${calendarId}/vacation-settings`),
     enabled,
+    retry: false, // a caller without manageCalendarSettings gets 403; retrying cannot help
   });
 }
 

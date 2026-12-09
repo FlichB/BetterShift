@@ -16,6 +16,7 @@ import {
   LogOut,
   RefreshCcw,
   ArrowLeftRight, // [fork]
+  Palmtree, // [fork]
   Shield,
   SlidersHorizontal,
   SunMoon,
@@ -39,6 +40,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAuthFeatures } from "@/hooks/useAuthFeatures";
 import { useIsAdmin } from "@/hooks/useAdminAccess";
 import { useViewSettings } from "@/hooks/useViewSettings";
+import { useHasVacation } from "@/hooks/useVacations"; // [fork]
 import { useSignOut } from "@/hooks/useSignOut";
 import { locales } from "@/lib/locales";
 import { CalendarWithCount } from "@/lib/types";
@@ -222,6 +224,7 @@ function PhoneMenuSheet({
   const themeOptions = useThemeOptions();
   const { user, isGuest } = useAuth();
   const { isAuthEnabled } = useAuthFeatures();
+  const hasVacation = useHasVacation(isAuthEnabled && !isGuest && Boolean(user)); // [fork]
   const isAdmin = useIsAdmin();
   const [section, setSection] = useState<MenuSection | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -398,6 +401,8 @@ function PhoneMenuSheet({
                   <MenuRow icon={RefreshCcw} title={t("rotation.menu")} onClick={() => navigate("/rotations")} />
                   {/* [fork] Swap board */}
                   <MenuRow icon={ArrowLeftRight} title={t("swap.menu")} onClick={() => navigate("/swaps")} />
+                  {/* [fork] Urlaub (SPEC 12.45) */}
+                  {hasVacation && <MenuRow icon={Palmtree} title={t("vacation.menu")} onClick={() => navigate("/swaps?tab=vacation")} />}
                   <MenuRow
                     icon={Compass}
                     title={t("calendar.browseCalendars")}
