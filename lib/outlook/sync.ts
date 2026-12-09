@@ -13,7 +13,7 @@ import { desiredDayOffEvent, desiredEvents, desiredVacationEvent, dutyStartsAt, 
 import { GraphError, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
 import { outlookEvents, type OutlookEvent } from "@/lib/outlook/schema";
 import { hasStarted } from "@/lib/rotation/dates";
-import { rotationDuties, rotationMembers, rotations } from "@/lib/rotation/schema"; // [fork] rotationMembers
+import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
 import { vacationTitle } from "@/lib/vacation/title"; // [fork]
 
@@ -126,31 +126,21 @@ export function loadDesiredDayOffs(now: Date, rotationId?: string): PlaceEvent[]
     });
 }
 
-/** [fork] Urlaub: approved vacations of Teilnehmer of Outlook-enabled rotations up to their last day (a running one can still change its end); one event each. */
+/** [fork] Urlaub (SPEC 12.45): approved vacations of everyone with an email up to their last day, one event each; they belong to no rotation. */
 export function loadDesiredVacations(now: Date, rotationId?: string): PlaceEvent[] {
+  if (rotationId) return [];
   const today = formatDateToLocal(now);
-  const owners = db
-    .select({ userId: rotationMembers.userId, rotationId: rotations.id, name: rotations.name })
-    .from(rotationMembers)
-    .innerJoin(rotations, eq(rotations.id, rotationMembers.rotationId))
-    .where(eq(rotations.outlookEnabled, true))
-    .all()
-    .sort((a, b) => a.name.localeCompare(b.name) || a.rotationId.localeCompare(b.rotationId));
-  // A person belongs to their first Outlook-enabled rotation by name.
-  const rotationOf = new Map<string, string>();
-  for (const o of owners) if (!rotationOf.has(o.userId)) rotationOf.set(o.userId, o.rotationId);
-  const rows = db
+  return db
     .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, email: user.email, name: user.name })
     .from(vacations)
     .innerJoin(user, eq(user.id, vacations.userId))
     .where(and(eq(vacations.status, "approved"), gte(vacations.endDate, today)))
-    .all();
-  return rows
-    .filter((r) => rotationOf.has(r.userId) && r.email?.trim() && (!rotationId || rotationOf.get(r.userId) === rotationId))
+    .all()
+    .filter((r) => r.email?.trim())
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
     .map((r) => {
       const holder = { userId: r.userId, email: r.email, name: r.name };
-      return desiredVacationEvent({ id: r.id, rotationId: rotationOf.get(r.userId)!, userId: r.userId, startDate: r.startDate, endDate: r.endDate, title: vacationTitle(holder), holder });
+      return desiredVacationEvent({ id: r.id, userId: r.userId, startDate: r.startDate, endDate: r.endDate, title: vacationTitle(holder), holder });
     });
 }
 

@@ -8,7 +8,7 @@ export interface OutlookToggleMetadata {
 
 /** One duty whose event could not be synced; logged on the first failure only. */
 export interface OutlookSyncFailedMetadata {
-  rotationId: string;
+  rotationId: string | null;
   shiftId: string;
   date: string;
   message: string;

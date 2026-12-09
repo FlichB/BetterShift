@@ -58,7 +58,7 @@ export interface PlaceEvent {
   key: string;
   shiftId: string;
   userId: string | null;
-  rotationId: string;
+  rotationId: string | null;
   date: string;
   startTime: string;
   event: DesiredEvent;
@@ -153,7 +153,6 @@ export function desiredDayOffEvent(d: DayOffForSync): PlaceEvent {
 /** [fork] Urlaub (SPEC 12.43): an approved vacation as the Outlook sync sees it. */
 export interface VacationForSync {
   id: string;
-  rotationId: string;
   userId: string;
   startDate: string;
   endDate: string;
@@ -170,7 +169,7 @@ export function desiredVacationEvent(v: VacationForSync): PlaceEvent {
     key: vacationKey(v.id),
     shiftId: v.id,
     userId: v.userId,
-    rotationId: v.rotationId,
+    rotationId: null,
     // The sync treats an event as begun from date/startTime on and never cancels it after that:
     // a vacation counts as begun on its last day, so a running one can still be changed or cancelled.
     date: v.endDate,

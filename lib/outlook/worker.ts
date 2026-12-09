@@ -59,8 +59,8 @@ async function logFailures(failures: SyncFailure[]): Promise<void> {
   for (const failure of failures) {
     await logSystemEvent<SyncFailure>({
       action: "outlook.sync_failed",
-      resourceType: "rotation",
-      resourceId: failure.rotationId,
+      resourceType: failure.rotationId ? "rotation" : "vacation", // [fork] Urlaub events have no rotation
+      resourceId: failure.rotationId ?? failure.shiftId,
       metadata: failure,
     });
   }
