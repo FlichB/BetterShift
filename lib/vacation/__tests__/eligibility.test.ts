@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { resolveVacationRecipients } from "@/lib/vacation/recipients";
 import { canRequestVacation, isManagerOf, managedUserIds } from "@/lib/vacation/permissions";
 import { setVacationCalendar } from "@/lib/vacation/calendars";
+import { outlookEvents } from "@/lib/outlook/schema";
 import { vacationOutbox, vacations } from "@/lib/vacation/schema";
 import { calendarState } from "@/lib/swap/service";
 import { approveVacation, listBoard, requestVacation } from "@/lib/vacation/service";
@@ -74,5 +75,20 @@ describe("team calendar", () => {
     expect(calendarState(b.calendarId, now).vacations).toEqual([]);
     setVacationCalendar(a.calendarId, false);
     expect(calendarState(a.calendarId, now).vacations).toEqual([]);
+  });
+});
+
+describe("outlook issues", () => {
+  it("reports failing vacation events of managed people to the manager only", async () => {
+    vi.stubEnv("OUTLOOK_ORGANIZER", "office@firma.at");
+    vi.stubEnv("OUTLOOK_DRY_RUN", "true");
+    const { calendarId, ownerId, memberIds } = seedTeam({ members: 1 });
+    setVacationCalendar(calendarId, true);
+    const m = memberIds[0];
+    const [v] = db.insert(vacations).values({ userId: m, startDate: "2026-12-01", endDate: "2026-12-03", status: "approved", requestedBy: m }).returning().all();
+    db.insert(outlookEvents).values({ eventKey: `vacation:${v.id}`, shiftId: v.id, userId: m, rotationId: null, state: "active", startsAt: new Date(2026, 11, 3), lastError: "ErrorInvalidRecipients" }).run();
+    expect((await listBoard(ownerId, 2026, now)).outlookIssues).toEqual({ failed: 1, message: "ErrorInvalidRecipients" });
+    expect((await listBoard(m, 2026, now)).outlookIssues).toBeNull();
+    vi.unstubAllEnvs();
   });
 });

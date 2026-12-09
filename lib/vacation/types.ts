@@ -77,6 +77,8 @@ export interface VacationBoard {
   people: { id: string; name: string }[];
   isManager: boolean;
   canRequest: boolean;
+  /** Failing Outlook events of the managed people's vacations; null when there are none or the caller is no manager. */
+  outlookIssues: { failed: number; message: string } | null;
 }
 
 export interface RotationPreview {

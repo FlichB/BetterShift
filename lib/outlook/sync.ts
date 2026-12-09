@@ -144,7 +144,7 @@ export function loadDesiredVacations(now: Date, rotationId?: string): PlaceEvent
     });
 }
 
-/** Every office@ event the enabled rotations want, nearest first. */
+/** Every office@ event the enabled rotations want plus every approved vacation (SPEC 12.45), nearest first. */
 export function loadDesiredPlaces(now: Date, rotationId?: string): PlaceEvent[] {
   return [
     ...loadDesiredDuties(now, rotationId).flatMap(desiredEvents),

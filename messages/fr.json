@@ -1991,6 +1991,7 @@
     "dismiss": "Masquer l'annonce"
   },
   "vacation": {
+    "outlookIssues": "Outlook : {count, plural, one {# événement de congé en erreur} other {# événements de congé en erreur}} – {message}",
     "entryTitle": "{name} congés",
     "calendarHint": "Congés – détails sous Congés",
     "errors": {

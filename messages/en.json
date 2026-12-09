@@ -1991,6 +1991,7 @@
     "dismiss": "Dismiss announcement"
   },
   "vacation": {
+    "outlookIssues": "Outlook: {count, plural, one {# vacation event failed} other {# vacation events failed}} – {message}",
     "entryTitle": "{name} vacation",
     "calendarHint": "Vacation – details under Vacation",
     "errors": {

@@ -196,6 +196,11 @@ export function VacationsPanel() {
 
           {data.isManager && (
             <>
+              {data.outlookIssues && (
+                <InfoNote icon={AlertTriangle}>
+                  {t("vacation.outlookIssues", { count: data.outlookIssues.failed, message: data.outlookIssues.message })}
+                </InfoNote>
+              )}
               <section className="flex flex-col gap-2.5">
                 <SectionLabel className="mb-0">{t("vacation.requests")}</SectionLabel>
                 {data.requests.length === 0 ? (

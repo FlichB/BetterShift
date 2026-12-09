@@ -1991,6 +1991,7 @@
     "dismiss": "Nascondi annuncio"
   },
   "vacation": {
+    "outlookIssues": "Outlook: {count, plural, one {# evento di ferie con errore} other {# eventi di ferie con errore}} – {message}",
     "entryTitle": "{name} ferie",
     "calendarHint": "Ferie – dettagli sotto Ferie",
     "errors": {

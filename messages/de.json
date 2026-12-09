@@ -1991,6 +1991,7 @@
     "dismiss": "Ankündigung ausblenden"
   },
   "vacation": {
+    "outlookIssues": "Outlook: {count, plural, one {# Urlaubstermin fehlerhaft} other {# Urlaubstermine fehlerhaft}} – {message}",
     "entryTitle": "{name} Urlaub",
     "calendarHint": "Urlaub – Details unter Urlaub",
     "errors": {

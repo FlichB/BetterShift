@@ -1991,6 +1991,7 @@
     "dismiss": "Ocultar anuncio"
   },
   "vacation": {
+    "outlookIssues": "Outlook: {count, plural, one {# evento de vacaciones con error} other {# eventos de vacaciones con error}} – {message}",
     "entryTitle": "{name} vacaciones",
     "calendarHint": "Vacaciones – detalles en Vacaciones",
     "errors": {

@@ -1,8 +1,11 @@
 // [fork] Urlaub workflow (SPEC 12.43, design §4–5). Permission checks of the Verwaltung live in the routes.
-import { and, asc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNotNull, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { formatDateToLocal } from "@/lib/date-utils";
+import { isOutlookConfigured } from "@/lib/outlook/config";
+import { vacationKey } from "@/lib/outlook/desired";
+import { outlookEvents } from "@/lib/outlook/schema";
 import { blockingRanges } from "@/lib/vacation/dates";
 import { enqueueVacation } from "@/lib/vacation/enqueue";
 import { VacationServiceError } from "@/lib/vacation/errors";
@@ -252,6 +255,19 @@ function views(rows: Vacation[]): VacationView[] {
   });
 }
 
+/** Vacation events of the given people that failed to sync and have not begun. */
+function outlookIssuesOf(userIds: string[], now: Date): VacationBoard["outlookIssues"] {
+  if (userIds.length === 0 || !isOutlookConfigured()) return null;
+  const rows = db
+    .select({ key: outlookEvents.eventKey, error: outlookEvents.lastError, startsAt: outlookEvents.startsAt })
+    .from(outlookEvents)
+    .where(and(inArray(outlookEvents.userId, userIds), isNotNull(outlookEvents.lastError), gt(outlookEvents.startsAt, now)))
+    .all()
+    .filter((r) => r.key.startsWith(vacationKey("")))
+    .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
+  return rows.length ? { failed: rows.length, message: rows[0].error! } : null;
+}
+
 export async function listBoard(actorId: string, year: number, now: Date): Promise<VacationBoard> {
   const yearStart = `${year}-01-01`;
   const yearEnd = `${year}-12-31`;
@@ -278,6 +294,13 @@ export async function listBoard(actorId: string, year: number, now: Date): Promi
   const people = isManager
     ? db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, managed)).orderBy(asc(user.name)).all()
     : [];
-  void now; // part of the service signature; listing does not depend on the clock
-  return { mine: views(mine), team: views(team), requests: views(requests), people, isManager, canRequest: canRequestVacation(actorId) };
+  return {
+    mine: views(mine),
+    team: views(team),
+    requests: views(requests),
+    people,
+    isManager,
+    canRequest: canRequestVacation(actorId),
+    outlookIssues: isManager ? outlookIssuesOf(managed, now) : null,
+  };
 }
