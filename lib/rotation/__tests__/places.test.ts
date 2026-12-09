@@ -125,7 +125,7 @@ it("[fork] renders vacation entries with their own colour and marker", () => {
 });
 
 it("[fork] expands a vacation range into one index entry per day", () => {
-  const map = vacationIndexEntries([{ id: "v1", startDate: "2026-12-07", endDate: "2026-12-09", name: "Mia Muster", email: null }], "c1", (name) => `${name} Urlaub`);
+  const map = vacationIndexEntries([{ id: "v1", startDate: "2026-12-07", endDate: "2026-12-09", startTime: null, endTime: null, name: "Mia Muster", email: null }], "c1", (name) => `${name} Urlaub`);
   expect([...map.keys()]).toEqual(["2026-12-07", "2026-12-08", "2026-12-09"]);
   expect(map.get("2026-12-08")).toEqual([{ id: "v1", calendarId: "c1", title: "Mia Urlaub", kind: "vacation" }]);
 });

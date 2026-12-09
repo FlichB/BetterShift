@@ -53,7 +53,7 @@ export function useDutyPlaces(calendarIds: string[], dayOffCalendarId?: string):
         else map.set(d.date, [entry]);
       }
       // [fork] Urlaub: one entry per day of each vacation
-      for (const [date, entries] of vacationIndexEntries(r.data?.vacations ?? [], ids[i], (name) => t("vacation.entryTitle", { name }))) {
+      for (const [date, entries] of vacationIndexEntries(r.data?.vacations ?? [], ids[i], (name, timed) => (timed ? t("vacation.absentTitle", { name }) : t("vacation.entryTitle", { name })))) {
         const list = map.get(date);
         if (list) list.push(...entries);
         else map.set(date, entries);

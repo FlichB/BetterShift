@@ -15,6 +15,8 @@ export interface DayOffIndexEntry {
   calendarId: string;
   title: string;
   kind?: "vacation"; // [fork] Urlaub
+  startTime?: string; // [fork] SPEC 12.46: a timed absence
+  endTime?: string; // [fork] SPEC 12.46
 }
 
 export interface DutyPlaceIndex {
@@ -63,12 +65,12 @@ export function dayOffEntries(date: string, base: ShiftWithCalendar | null, inde
       calendar: base?.calendar,
       presetId: null,
       date: parseLocalDate(date),
-      startTime: "00:00",
-      endTime: "23:59",
+      startTime: d.startTime ?? "00:00",
+      endTime: d.endTime ?? "23:59",
       title: d.title,
       color: vacation ? VACATION_COLOR : DAY_OFF_COLOR,
       notes: null,
-      isAllDay: true,
+      isAllDay: !d.startTime, // [fork] SPEC 12.46
       syncedFromExternal: false,
       externalSyncId: null,
       signupCapacity: null,
@@ -99,15 +101,16 @@ export function dayOffEntriesForDays(dates: string[], calendars: CalendarRef[], 
 
 /** [fork] Urlaub: the index entries of vacations, one per day of each range, keyed by date. */
 export function vacationIndexEntries(
-  vacations: Pick<CalendarSwapState["vacations"][number], "id" | "startDate" | "endDate" | "name" | "email">[],
+  vacations: Pick<CalendarSwapState["vacations"][number], "id" | "startDate" | "endDate" | "startTime" | "endTime" | "name" | "email">[],
   calendarId: string,
-  titleOf: (firstName: string) => string
+  titleOf: (firstName: string, timed: boolean) => string
 ): Map<string, DayOffIndexEntry[]> {
   const map = new Map<string, DayOffIndexEntry[]>();
   for (const v of vacations) {
-    const title = titleOf(firstNameOf({ name: v.name, email: v.email }));
+    const timed = Boolean(v.startTime && v.endTime); // [fork] SPEC 12.46
+    const title = titleOf(firstNameOf({ name: v.name, email: v.email }), timed);
     for (let date = v.startDate; date <= v.endDate; date = addDays(date, 1)) {
-      const entry: DayOffIndexEntry = { id: v.id, calendarId, title, kind: "vacation" };
+      const entry: DayOffIndexEntry = { id: v.id, calendarId, title, kind: "vacation", ...(timed ? { startTime: v.startTime!, endTime: v.endTime! } : {}) };
       const list = map.get(date);
       if (list) list.push(entry);
       else map.set(date, [entry]);

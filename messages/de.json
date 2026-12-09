@@ -1995,6 +1995,7 @@
   "vacation": {
     "outlookIssues": "Outlook: {count, plural, one {# Urlaubstermin fehlerhaft} other {# Urlaubstermine fehlerhaft}} – {message}",
     "entryTitle": "{name} Urlaub",
+    "absentTitle": "{name} abwesend",
     "calendarHint": "Urlaub – Details unter Urlaub",
     "calendarSetting": {
       "title": "Urlaub in diesem Kalender",

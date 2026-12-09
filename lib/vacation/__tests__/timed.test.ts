@@ -1,10 +1,12 @@
 // [fork] Abwesenheit mit Uhrzeit (SPEC 12.46): information only, no effect on planning.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
+import { dayOffEntries, vacationIndexEntries } from "@/lib/rotation/places";
+import { absenceTitle } from "@/lib/vacation/title";
 import { isOnVacation, vacationDateSet } from "@/lib/vacation/dates";
 import { previewAction } from "@/lib/vacation/replan";
 import { vacationOutbox } from "@/lib/vacation/schema";
-import { approveVacation, changeVacation, enterVacation, requestVacation } from "@/lib/vacation/service";
+import { approveVacation, cancelVacation, changeVacation, enterVacation, requestVacation } from "@/lib/vacation/service";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
@@ -44,5 +46,38 @@ describe("timed absences", () => {
     expect(s.holders(shiftId)).toContain(s.m3);
     await changeVacation(v.id, { startDate: "2026-11-14", endDate: "2026-11-14", startTime: null, endTime: null }, s.team.ownerId, now);
     expect(s.holders(shiftId)).not.toContain(s.m3);
+  });
+
+  it("returns the person to the duty when a whole day becomes a timed absence", async () => {
+    const s = await seedDuties();
+    const shiftId = s.duty("2026-11-14");
+    const before = s.holders(shiftId);
+    expect(before).toContain(s.m3);
+    const v = await enterVacation(s.m3, { ...timed, startTime: null, endTime: null }, s.team.ownerId, now);
+    expect(s.holders(shiftId)).not.toContain(s.m3);
+    await changeVacation(v.id, { startDate: "2026-11-14", endDate: "2026-11-14", startTime: "08:00", endTime: "10:00" }, s.team.ownerId, now);
+    expect(s.holders(shiftId)).toEqual(before);
+  });
+
+  it("cancelling a timed absence changes no duty", async () => {
+    const s = await seedDuties();
+    const shiftId = s.duty("2026-11-14");
+    const v = await enterVacation(s.m3, timed, s.team.ownerId, now);
+    const before = s.holders(shiftId);
+    await cancelVacation(v.id, s.team.ownerId, now);
+    expect(s.holders(shiftId)).toEqual(before);
+  });
+});
+
+describe("display", () => {
+  it("titles and places a timed absence with its times", () => {
+    expect(absenceTitle({ name: "Mia Muster", email: null })).toBe("Mia abwesend");
+    const index = vacationIndexEntries(
+      [{ id: "v1", startDate: "2027-01-13", endDate: "2027-01-13", startTime: "08:00", endTime: "10:00", name: "Mia", email: null }],
+      "cal",
+      (name, timed) => (timed ? `${name} abwesend` : `${name} Urlaub`)
+    );
+    const [entry] = dayOffEntries("2027-01-13", null, { templates: new Map(), dayOffs: index });
+    expect(entry).toMatchObject({ title: "Mia abwesend", isAllDay: false, startTime: "08:00", endTime: "10:00" });
   });
 });

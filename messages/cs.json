@@ -1995,6 +1995,7 @@
   "vacation": {
     "outlookIssues": "Outlook: {count, plural, one {# chybná událost dovolené} few {# chybné události dovolené} other {# chybných událostí dovolené}} – {message}",
     "entryTitle": "{name} dovolená",
+    "absentTitle": "{name} nepřítomen",
     "calendarHint": "Dovolená – podrobnosti v sekci Dovolená",
     "calendarSetting": {
       "title": "Dovolená v tomto kalendáři",

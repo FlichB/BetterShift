@@ -1995,6 +1995,7 @@
   "vacation": {
     "outlookIssues": "Outlook: {count, plural, one {# evento di ferie con errore} other {# eventi di ferie con errore}} – {message}",
     "entryTitle": "{name} ferie",
+    "absentTitle": "{name} assente",
     "calendarHint": "Ferie – dettagli sotto Ferie",
     "calendarSetting": {
       "title": "Ferie in questo calendario",

@@ -1995,6 +1995,7 @@
   "vacation": {
     "outlookIssues": "Outlook : {count, plural, one {# événement de congé en erreur} other {# événements de congé en erreur}} – {message}",
     "entryTitle": "{name} congés",
+    "absentTitle": "{name} absent·e",
     "calendarHint": "Congés – détails sous Congés",
     "calendarSetting": {
       "title": "Congés dans ce calendrier",

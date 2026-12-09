@@ -11,10 +11,24 @@ const TEMPLATES: Record<string, string> = {
   cs: "{Vorname} dovolená",
 };
 
+/** SPEC 12.46: a timed absence ("{Vorname} abwesend"); the time goes into the entry, not the title. */
+const ABSENCE_TEMPLATES: Record<string, string> = {
+  de: "{Vorname} abwesend",
+  en: "{Vorname} away",
+  es: "{Vorname} ausente",
+  fr: "{Vorname} absent·e",
+  it: "{Vorname} assente",
+  cs: "{Vorname} nepřítomen",
+};
+
 export function firstNameOf(holder: EntryHolder): string {
   return entryTitle("{Vorname}", holder, "");
 }
 
 export function vacationTitle(holder: EntryHolder, locale = process.env.DEFAULT_LOCALE ?? "de"): string {
   return entryTitle(TEMPLATES[locale] ?? TEMPLATES.de, holder, "");
+}
+
+export function absenceTitle(holder: EntryHolder, locale = process.env.DEFAULT_LOCALE ?? "de"): string {
+  return entryTitle(ABSENCE_TEMPLATES[locale] ?? ABSENCE_TEMPLATES.de, holder, "");
 }

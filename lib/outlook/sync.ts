@@ -15,7 +15,7 @@ import { outlookEvents, type OutlookEvent } from "@/lib/outlook/schema";
 import { hasStarted } from "@/lib/rotation/dates";
 import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
-import { vacationTitle } from "@/lib/vacation/title"; // [fork]
+import { absenceTitle, vacationTitle } from "@/lib/vacation/title"; // [fork]
 
 export const MAX_CALLS_PER_RUN = 50;
 const BACKOFF_MINUTES = [1, 5, 15, 60];
@@ -131,7 +131,7 @@ export function loadDesiredVacations(now: Date, rotationId?: string): PlaceEvent
   if (rotationId) return [];
   const today = formatDateToLocal(now);
   return db
-    .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, email: user.email, name: user.name })
+    .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime, email: user.email, name: user.name })
     .from(vacations)
     .innerJoin(user, eq(user.id, vacations.userId))
     .where(and(eq(vacations.status, "approved"), gte(vacations.endDate, today)))
@@ -140,7 +140,7 @@ export function loadDesiredVacations(now: Date, rotationId?: string): PlaceEvent
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
     .map((r) => {
       const holder = { userId: r.userId, email: r.email, name: r.name };
-      return desiredVacationEvent({ id: r.id, userId: r.userId, startDate: r.startDate, endDate: r.endDate, title: vacationTitle(holder), holder });
+      return desiredVacationEvent({ id: r.id, userId: r.userId, startDate: r.startDate, endDate: r.endDate, startTime: r.startTime, endTime: r.endTime, title: r.startTime ? absenceTitle(holder) : vacationTitle(holder), holder });
     });
 }
 

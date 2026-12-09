@@ -59,7 +59,7 @@ function dayOffsByDate(
   calendarId: string | undefined,
   rows: CalendarSwapState["dayOffs"],
   vacationRows: CalendarSwapState["vacations"],
-  vacationTitle: (name: string) => string
+  vacationTitle: (firstName: string, timed: boolean) => string
 ): Map<string, DayOffIndexEntry[]> {
   const map = new Map<string, DayOffIndexEntry[]>();
   if (!calendarId) return map;
@@ -94,7 +94,7 @@ export function useSwapCalendarState(calendarId: string | undefined) {
       openOfferShiftIds: new Set(data?.openOfferShiftIds ?? []),
       entryTemplates: new Map(Object.entries(data?.entryTemplates ?? {})),
       openOfferKeys: new Set((data?.openOffers ?? []).map((o) => `${o.shiftId}:${o.userId}`)),
-      dayOffs: dayOffsByDate(calendarId, data?.dayOffs ?? [], data?.vacations ?? [], (name) => t("vacation.entryTitle", { name })), // [fork]
+      dayOffs: dayOffsByDate(calendarId, data?.dayOffs ?? [], data?.vacations ?? [], (name, timed) => (timed ? t("vacation.absentTitle", { name }) : t("vacation.entryTitle", { name }))), // [fork]
     }),
     [data, calendarId, t] // [fork] calendarId tags the Dienstfreie, t titles the Urlaube
   );

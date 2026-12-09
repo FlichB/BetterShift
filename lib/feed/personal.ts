@@ -13,7 +13,7 @@ import { entryTitle } from "@/lib/rotation/entry-title";
 import { addDays } from "@/lib/rotation/dates";
 import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
-import { vacationTitle } from "@/lib/vacation/title"; // [fork]
+import { absenceTitle, vacationTitle } from "@/lib/vacation/title"; // [fork]
 
 export const PERSONAL_FEED_PAST_DAYS = 60;
 
@@ -122,15 +122,18 @@ export async function loadPersonalDayOffs(userId: string, now: Date): Promise<Pe
 }
 
 /** [fork] Urlaub: the user's approved vacations ending in the last 60 days or later. */
-export function loadPersonalVacations(userId: string, now: Date): { id: string; startDate: string; endDate: string; title: string }[] {
+export function loadPersonalVacations(
+  userId: string,
+  now: Date
+): { id: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null; title: string }[] {
   const from = addDays(formatDateToLocal(now), -PERSONAL_FEED_PAST_DAYS);
   const me = db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, userId)).get() ?? { name: null, email: null };
   return db
-    .select({ id: vacations.id, startDate: vacations.startDate, endDate: vacations.endDate })
+    .select({ id: vacations.id, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime })
     .from(vacations)
     .where(and(eq(vacations.userId, userId), eq(vacations.status, "approved"), gte(vacations.endDate, from)))
     .all()
-    .map((v) => ({ ...v, title: vacationTitle(me) }));
+    .map((v) => ({ ...v, title: v.startTime ? absenceTitle(me) : vacationTitle(me) }));
 }
 
 export async function buildPersonalFeed(userId: string, now: Date): Promise<string> {
@@ -145,7 +148,7 @@ export async function buildPersonalFeed(userId: string, now: Date): Promise<stri
     description: dayOffLine,
   }));
   const vacationLine = t("personalFeed.vacationLink", { url: `${getAppUrl()}/swaps?tab=vacation` }); // [fork] Urlaub
-  const vacationEvents = loadPersonalVacations(userId, now).map((v) => ({ uid: `vacation-${v.id}-me`, date: v.startDate, endDate: v.endDate, summary: v.title, description: vacationLine }));
+  const vacationEvents = loadPersonalVacations(userId, now).map((v) => ({ uid: `vacation-${v.id}-me`, date: v.startDate, endDate: v.endDate, ...(v.startTime && v.endTime ? { startTime: v.startTime, endTime: v.endTime } : {}), summary: v.title, description: vacationLine }));
   const extraLines = new Map(
     duties.map((d) => [
       d.shiftId,
