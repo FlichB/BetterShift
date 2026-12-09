@@ -47,6 +47,8 @@ export function usePreview() {
 export interface VacationRangeInput {
   startDate: string;
   endDate: string;
+  startTime: string | null;
+  endTime: string | null;
   note: string | null;
 }
 
@@ -55,6 +57,8 @@ export interface ChangeRequestInput {
   kind: "change" | "cancel";
   startDate?: string;
   endDate?: string;
+  startTime?: string | null;
+  endTime?: string | null;
   note: string | null;
 }
 
@@ -84,8 +88,11 @@ export function useVacationMutations() {
     reject: useVacationMutation((v: { id: string; note: string }) =>
       request(`/api/vacations/${v.id}/reject`, send("POST", { note: v.note }))
     ),
-    change: useVacationMutation((v: { id: string; startDate: string; endDate: string }) =>
-      request(`/api/vacations/${v.id}`, send("PATCH", { startDate: v.startDate, endDate: v.endDate }))
+    change: useVacationMutation((v: { id: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null }) =>
+      request(
+        `/api/vacations/${v.id}`,
+        send("PATCH", { startDate: v.startDate, endDate: v.endDate, startTime: v.startTime, endTime: v.endTime })
+      )
     ),
     cancel: useVacationMutation((id: string) => request(`/api/vacations/${id}`, send("DELETE"))),
     requestChange: useVacationMutation(({ id, ...body }: ChangeRequestInput) =>

@@ -2037,6 +2037,13 @@
     "person": "Persona",
     "from": "Desde",
     "to": "Hasta",
+    "kind": {
+      "full": "Días completos",
+      "timed": "Parte del día"
+    },
+    "day": "Día",
+    "timeFrom": "Desde",
+    "timeTo": "Hasta",
     "note": "Nota",
     "reason": "Motivo",
     "emptyMine": "Todavía no hay vacaciones.",

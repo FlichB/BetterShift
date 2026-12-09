@@ -2037,6 +2037,13 @@
     "person": "Osoba",
     "from": "Od",
     "to": "Do",
+    "kind": {
+      "full": "Celé dny",
+      "timed": "Část dne"
+    },
+    "day": "Den",
+    "timeFrom": "Od",
+    "timeTo": "Do",
     "note": "Poznámka",
     "reason": "Důvod",
     "emptyMine": "Zatím žádná dovolená.",

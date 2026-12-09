@@ -2037,6 +2037,13 @@
     "person": "Persona",
     "from": "Dal",
     "to": "Al",
+    "kind": {
+      "full": "Giorni interi",
+      "timed": "Parte del giorno"
+    },
+    "day": "Giorno",
+    "timeFrom": "Da",
+    "timeTo": "A",
     "note": "Nota",
     "reason": "Motivo",
     "emptyMine": "Ancora nessuna ferie.",

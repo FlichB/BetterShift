@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseLocalDate } from "@/lib/date-utils";
 import { getDateLocale } from "@/lib/locales";
+import { VACATION_COLOR } from "@/lib/rotation/places";
 import { toDayNumber } from "@/lib/rotation/dates";
 import type { VacationView } from "@/lib/vacation/types";
 import { cn } from "@/lib/utils";
@@ -57,7 +58,7 @@ export function VacationCalendar({
   for (const v of team) byPerson.set(v.user.id, [...(byPerson.get(v.user.id) ?? []), v]);
   const listed = people.filter((p) => byPerson.has(p.id));
   const label = (v: VacationView) =>
-    `${v.user.name}: ${fmt.formatRange(v.startDate, v.endDate)} · ${fmt.statusLabel(v.status)}`;
+    `${v.user.name}: ${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}`;
 
   return (
     <>
@@ -84,6 +85,18 @@ export function VacationCalendar({
                 {(byPerson.get(p.id) ?? []).map((v) => {
                   const left = pos(v.startDate);
                   const width = Math.max(Math.min(pos(v.endDate) + 1, days) - left, 1);
+                  // SPEC 12.46: a timed absence is a dot, not a filled day
+                  if (v.startTime) {
+                    return (
+                      <span
+                        key={v.id}
+                        title={label(v)}
+                        aria-label={label(v)}
+                        className="absolute bottom-0.5 size-1.5 -translate-x-1/2 rounded-full"
+                        style={{ left: `${((left + 0.5) / days) * 100}%`, backgroundColor: VACATION_COLOR }}
+                      />
+                    );
+                  }
                   return (
                     <span
                       key={v.id}
@@ -119,7 +132,7 @@ export function VacationCalendar({
               {(byPerson.get(p.id) ?? [])
                 .map(
                   (v) =>
-                    `${fmt.short(v.startDate)}–${fmt.short(v.endDate)}${v.status === "pending" ? ` (${fmt.statusLabel(v.status)})` : ""}`
+                    `${v.startTime ? `${fmt.short(v.startDate)} ${v.startTime}–${v.endTime}` : `${fmt.short(v.startDate)}–${fmt.short(v.endDate)}`}${v.status === "pending" ? ` (${fmt.statusLabel(v.status)})` : ""}`
                 )
                 .join(", ")}
             </p>

@@ -127,7 +127,7 @@ export function VacationCard({
     <article className="flex flex-col gap-2.5 rounded-[11px] border border-line bg-surface-card px-3.5 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[15px] font-semibold text-fg-strong">{fmt.formatRange(vacation.startDate, vacation.endDate)}</div>
+          <div className="text-[15px] font-semibold text-fg-strong">{fmt.formatSpan(vacation)}</div>
           {(mode !== "mine" || vacation.direct) && (
             <div className="truncate text-[13px] text-fg-secondary">
               {mode !== "mine" && vacation.user.name}
@@ -151,7 +151,7 @@ export function VacationCard({
           <div className="flex items-center gap-2 font-medium text-fg-strong">
             <CalendarClock className="size-3.5 shrink-0 text-fg-tertiary" aria-hidden="true" />
             {change.kind === "change" && change.startDate && change.endDate
-              ? t("vacation.pendingChange.change", { range: fmt.formatRange(change.startDate, change.endDate) })
+              ? t("vacation.pendingChange.change", { range: fmt.formatSpan({ startDate: change.startDate, endDate: change.endDate, startTime: change.startTime, endTime: change.endTime }) })
               : t("vacation.pendingChange.cancel")}
           </div>
           {change.note && <p className="italic text-fg-secondary">„{change.note}“</p>}

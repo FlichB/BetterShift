@@ -2037,6 +2037,13 @@
     "person": "Personne",
     "from": "Du",
     "to": "Au",
+    "kind": {
+      "full": "Journées entières",
+      "timed": "Partie de la journée"
+    },
+    "day": "Jour",
+    "timeFrom": "De",
+    "timeTo": "À",
     "note": "Note",
     "reason": "Motif",
     "emptyMine": "Pas encore de congé.",

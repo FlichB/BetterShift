@@ -2037,6 +2037,13 @@
     "person": "Person",
     "from": "From",
     "to": "To",
+    "kind": {
+      "full": "Full days",
+      "timed": "Part of the day"
+    },
+    "day": "Day",
+    "timeFrom": "From",
+    "timeTo": "To",
     "note": "Note",
     "reason": "Reason",
     "emptyMine": "No vacation yet.",

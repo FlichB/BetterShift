@@ -119,27 +119,27 @@ export function VacationsPanel() {
 
   // Requests go straight to the server; changes to approved vacations show the replan first.
   // The sheet stays open under the preview and closes once the change succeeded.
-  const submit = ({ userId, startDate, endDate, note }: RequestSheetValues) => {
+  const submit = ({ userId, startDate, endDate, startTime, endTime, note }: RequestSheetValues) => {
     if (!sheet) return;
     const { mode, vacation } = sheet;
     if (mode === "request") {
-      m.request.mutate({ startDate, endDate, note }, done(t("vacation.done.requested"), closeSheet));
+      m.request.mutate({ startDate, endDate, startTime, endTime, note }, done(t("vacation.done.requested"), closeSheet));
     } else if (mode === "requestChange" && vacation) {
       m.requestChange.mutate(
-        { id: vacation.id, kind: "change", startDate, endDate, note },
+        { id: vacation.id, kind: "change", startDate, endDate, startTime, endTime, note },
         done(t("vacation.done.changeRequested"), closeSheet)
       );
     } else if (mode === "enter" && userId) {
       setPreview({
-        action: { kind: "enter", userId, startDate, endDate, startTime: null, endTime: null },
+        action: { kind: "enter", userId, startDate, endDate, startTime, endTime },
         confirmText: t("vacation.enter"),
-        run: () => m.enter.mutate({ userId, startDate, endDate, note }, done(t("vacation.done.entered"), closeSheet)),
+        run: () => m.enter.mutate({ userId, startDate, endDate, startTime, endTime, note }, done(t("vacation.done.entered"), closeSheet)),
       });
     } else if (mode === "change" && vacation) {
       setPreview({
-        action: { kind: "change", vacationId: vacation.id, startDate, endDate, startTime: null, endTime: null },
+        action: { kind: "change", vacationId: vacation.id, startDate, endDate, startTime, endTime },
         confirmText: t("vacation.actions.edit"),
-        run: () => m.change.mutate({ id: vacation.id, startDate, endDate }, done(t("vacation.done.changed"), closeSheet)),
+        run: () => m.change.mutate({ id: vacation.id, startDate, endDate, startTime, endTime }, done(t("vacation.done.changed"), closeSheet)),
       });
     }
   };

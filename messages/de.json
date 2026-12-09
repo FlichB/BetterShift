@@ -2037,6 +2037,13 @@
     "person": "Person",
     "from": "Von",
     "to": "Bis",
+    "kind": {
+      "full": "Ganztägig",
+      "timed": "Teil des Tages"
+    },
+    "day": "Tag",
+    "timeFrom": "Von",
+    "timeTo": "Bis",
     "note": "Notiz",
     "reason": "Begründung",
     "emptyMine": "Noch kein Urlaub eingetragen.",

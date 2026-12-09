@@ -9,7 +9,7 @@ import { BaseSheet } from "@/components/ui/base-sheet";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Field, InfoNote, inputClass, textareaClass } from "@/components/form-kit";
+import { ChoiceChips, Field, InfoNote, inputClass, textareaClass } from "@/components/form-kit";
 import { useVacationStaffing } from "@/hooks/useVacations";
 import { MAX_NOTE_LENGTH, type VacationView } from "@/lib/vacation/types";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,8 @@ export interface RequestSheetValues {
   userId: string | null;
   startDate: string;
   endDate: string;
+  startTime: string | null;
+  endTime: string | null;
   note: string | null;
 }
 
@@ -31,17 +33,27 @@ function useVacationForm(mode: RequestSheetMode, vacation: VacationView | undefi
   const [userId, setUserId] = useState("");
   const [startDate, setStartDate] = useState(vacation?.startDate ?? "");
   const [endDate, setEndDate] = useState(vacation?.endDate ?? "");
+  // SPEC 12.46: "Teil des Tages" is one day with a time from-to.
+  const [timed, setTimed] = useState(Boolean(vacation?.startTime));
+  const [startTime, setStartTime] = useState(vacation?.startTime ?? "");
+  const [endTime, setEndTime] = useState(vacation?.endTime ?? "");
   const [note, setNote] = useState("");
   // Begun days are immutable: a running vacation keeps its start and ends today at the earliest.
   const running = Boolean(vacation && vacation.startDate <= today);
   const startMin = tomorrow;
   const endMin = running ? today : startDate && startDate > tomorrow ? startDate : tomorrow;
-  const changed = !vacation || startDate !== vacation.startDate || endDate !== vacation.endDate;
+  const changed =
+    !vacation ||
+    startDate !== vacation.startDate ||
+    endDate !== vacation.endDate ||
+    (timed ? startTime : null) !== vacation.startTime ||
+    (timed ? endTime : null) !== vacation.endTime;
   const valid =
     Boolean(startDate && endDate) &&
     endDate >= startDate &&
     endDate >= endMin &&
     (running || startDate >= startMin) &&
+    (!timed || (Boolean(startTime && endTime) && startTime < endTime)) &&
     (mode !== "enter" || Boolean(userId)) &&
     changed;
   return {
@@ -51,14 +63,35 @@ function useVacationForm(mode: RequestSheetMode, vacation: VacationView | undefi
     setStartDate,
     endDate,
     setEndDate,
+    timed,
+    setTimed: (value: boolean) => {
+      setTimed(value);
+      if (value) setEndDate(startDate);
+    },
+    // A timed absence covers one day, so the date field drives both ends.
+    setDay: (value: string) => {
+      setStartDate(value);
+      setEndDate(value);
+    },
+    startTime,
+    setStartTime,
+    endTime,
+    setEndTime,
     note,
     setNote,
     running,
     startMin,
     endMin,
     valid,
-    dirty: (changed && Boolean(startDate || endDate)) || note.trim() !== "" || userId !== "",
-    values: (): RequestSheetValues => ({ userId: userId || null, startDate, endDate, note: note.trim() || null }),
+    dirty: (changed && Boolean(startDate || endDate)) || note.trim() !== "" || userId !== "" || (timed && Boolean(startTime || endTime)),
+    values: (): RequestSheetValues => ({
+      userId: userId || null,
+      startDate,
+      endDate,
+      startTime: timed ? startTime : null,
+      endTime: timed ? endTime : null,
+      note: note.trim() || null,
+    }),
   };
 }
 
@@ -87,7 +120,7 @@ export function RequestSheet({
     form.startDate,
     form.endDate,
     mode === "enter" ? form.userId : undefined,
-    mode === "request" || (mode === "enter" && form.userId !== "")
+    (mode === "request" || (mode === "enter" && form.userId !== "")) && !form.timed
   );
   const gapDates = [...new Set((staffing.data?.gaps ?? []).map((g) => g.date))].sort();
   const title =
@@ -130,29 +163,76 @@ export function RequestSheet({
           </Field>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t("vacation.from")} htmlFor="vacation-from">
-            <Input
-              id="vacation-from"
-              type="date"
-              value={form.startDate}
-              min={form.running ? undefined : form.startMin}
-              disabled={form.running}
-              onChange={(e) => form.setStartDate(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-          <Field label={t("vacation.to")} htmlFor="vacation-to">
-            <Input
-              id="vacation-to"
-              type="date"
-              value={form.endDate}
-              min={form.endMin}
-              onChange={(e) => form.setEndDate(e.target.value)}
-              className={inputClass}
-            />
-          </Field>
-        </div>
+        <ChoiceChips<"full" | "timed">
+          value={form.timed ? "timed" : "full"}
+          onChange={(kind) => form.setTimed(kind === "timed")}
+          options={[
+            { value: "full", label: t("vacation.kind.full") },
+            { value: "timed", label: t("vacation.kind.timed") },
+          ]}
+        />
+
+        {form.timed ? (
+          <>
+            <Field label={t("vacation.day")} htmlFor="vacation-from">
+              <Input
+                id="vacation-from"
+                type="date"
+                value={form.startDate}
+                min={form.running ? undefined : form.startMin}
+                disabled={form.running}
+                onChange={(e) => form.setDay(e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label={t("vacation.timeFrom")} htmlFor="vacation-time-from">
+                <Input
+                  id="vacation-time-from"
+                  type="time"
+                  step={300}
+                  value={form.startTime}
+                  onChange={(e) => form.setStartTime(e.target.value)}
+                  className={inputClass}
+                />
+              </Field>
+              <Field label={t("vacation.timeTo")} htmlFor="vacation-time-to">
+                <Input
+                  id="vacation-time-to"
+                  type="time"
+                  step={300}
+                  value={form.endTime}
+                  onChange={(e) => form.setEndTime(e.target.value)}
+                  className={inputClass}
+                />
+              </Field>
+            </div>
+          </>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            <Field label={t("vacation.from")} htmlFor="vacation-from">
+              <Input
+                id="vacation-from"
+                type="date"
+                value={form.startDate}
+                min={form.running ? undefined : form.startMin}
+                disabled={form.running}
+                onChange={(e) => form.setStartDate(e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+            <Field label={t("vacation.to")} htmlFor="vacation-to">
+              <Input
+                id="vacation-to"
+                type="date"
+                value={form.endDate}
+                min={form.endMin}
+                onChange={(e) => form.setEndDate(e.target.value)}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        )}
 
         {/* Mindestbesetzung (SPEC 12.44): informs, never blocks; no names */}
         {(mode === "request" || mode === "enter") && staffing.isSuccess && gapDates.length > 0 && (
