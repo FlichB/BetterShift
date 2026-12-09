@@ -293,6 +293,10 @@ Annahme, Ablehnung und Gegenvorschlag gehen jeweils an die andere Seite. Die bei
 
 **Tausch an Urlaubstagen gesperrt.** An einem Tag, an dem eine Person Urlaub hat, kann sie keinen Platz per Tausch übernehmen. Der Versuch endet mit „An diesem Tag ist die Person auf Urlaub.“
 
+**Teil des Tages.** Im Antrags-Formular wählt man „Ganztägig“ oder „Teil des Tages“. Eine Abwesenheit für einen Teil des Tages ist genau ein Tag mit Uhrzeit von–bis (HH:MM, Beginn vor Ende) und läuft wie ein Urlaub: beantragen, entscheiden, ändern, stornieren, direkt eintragen. Sie dient nur der Information und hat keine Wirkung auf Dienste, Neuplanung, Dienstfrei, Mindestbesetzung (keine Besetzungswarnung), die Tauschsperre und den Jahresausgleich; die Vorschau zeigt „Keine Dienste betroffen.“
+- **Überschneidung.** Ein ganztägiger Urlaub blockiert an diesem Tag alles. Zwei Abwesenheiten mit Uhrzeit am selben Tag kollidieren nur, wenn sich ihre Zeiten überschneiden; Ende = Beginn der nächsten ist erlaubt (z. B. 08:00–10:00 und 10:00–12:00).
+- **Anzeige.** Teamkalender „{Vorname} abwesend“ mit Uhrzeit, persönlicher Feed als Termin mit Uhrzeit, Outlook als Termin mit Uhrzeit (Status „Abwesend“). Mails nennen Tag und Uhrzeit. Im Urlaubskalender (Verwaltung) erscheint ein Punkt statt eines Balkens.
+
 **Anzeige.**
 
 - Teamkalender: genehmigter Urlaub erscheint als ganztägiger Eintrag „{Vorname} Urlaub“; ein Klick in der Tagesansicht führt zum Reiter „Urlaub“. Der Eintrag ist keine Schicht und lässt sich nicht bearbeiten.
