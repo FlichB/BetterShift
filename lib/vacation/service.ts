@@ -6,7 +6,7 @@ import { formatDateToLocal } from "@/lib/date-utils";
 import { blockingRanges } from "@/lib/vacation/dates";
 import { enqueueVacation } from "@/lib/vacation/enqueue";
 import { VacationServiceError } from "@/lib/vacation/errors";
-import { isParticipant, managedUserIds } from "@/lib/vacation/permissions";
+import { canRequestVacation, managedUserIds } from "@/lib/vacation/permissions";
 import { resolveAction, runWithReplan } from "@/lib/vacation/replan";
 import { vacationChanges, vacations, type Vacation, type VacationChange } from "@/lib/vacation/schema";
 import type { ChangeKind, VacationBoard, VacationView } from "@/lib/vacation/types";
@@ -35,7 +35,7 @@ function reload(id: string): Vacation {
 }
 
 export async function requestVacation(userId: string, body: RangeBody, now: Date): Promise<Vacation> {
-  if (!isParticipant(userId)) fail("notParticipant");
+  if (!canRequestVacation(userId)) fail("notEligible");
   const range = { from: body.startDate, to: body.endDate };
   const error = checkNewRange(range, today(now), blockingRanges(db, userId));
   if (error) fail(error);
@@ -85,7 +85,7 @@ export async function approveVacation(id: string, actorId: string, now: Date): P
 }
 
 export async function enterVacation(userId: string, body: RangeBody, actorId: string, now: Date): Promise<Vacation> {
-  if (!isParticipant(userId)) fail("notParticipant");
+  if (!canRequestVacation(userId)) fail("notEligible");
   const error = checkNewRange({ from: body.startDate, to: body.endDate }, today(now), blockingRanges(db, userId));
   if (error) fail(error);
   const { changedFrom } = resolveAction(db, { kind: "enter", userId, startDate: body.startDate, endDate: body.endDate }, today(now));
@@ -279,5 +279,5 @@ export async function listBoard(actorId: string, year: number, now: Date): Promi
     ? db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, managed)).orderBy(asc(user.name)).all()
     : [];
   void now; // part of the service signature; listing does not depend on the clock
-  return { mine: views(mine), team: views(team), requests: views(requests), people, isManager, canRequest: isParticipant(actorId) };
+  return { mine: views(mine), team: views(team), requests: views(requests), people, isManager, canRequest: canRequestVacation(actorId) };
 }

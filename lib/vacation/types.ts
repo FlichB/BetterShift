@@ -19,7 +19,7 @@ export type VacationErrorCode =
   | "notFound"
   | "forbidden"
   | "invalid"
-  | "notParticipant"
+  | "notEligible"
   | "tooLong"
   | "begun"
   | "overlap"

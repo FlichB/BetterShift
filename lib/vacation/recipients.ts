@@ -5,7 +5,7 @@ import { user } from "@/lib/db/schema";
 import { calendarManagerIds } from "@/lib/dayoff/recipients";
 import { getPreferences } from "@/lib/notify/preferences";
 import type { Recipient } from "@/lib/notify/recipients";
-import { managerCalendarIds } from "@/lib/vacation/permissions";
+import { vacationCalendarIds } from "@/lib/vacation/calendars";
 import type { Vacation } from "@/lib/vacation/schema";
 import type { VacationNotificationKind } from "@/lib/vacation/types";
 
@@ -19,7 +19,7 @@ export async function resolveVacationRecipients(kind: VacationNotificationKind, 
   let ids: string[] = [vacation.userId];
   if (audience === "managers") {
     const all = new Set<string>();
-    for (const calendarId of managerCalendarIds(vacation.userId)) for (const id of await calendarManagerIds(calendarId)) all.add(id);
+    for (const calendarId of vacationCalendarIds(vacation.userId)) for (const id of await calendarManagerIds(calendarId)) all.add(id);
     ids = [...all];
   }
   ids = ids.filter((id) => id !== actorUserId);

@@ -98,6 +98,6 @@ export const calendarVacationSettings = sqliteTable("calendar_vacation_settings"
   enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
 });
 
-export type Vacation =typeof vacations.$inferSelect;
+export type Vacation = typeof vacations.$inferSelect;
 export type VacationChange = typeof vacationChanges.$inferSelect;
 export type VacationOutboxRow = typeof vacationOutbox.$inferSelect;

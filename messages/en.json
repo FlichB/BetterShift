@@ -1999,7 +1999,7 @@
       "invalid": "Please check your input.",
       "reasonRequired": "Please give a reason.",
       "tooLong": "A vacation can last at most 366 days.",
-      "notParticipant": "Only rotation participants can have vacation.",
+      "notEligible": "Only members of a calendar with vacation can have vacation.",
       "begun": "Past days and today can no longer be changed.",
       "overlap": "The period overlaps another vacation.",
       "wrongStatus": "That is no longer possible in this state.",

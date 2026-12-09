@@ -19,6 +19,7 @@ import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { createRotation, runGeneration, RotationServiceError } from "@/lib/rotation/service";
 import { rotations } from "@/lib/rotation/schema";
 import { vacationErrorResponse } from "@/lib/vacation/http";
+import { createUser } from "@/tests/helpers/seed";
 
 // No request scope in tests: the access resolver reads the token cookie.
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
@@ -45,12 +46,12 @@ describe("requests", () => {
     expect(kinds()).toContain("vacation_rejected");
   });
 
-  it("refuses non-Teilnehmer, overlaps and begun days", async () => {
+  it("refuses non-members, overlaps and begun days", async () => {
     const s = await seedDuties();
     await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-10", note: null }, now);
     await expect(requestVacation(s.m1, { startDate: "2026-12-10", endDate: "2026-12-12", note: null }, now)).rejects.toMatchObject({ code: "overlap" });
     await expect(requestVacation(s.m1, { startDate: "2026-10-22", endDate: "2026-10-23", note: null }, now)).rejects.toMatchObject({ code: "begun" });
-    await expect(requestVacation(s.team.ownerId, { startDate: "2026-12-01", endDate: "2026-12-02", note: null }, now)).rejects.toMatchObject({ code: "notParticipant" });
+    await expect(requestVacation(createUser("Fremd"), { startDate: "2026-12-01", endDate: "2026-12-02", note: null }, now)).rejects.toMatchObject({ code: "notEligible" });
   });
 });
 

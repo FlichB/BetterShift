@@ -1999,7 +1999,7 @@
       "invalid": "Controlla i dati inseriti.",
       "reasonRequired": "Indica un motivo.",
       "tooLong": "Le ferie possono durare al massimo 366 giorni.",
-      "notParticipant": "Solo i partecipanti a una rotazione possono avere ferie.",
+      "notEligible": "Solo i membri di un calendario con ferie possono avere ferie.",
       "begun": "I giorni passati e oggi non possono più essere modificati.",
       "overlap": "Il periodo si sovrappone ad altre ferie.",
       "wrongStatus": "Non è più possibile in questo stato.",

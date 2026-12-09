@@ -1999,7 +1999,7 @@
       "invalid": "Vérifie tes saisies.",
       "reasonRequired": "Indique un motif.",
       "tooLong": "Un congé peut durer 366 jours au maximum.",
-      "notParticipant": "Seuls les participants d'une rotation peuvent avoir des congés.",
+      "notEligible": "Seuls les membres d'un calendrier avec congés peuvent avoir des congés.",
       "begun": "Les jours passés et aujourd'hui ne peuvent plus être modifiés.",
       "overlap": "La période chevauche un autre congé.",
       "wrongStatus": "Ce n'est plus possible dans cet état.",

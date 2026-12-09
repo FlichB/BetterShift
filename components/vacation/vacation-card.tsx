@@ -26,8 +26,8 @@ function vacationErrorText(t: T, code: string): string | null {
       return t("vacation.errors.reasonRequired");
     case "tooLong":
       return t("vacation.errors.tooLong");
-    case "notParticipant":
-      return t("vacation.errors.notParticipant");
+    case "notEligible":
+      return t("vacation.errors.notEligible");
     case "begun":
       return t("vacation.errors.begun");
     case "overlap":

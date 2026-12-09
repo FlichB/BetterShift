@@ -1999,7 +1999,7 @@
       "invalid": "Bitte prüfe die Eingaben.",
       "reasonRequired": "Bitte gib eine Begründung an.",
       "tooLong": "Ein Urlaub darf höchstens 366 Tage dauern.",
-      "notParticipant": "Urlaub gibt es nur für Teilnehmer einer Rotation.",
+      "notEligible": "Urlaub gibt es nur für Mitglieder eines Kalenders mit Urlaub.",
       "begun": "Vergangene oder heutige Tage lassen sich nicht mehr ändern.",
       "overlap": "Der Zeitraum überschneidet sich mit einem anderen Urlaub.",
       "wrongStatus": "Das geht in diesem Status nicht mehr.",

@@ -14,7 +14,7 @@ export const STATUS: Record<VacationErrorCode, number> = {
   invalid: 400,
   reasonRequired: 400,
   tooLong: 400,
-  notParticipant: 409,
+  notEligible: 409,
   begun: 409,
   overlap: 409,
   wrongStatus: 409,

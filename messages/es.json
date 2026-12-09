@@ -1999,7 +1999,7 @@
       "invalid": "Revisa los datos introducidos.",
       "reasonRequired": "Indica un motivo.",
       "tooLong": "Unas vacaciones pueden durar como máximo 366 días.",
-      "notParticipant": "Solo los participantes de una rotación pueden tener vacaciones.",
+      "notEligible": "Solo los miembros de un calendario con vacaciones pueden tener vacaciones.",
       "begun": "Los días pasados y el día de hoy ya no se pueden modificar.",
       "overlap": "El período se solapa con otras vacaciones.",
       "wrongStatus": "Ya no es posible en este estado.",
