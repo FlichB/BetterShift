@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { genericOAuth, admin } from "better-auth/plugins";
 import { db } from "@/lib/db";
@@ -6,6 +7,15 @@ import * as schema from "@/lib/db/schema";
 import { auditLogPlugin } from "@/lib/auth/audit-plugin";
 import { handleFirstUserPromotion } from "@/lib/auth/first-user";
 import { ac, roles } from "@/lib/auth/access-control";
+// [fork] SPEC 12.49: split names on account creation, no name changes via better-auth
+import {
+  changesName,
+  namesFromSignUp,
+  rememberProfileNames,
+  signUpNamesMissing,
+  takeProfileNames,
+} from "@/lib/people/auth-hooks";
+import { ensureNames, setNames } from "@/lib/people/service";
 import {
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
@@ -49,6 +59,12 @@ export const auth = betterAuth({
       ? {
           clientId: GOOGLE_CLIENT_ID,
           clientSecret: GOOGLE_CLIENT_SECRET!,
+          // [fork] SPEC 12.49: keep given/family name for the user-create hook;
+          // GitHub and Discord have no split names, theirs get split at the first space
+          mapProfileToUser: (profile) => {
+            rememberProfileNames(profile.email, profile.given_name, profile.family_name);
+            return {};
+          },
         }
       : undefined,
     github: GITHUB_CLIENT_ID
@@ -97,6 +113,15 @@ export const auth = betterAuth({
                   "profile",
                   "email",
                 ],
+                // [fork] SPEC 12.49: keep given/family name for the user-create hook
+                mapProfileToUser: (profile: Record<string, unknown>) => {
+                  rememberProfileNames(
+                    typeof profile.email === "string" ? profile.email : undefined,
+                    profile.given_name,
+                    profile.family_name
+                  );
+                  return {};
+                },
               },
             ]
           : []),
@@ -151,6 +176,12 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (_user, context) => {
+          // [fork] SPEC 12.49: self sign-up needs first and last name (admin-created
+          // accounts go through /admin/create-user and are not affected)
+          if (context?.path === "/sign-up/email" && signUpNamesMissing(context.body)) {
+            throw new APIError("BAD_REQUEST", { message: "First and last name are required" });
+          }
+
           // Admin-created users always work, even when self-registration is
           // disabled -- see docs/ADMIN_PANEL.md. Checked via the acting
           // session's role (mirrors isAdmin's rule) rather than matching
@@ -169,7 +200,7 @@ export const auth = betterAuth({
           }
           // Return void to allow creation
         },
-        after: async (user) => {
+        after: async (user, context) => {
           // Auto-promote first user to superadmin
           // This hook runs immediately after user creation for ALL registration methods:
           // - Email/password registration
@@ -179,6 +210,23 @@ export const auth = betterAuth({
             handleFirstUserPromotion(user.id).catch((error) => {
               console.error("Failed to promote first user:", error);
             });
+          }
+
+          // [fork] SPEC 12.49: split names of every new account (email sign-up, SSO, admin-created)
+          try {
+            const fromProvider = takeProfileNames(user.email);
+            if (fromProvider) setNames(user.id, { ...fromProvider, nickname: null });
+            else ensureNames(user.id, namesFromSignUp(context?.body, user.name));
+          } catch (error) {
+            console.error("Failed to store names:", error);
+          }
+        },
+      },
+      update: {
+        // [fork] SPEC 12.49: names change only through /api/admin/users (setNames), never via /update-user or /admin/update-user
+        before: async (data) => {
+          if (changesName(data as Record<string, unknown>)) {
+            throw new APIError("FORBIDDEN", { message: "Names are changed by an administrator" });
           }
         },
       },

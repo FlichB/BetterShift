@@ -117,8 +117,10 @@ function daysOfMonth(monthOffset) {
   return days;
 }
 
-async function signUp({ email, password, name }) {
-  return api("/api/auth/sign-up/email", { method: "POST", body: { email, password, name } });
+async function signUp({ email, password, firstName, lastName }) {
+  // [fork] SPEC 12.49: sign-up needs first and last name; name stays "Vorname Nachname"
+  const name = `${firstName} ${lastName}`;
+  return api("/api/auth/sign-up/email", { method: "POST", body: { email, password, name, firstName, lastName } });
 }
 
 async function signIn({ email, password }) {
@@ -128,7 +130,7 @@ async function signIn({ email, password }) {
 
 async function main() {
   try {
-    await signUp({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD, name: "Preview Admin" });
+    await signUp({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD, firstName: "Preview", lastName: "Admin" });
   } catch (error) {
     // Narrow on purpose: better-auth's actual duplicate-user answer only, not any
     // error whose body happens to contain "exist" (e.g. a misrouted 404 page).
@@ -146,7 +148,7 @@ async function main() {
   }
   console.log(`Admin created: ${ADMIN_EMAIL}`);
 
-  await signUp({ email: MEMBER_EMAIL, password: ADMIN_PASSWORD, name: "Max Mitarbeiter" });
+  await signUp({ email: MEMBER_EMAIL, password: ADMIN_PASSWORD, firstName: "Max", lastName: "Mitarbeiter" });
   await signIn({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD });
 
   const team = await api("/api/calendars", {

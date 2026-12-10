@@ -92,6 +92,11 @@ export const queryKeys = {
     all: ["subscriptions"] as const,
   },
 
+  // [fork] SPEC 12.49: the signed-in user's own first name, last name and nickname
+  people: {
+    mine: ["people", "mine"] as const,
+  },
+
   // Per-account preferences
   userPreferences: {
     viewSettings: (userId: string) =>
