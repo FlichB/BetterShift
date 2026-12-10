@@ -132,6 +132,8 @@ describe("admin user routes", () => {
     const missing = createUser("Cher");
     setNames(missing, { firstName: "Cher", lastName: "Star", nickname: null });
     db.update(userNames).set({ lastName: "" }).where(eq(userNames.userId, missing)).run();
+    const rowless = createUser("Anna Huber"); // no names row: the split of the name has a last name
+    const rowlessSingle = createUser("Madonna"); // no names row and a single word: last name missing
     const full = createUser("Ida Voll");
     setNames(full, { firstName: "Ida", lastName: "Voll", nickname: "Idi" });
     session.userId = admin;
@@ -140,6 +142,8 @@ describe("admin user routes", () => {
     const ids = items.map((u) => u.id);
     expect(ids).toContain(missing);
     expect(ids).not.toContain(full);
+    expect(ids).not.toContain(rowless);
+    expect(ids).toContain(rowlessSingle);
     expect(items.every((u) => !u.lastName)).toBe(true);
     const all = await listUsers(new NextRequest("http://localhost/api/admin/users?limit=100"));
     expect(((await all.json()).items as { id: string; nickname: string | null }[]).find((u) => u.id === full)!.nickname).toBe("Idi");

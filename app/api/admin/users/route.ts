@@ -93,7 +93,9 @@ export async function GET(request: NextRequest) {
     // [fork] SPEC 12.49: accounts without a stored last name (also those without a names row)
     if (names === "missingLastName") {
       conditions.push(
-        sql`coalesce((select ${userNames.lastName} from ${userNames} where ${userNames.userId} = ${userId}), '') = ''`
+        sql`case when exists (select 1 from ${userNames} where ${userNames.userId} = ${userId})
+          then coalesce((select ${userNames.lastName} from ${userNames} where ${userNames.userId} = ${userId}), '') = ''
+          else instr(trim(${user.name}), ' ') = 0 end`
       );
     }
 
@@ -287,8 +289,6 @@ export async function POST(request: NextRequest) {
         },
       });
       createdUserId = result.user.id;
-      // [fork] SPEC 12.49: overwrites the split the create hook stored
-      setNames(createdUserId, names.value);
     } catch (error) {
       if (error instanceof APIError) {
         return NextResponse.json(
@@ -297,6 +297,14 @@ export async function POST(request: NextRequest) {
         );
       }
       throw error;
+    }
+
+    // [fork] SPEC 12.49: overwrites the split the create hook stored. The account exists
+    // already, so a failure here must not hide it; the hook's split row stays as fallback.
+    try {
+      setNames(createdUserId, names.value);
+    } catch (error) {
+      console.warn("Failed to store names of the created user, keeping the split name:", error);
     }
 
     await logAuditEvent<AdminUserCreateMetadata>({

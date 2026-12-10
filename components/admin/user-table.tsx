@@ -38,7 +38,7 @@ import {
 } from "@/components/admin/admin-table-controls";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { getDateLocale } from "@/lib/locales";
-import { cleanName, personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
+import { cleanName, personLabel, splitName } from "@/lib/people/names"; // [fork] SPEC 12.49
 import type { UserSortField } from "@/lib/admin-list";
 import type { AdminUser } from "@/hooks/useAdminUsers";
 import { useUserPermissions } from "@/hooks/useAdminAccess";
@@ -111,7 +111,7 @@ function BannedPill({ user }: { user: AdminUser }) {
 /** [fork] SPEC 12.49: flags accounts an admin still has to give a last name. */
 function MissingLastNameBadge({ user }: { user: AdminUser }) {
   const t = useTranslations();
-  if (cleanName(user.lastName)) return null;
+  if (cleanName(user.lastName ?? splitName(user.name).lastName)) return null;
   return (
     <span className="ml-1.5 rounded-full bg-warning-soft px-[7px] py-px text-[11px] font-semibold text-warning">
       {t("admin.users.missingLastName")}

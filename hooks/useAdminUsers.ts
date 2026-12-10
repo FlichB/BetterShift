@@ -332,11 +332,17 @@ export function useSameCallNameHint(
   excludeId: string | null,
 ): string | null {
   const t = useTranslations();
-  const call = callName({ name: null, nickname, firstName });
-  const others = useSameCallName(call, excludeId);
-  if (!cleanName(call) || others.length === 0) return null;
+  const call = cleanName(callName({ name: null, nickname, firstName }));
+  // Name and list both come from the debounced value, so they never disagree
+  const [settled, setSettled] = useState(call);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(call), 300);
+    return () => clearTimeout(timer);
+  }, [call]);
+  const others = useSameCallName(settled, excludeId);
+  if (!call || call !== settled || others.length === 0) return null;
   return t("admin.users.sameCallName", {
-    name: cleanName(call),
+    name: settled,
     people: others.map((other) => other.name).join(", "),
   });
 }
