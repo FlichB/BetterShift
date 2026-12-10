@@ -11,6 +11,8 @@ export interface PlaceHolder {
   userId: string;
   email: string | null;
   name: string | null;
+  firstName: string | null; // [fork] SPEC 12.49
+  nickname: string | null;
 }
 
 export interface DutyForSync {

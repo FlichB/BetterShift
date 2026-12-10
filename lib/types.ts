@@ -73,10 +73,14 @@ export interface ShiftSignupUser {
   name: string | null;
   email: string;
   image?: string | null;
+  firstName?: string | null; // [fork] SPEC 12.49
+  nickname?: string | null; // [fork]
 }
 
 export interface CalendarMember {
   id: string;
   name: string | null;
   image?: string | null;
+  firstName?: string | null; // [fork] SPEC 12.49
+  nickname?: string | null; // [fork]
 }

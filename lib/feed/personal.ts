@@ -10,6 +10,7 @@ import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { getMailTranslator } from "@/lib/notify/translator";
 import { getAppUrl } from "@/lib/outlook/config";
 import { entryTitle } from "@/lib/rotation/entry-title";
+import { holderOf } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { addDays } from "@/lib/rotation/dates";
 import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
@@ -73,10 +74,10 @@ export async function loadPersonalDuties(
     .where(and(inArray(shiftSignups.shiftId, mine.map((r) => r.shiftId)), ne(shiftSignups.userId, userId)))
     .all();
 
-  const me = db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, userId)).get();
+  const me = holderOf(userId); // [fork] SPEC 12.49
   const duties = mine.map(({ shiftTitle, entryTitle: template, ...r }) => ({
     ...r,
-    title: entryTitle(template, me ?? { name: null, email: null }, shiftTitle),
+    title: entryTitle(template, me, shiftTitle),
     partners: partners
       .filter((p) => p.shiftId === r.shiftId && p.name)
       .map((p) => p.name)
@@ -115,7 +116,7 @@ export async function loadPersonalDayOffs(userId: string, now: Date): Promise<Pe
   for (const calendarId of new Set(rows.map((r) => r.calendarId))) {
     if (await canReadFeed(userId, calendarId)) allowed.add(calendarId);
   }
-  const me = db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, userId)).get() ?? { name: null, email: null };
+  const me = holderOf(userId);
   return rows
     .filter((r) => allowed.has(r.calendarId))
     .map((r) => ({ id: r.id, date: r.date!, title: entryTitle(r.template, me, r.dutyTitle ?? "") }));
@@ -127,7 +128,7 @@ export function loadPersonalVacations(
   now: Date
 ): { id: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null; title: string }[] {
   const from = addDays(formatDateToLocal(now), -PERSONAL_FEED_PAST_DAYS);
-  const me = db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, userId)).get() ?? { name: null, email: null };
+  const me = holderOf(userId);
   return db
     .select({ id: vacations.id, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime })
     .from(vacations)

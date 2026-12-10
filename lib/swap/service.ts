@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { formatDateToLocal } from "@/lib/date-utils"; // [fork]
 import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
+import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
 import { transferDayOff } from "@/lib/dayoff/service"; // [fork]
 import { calendars, shiftSignups, shifts, user } from "@/lib/db/schema";
 import { enqueueSwapEvent, offerKind } from "@/lib/notify/enqueue";
@@ -690,10 +691,13 @@ export function calendarState(calendarId: string, now: Date): Omit<CalendarSwapS
       dutyTitle: shifts.title,
       name: user.name,
       email: user.email,
+      firstName: userNames.firstName, // [fork] SPEC 12.49
+      nickname: userNames.nickname,
     })
     .from(dayOffs)
     .innerJoin(rotations, eq(rotations.id, dayOffs.rotationId))
     .innerJoin(user, eq(user.id, dayOffs.userId))
+    .leftJoin(userNames, eq(userNames.userId, user.id))
     .leftJoin(shifts, eq(shifts.id, dayOffs.shiftId))
     .where(and(eq(rotations.calendarId, calendarId), eq(rotations.dayOffEnabled, true), isNotNull(dayOffs.shiftId), gte(dayOffs.date, addDays(formatDateToLocal(now), -60))))
     .all()
@@ -702,9 +706,10 @@ export function calendarState(calendarId: string, now: Date): Omit<CalendarSwapS
   const members = vacationMemberIds(calendarId);
   const vacationRows = members.length
     ? db
-        .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime, name: user.name, email: user.email })
+        .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime, name: user.name, email: user.email, firstName: userNames.firstName, nickname: userNames.nickname })
         .from(vacations)
         .innerJoin(user, eq(user.id, vacations.userId))
+        .leftJoin(userNames, eq(userNames.userId, user.id)) // [fork] SPEC 12.49
         .where(and(inArray(vacations.userId, members), eq(vacations.status, "approved"), gte(vacations.endDate, addDays(formatDateToLocal(now), -60))))
         .all()
     : [];

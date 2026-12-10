@@ -27,7 +27,7 @@ export interface DutyPlaceIndex {
 }
 
 export function placeTitles(shift: ShiftWithCalendar, template: string, openLabel: string): { userId: string | null; title: string }[] {
-  const holders = (shift.signups ?? []).map((s) => ({ userId: s.id as string | null, title: entryTitle(template, { name: s.name, email: s.email }, shift.title) }));
+  const holders = (shift.signups ?? []).map((s) => ({ userId: s.id as string | null, title: entryTitle(template, { name: s.name, email: s.email, firstName: s.firstName, nickname: s.nickname }, shift.title) }));
   const open = Math.max(0, (shift.signupCapacity ?? 0) - holders.length);
   return [...holders, ...Array.from({ length: open }, () => ({ userId: null, title: openLabel }))];
 }
@@ -101,14 +101,14 @@ export function dayOffEntriesForDays(dates: string[], calendars: CalendarRef[], 
 
 /** [fork] Urlaub: the index entries of vacations, one per day of each range, keyed by date. */
 export function vacationIndexEntries(
-  vacations: Pick<CalendarSwapState["vacations"][number], "id" | "startDate" | "endDate" | "startTime" | "endTime" | "name" | "email">[],
+  vacations: (Pick<CalendarSwapState["vacations"][number], "id" | "startDate" | "endDate" | "startTime" | "endTime" | "name" | "email"> & Partial<Pick<CalendarSwapState["vacations"][number], "firstName" | "nickname">>)[],
   calendarId: string,
   titleOf: (callName: string, timed: boolean) => string
 ): Map<string, DayOffIndexEntry[]> {
   const map = new Map<string, DayOffIndexEntry[]>();
   for (const v of vacations) {
     const timed = Boolean(v.startTime && v.endTime); // [fork] SPEC 12.46
-    const title = titleOf(callNameOf({ name: v.name, email: v.email }), timed);
+    const title = titleOf(callNameOf({ name: v.name, email: v.email, firstName: v.firstName, nickname: v.nickname }), timed);
     for (let date = v.startDate; date <= v.endDate; date = addDays(date, 1)) {
       const entry: DayOffIndexEntry = { id: v.id, calendarId, title, kind: "vacation", ...(timed ? { startTime: v.startTime!, endTime: v.endTime! } : {}) };
       const list = map.get(date);

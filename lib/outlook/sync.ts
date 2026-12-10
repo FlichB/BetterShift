@@ -9,6 +9,7 @@ import { formatDateToLocal } from "@/lib/date-utils";
 import type { OutlookSyncFailedMetadata } from "@/lib/outlook/audit";
 import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
+import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
 import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, dutyStartsAt, fingerprint, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
 import { isWithinHorizon } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
 import { GraphError, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
@@ -83,9 +84,10 @@ export function loadDesiredDuties(now: Date, rotationId?: string, skipped?: Hori
   if (rows.length === 0) return [];
 
   const holders = db
-    .select({ shiftId: shiftSignups.shiftId, userId: shiftSignups.userId, email: user.email, name: user.name })
+    .select({ shiftId: shiftSignups.shiftId, userId: shiftSignups.userId, email: user.email, name: user.name, firstName: userNames.firstName, nickname: userNames.nickname })
     .from(shiftSignups)
     .innerJoin(user, eq(user.id, shiftSignups.userId))
+    .leftJoin(userNames, eq(userNames.userId, user.id)) // [fork] SPEC 12.49
     .where(inArray(shiftSignups.shiftId, rows.map((r) => r.shiftId)))
     .all();
   const result: DutyForSync[] = [];
@@ -93,7 +95,7 @@ export function loadDesiredDuties(now: Date, rotationId?: string, skipped?: Hori
     const duty: DutyForSync = {
       ...r,
       isAllDay: Boolean(r.isAllDay),
-      holders: holders.filter((h) => h.shiftId === r.shiftId).map(({ userId, email, name }) => ({ userId, email, name })),
+      holders: holders.filter((h) => h.shiftId === r.shiftId).map(({ userId, email, name, firstName, nickname }) => ({ userId, email, name, firstName, nickname })),
     };
     if (isWithinHorizon(duty.date, today, horizonMonths, horizonCadence)) result.push(duty);
     // [fork] SPEC 12.47: Platz and Schließeintrag keys, so their cancellation can say when they come back.
@@ -118,12 +120,15 @@ export function loadDesiredDayOffs(now: Date, rotationId?: string, skipped?: Hor
       dutyTitle: shifts.title,
       email: user.email,
       name: user.name,
+      firstName: userNames.firstName, // [fork] SPEC 12.49
+      nickname: userNames.nickname,
       horizonMonths: rotations.outlookHorizonMonths, // [fork] SPEC 12.47
       horizonCadence: rotations.outlookHorizonCadence,
     })
     .from(dayOffs)
     .innerJoin(rotations, eq(rotations.id, dayOffs.rotationId))
     .innerJoin(user, eq(user.id, dayOffs.userId))
+    .leftJoin(userNames, eq(userNames.userId, user.id))
     .leftJoin(shifts, eq(shifts.id, dayOffs.shiftId))
     .where(rotationId ? and(enabled, eq(rotations.id, rotationId)) : enabled)
     .all()
@@ -137,7 +142,7 @@ export function loadDesiredDayOffs(now: Date, rotationId?: string, skipped?: Hor
       if (skipped && r.horizonMonths !== null) skipped.set(dayOffKey(r.id, r.userId), r.horizonMonths);
       continue;
     }
-    const holder = { userId: r.userId, email: r.email, name: r.name };
+    const holder = { userId: r.userId, email: r.email, name: r.name, firstName: r.firstName, nickname: r.nickname };
     result.push(
       desiredDayOffEvent({
         id: r.id,
@@ -158,15 +163,16 @@ export function loadDesiredVacations(now: Date, rotationId?: string): PlaceEvent
   if (rotationId) return [];
   const today = formatDateToLocal(now);
   return db
-    .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime, email: user.email, name: user.name })
+    .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime, email: user.email, name: user.name, firstName: userNames.firstName, nickname: userNames.nickname })
     .from(vacations)
     .innerJoin(user, eq(user.id, vacations.userId))
+    .leftJoin(userNames, eq(userNames.userId, user.id)) // [fork] SPEC 12.49
     .where(and(eq(vacations.status, "approved"), gte(vacations.endDate, today)))
     .all()
     .filter((r) => r.email?.trim())
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
     .map((r) => {
-      const holder = { userId: r.userId, email: r.email, name: r.name };
+      const holder = { userId: r.userId, email: r.email, name: r.name, firstName: r.firstName, nickname: r.nickname };
       return desiredVacationEvent({ id: r.id, userId: r.userId, startDate: r.startDate, endDate: r.endDate, startTime: r.startTime, endTime: r.endTime, title: r.startTime ? absenceTitle(holder) : vacationTitle(holder), holder });
     });
 }

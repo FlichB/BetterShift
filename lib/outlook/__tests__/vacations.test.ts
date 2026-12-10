@@ -14,7 +14,7 @@ import { createUser } from "@/tests/helpers/seed";
 
 describe("vacation events", () => {
   it("is one all-day out-of-office event over the whole range", () => {
-    const e = desiredVacationEvent({ id: "v1", userId: "u1", startDate: "2026-12-07", endDate: "2026-12-11", startTime: null, endTime: null, title: "Mia Urlaub", holder: { userId: "u1", email: "Mia@x.at", name: "Mia" } });
+    const e = desiredVacationEvent({ id: "v1", userId: "u1", startDate: "2026-12-07", endDate: "2026-12-11", startTime: null, endTime: null, title: "Mia Urlaub", holder: { userId: "u1", email: "Mia@x.at", name: "Mia", firstName: null, nickname: null } });
     expect(e.key).toBe("vacation:v1");
     expect(e.rotationId).toBeNull();
     expect(e.event).toMatchObject({ isAllDay: true, showAs: "oof", subject: "Mia Urlaub" });
@@ -24,7 +24,7 @@ describe("vacation events", () => {
   });
 
   it("is a timed out-of-office event for an absence with a time of day", () => {
-    const e = desiredVacationEvent({ id: "v2", userId: "u1", startDate: "2027-01-13", endDate: "2027-01-13", startTime: "08:00", endTime: "10:00", title: "Mia abwesend", holder: { userId: "u1", email: "mia@x.at", name: "Mia" } });
+    const e = desiredVacationEvent({ id: "v2", userId: "u1", startDate: "2027-01-13", endDate: "2027-01-13", startTime: "08:00", endTime: "10:00", title: "Mia abwesend", holder: { userId: "u1", email: "mia@x.at", name: "Mia", firstName: null, nickname: null } });
     expect(e.event).toMatchObject({ isAllDay: false, showAs: "oof", subject: "Mia abwesend" });
     expect(e.event.start.dateTime).toBe("2027-01-13T08:00:00");
     expect(e.event.end.dateTime).toBe("2027-01-13T10:00:00");

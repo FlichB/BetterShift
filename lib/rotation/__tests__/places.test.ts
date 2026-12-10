@@ -30,6 +30,13 @@ describe("placeTitles", () => {
   });
 });
 
+describe("placeTitles call name (SPEC 12.49)", () => {
+  it("titles a holder by the nickname", () => {
+    const shift = { ...duty, signups: [{ id: "u1", name: "Thomas Maier", email: "t@example.at", firstName: "Thomas", nickname: "Tom" }], signupCapacity: 1 } as unknown as ShiftWithCalendar;
+    expect(placeTitles(shift, "{Nickname} Dienst", "Offener Platz")).toEqual([{ userId: "u1", title: "Tom Dienst" }]);
+  });
+});
+
 describe("expandDutyPlaces", () => {
   it("replaces a duty by per-Platz copies and leaves other shifts alone", () => {
     const result = expandDutyPlaces([duty, other], index, "Offener Platz");
@@ -128,4 +135,9 @@ it("[fork] expands a vacation range into one index entry per day", () => {
   const map = vacationIndexEntries([{ id: "v1", startDate: "2026-12-07", endDate: "2026-12-09", startTime: null, endTime: null, name: "Mia Muster", email: null }], "c1", (name) => `${name} Urlaub`);
   expect([...map.keys()]).toEqual(["2026-12-07", "2026-12-08", "2026-12-09"]);
   expect(map.get("2026-12-08")).toEqual([{ id: "v1", calendarId: "c1", title: "Mia Urlaub", kind: "vacation" }]);
+});
+
+it("[fork] SPEC 12.49: a vacation index entry is titled by the nickname", () => {
+  const map = vacationIndexEntries([{ id: "v1", startDate: "2026-12-07", endDate: "2026-12-07", startTime: null, endTime: null, name: "Thomas Maier", email: null, firstName: "Thomas", nickname: "Tom" }], "c1", (name) => `${name} Urlaub`);
+  expect(map.get("2026-12-07")).toEqual([{ id: "v1", calendarId: "c1", title: "Tom Urlaub", kind: "vacation" }]);
 });
