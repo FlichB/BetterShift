@@ -48,7 +48,7 @@ export function ensureNames(userId: string, names: { firstName: string; lastName
   db.insert(userNames).values({ userId, firstName: names.firstName, lastName: names.lastName, nickname: null }).onConflictDoNothing().run();
 }
 
-/** WHERE fragment: the user's nickname matches a LIKE pattern (escaped with backslash). */
+/** WHERE fragment: nickname matches a LIKE pattern the caller has escaped with backslash; lower() folds ASCII only. */
 export function nicknameMatches(userId: SQLWrapper, pattern: string, lower = false): SQL {
   const column = lower ? sql`lower(${userNames.nickname})` : sql`${userNames.nickname}`;
   return sql`exists (select 1 from ${userNames} where ${userNames.userId} = ${userId} and ${column} like ${pattern} escape '\\')`;

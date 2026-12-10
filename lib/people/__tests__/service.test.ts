@@ -38,8 +38,13 @@ describe("people service", () => {
   it("nicknameMatches finds users by nickname", () => {
     const id = createUser("Thomas Maier");
     setNames(id, { firstName: "Thomas", lastName: "Maier", nickname: "Tommy" });
+    const noNickname = createUser("Anna Huber");
+    setNames(noNickname, { firstName: "Anna", lastName: "Huber", nickname: null });
+    const noRow = createUser("Bernd Ast");
     const hits = db.select({ id: user.id }).from(user).where(nicknameMatches(user.id, "%tomm%", true)).all();
     expect(hits.map((h) => h.id)).toContain(id);
+    expect(hits.map((h) => h.id)).not.toContain(noNickname);
+    expect(hits.map((h) => h.id)).not.toContain(noRow);
     expect(db.select({ n: sql<number>`count(*)` }).from(user).where(nicknameMatches(user.id, "%zzz%", true)).get()!.n).toBe(0);
   });
 });

@@ -59,3 +59,32 @@ describe("user_names backfill", () => {
     expect(db.select().from(userNames).where(eq(userNames.userId, id)).get()!.nickname).toBe("Tom");
   });
 });
+
+describe("backfill whitespace handling", () => {
+  const jsWhitespace = Array.from({ length: 0x10000 }, (_, i) => i).filter((i) => /\s/.test(String.fromCharCode(i)));
+
+  it("replaces exactly the characters JS \s matches (parsed from the migration SQL)", () => {
+    const listed = [...backfill.matchAll(/char\((\d+)\)/g)].map((m) => Number(m[1]));
+    // U+0020 needs no replacement, everything else must be listed
+    expect([...new Set([...listed, 32])].sort((a, b) => a - b)).toEqual(jsWhitespace);
+  });
+
+  it("keeps the call name equal to the old first word for every whitespace character", () => {
+    const oldRule = (name: string) => name.trim().replace(/\s+/g, " ").split(" ")[0];
+    const names: string[] = [];
+    for (const code of jsWhitespace) {
+      const c = String.fromCharCode(code);
+      names.push(`Anna${c}Maria Huber`, `${c}Anna Huber${c}`, `Anna${c}${c}Huber`);
+    }
+    const ids = names.map((name) => {
+      const id = createUser("seed");
+      db.update(user).set({ name }).where(eq(user.id, id)).run();
+      return id;
+    });
+    db.run(sql.raw(backfill));
+    names.forEach((name, i) => {
+      const row = db.select().from(userNames).where(eq(userNames.userId, ids[i])).get()!;
+      expect(callName({ name, firstName: row.firstName, nickname: row.nickname }), JSON.stringify(name)).toBe(oldRule(name));
+    });
+  });
+});
