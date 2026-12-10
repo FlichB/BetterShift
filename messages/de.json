@@ -453,6 +453,7 @@
     "searchUserPlaceholder": "Name oder E-Mail eingeben...",
     "noSharesDescription": "Teile diesen Kalender mit anderen Benutzern zur Zusammenarbeit",
     "shareAdded": "Kalender erfolgreich geteilt",
+    "adminOnlyVacation": "In Kalendern mit Urlaub nehmen nur Admins neue Personen auf.",
     "shareUpdated": "Berechtigung erfolgreich aktualisiert",
     "shareRemoved": "Zugriff erfolgreich entfernt",
     "removeAccess": "Zugriff entfernen",

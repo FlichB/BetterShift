@@ -453,6 +453,7 @@
     "searchUserPlaceholder": "Zadejte jméno nebo e-mail...",
     "noSharesDescription": "Sdílejte tento kalendář s ostatními uživateli pro spolupráci",
     "shareAdded": "Kalendář byl úspěšně sdílen",
+    "adminOnlyVacation": "V kalendářích s dovolenou přidávají nové osoby pouze správci.",
     "shareUpdated": "Oprávnění bylo úspěšně aktualizováno",
     "shareRemoved": "Přístup byl úspěšně odebrán",
     "removeAccess": "Odebrat přístup",

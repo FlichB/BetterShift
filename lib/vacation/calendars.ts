@@ -16,6 +16,12 @@ export function isVacationCalendar(calendarId: string): boolean {
   return Boolean(row?.enabled) || calendarHasRotation(calendarId);
 }
 
+/** Whether the calendar's Urlaub switch is explicitly on (SPEC 12.48); a rotation alone does not count. */
+export function isVacationSwitchOn(calendarId: string): boolean {
+  const row = db.select().from(calendarVacationSettings).where(eq(calendarVacationSettings.calendarId, calendarId)).get();
+  return Boolean(row?.enabled);
+}
+
 export function setVacationCalendar(calendarId: string, enabled: boolean): void {
   db.insert(calendarVacationSettings)
     .values({ calendarId, enabled })

@@ -453,6 +453,7 @@
     "searchUserPlaceholder": "Inserisci nome o email...",
     "noSharesDescription": "Condividi questo calendario con altri utenti per collaborare",
     "shareAdded": "Calendario condiviso con successo",
+    "adminOnlyVacation": "Nei calendari con ferie solo gli amministratori aggiungono nuove persone.",
     "shareUpdated": "Permesso aggiornato con successo",
     "shareRemoved": "Accesso rimosso con successo",
     "removeAccess": "Rimuovi Accesso",

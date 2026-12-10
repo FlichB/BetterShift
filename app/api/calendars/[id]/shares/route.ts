@@ -13,6 +13,8 @@ import {
   handleBundleServiceError,
 } from "@/lib/auth/permission-bundles-service";
 import { eq, and } from "drizzle-orm";
+import { canAdministerRotationMembership } from "@/lib/rotation/permissions"; // [fork] SPEC 12.48
+import { isVacationSwitchOn } from "@/lib/vacation/calendars"; // [fork] SPEC 12.48
 import { logAuditEvent, type CalendarSharedMetadata } from "@/lib/audit-log";
 
 export async function GET(
@@ -95,6 +97,12 @@ export async function POST(
         { error: "Insufficient permissions" },
         { status: 403 }
       );
+    }
+
+    // [fork] SPEC 12.48: a share in a calendar with the Urlaub switch on makes its holder
+    // the Verwaltung of people in no rotation, so only admins create new ones there.
+    if (isVacationSwitchOn(calendarId) && !(await canAdministerRotationMembership(user.id, calendarId))) {
+      return NextResponse.json({ error: "adminOnly" }, { status: 403 });
     }
 
     const body = await request.json();

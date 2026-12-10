@@ -227,7 +227,9 @@ export function useCalendarShares(calendarId: string) {
         context?.previous
       );
       toast.error(
-        err instanceof Error
+        err instanceof Error && err.message === "adminOnly" // [fork] SPEC 12.48
+          ? t("share.adminOnlyVacation")
+          : err instanceof Error
           ? err.message
           : t("common.createError", { item: t("share.share") })
       );

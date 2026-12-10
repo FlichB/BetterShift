@@ -453,6 +453,7 @@
     "searchUserPlaceholder": "Saisir un nom ou un e-mail...",
     "noSharesDescription": "Partagez ce calendrier avec d'autres utilisateurs pour collaborer",
     "shareAdded": "Calendrier partagé avec succès",
+    "adminOnlyVacation": "Dans les calendriers avec congés, seuls les administrateurs ajoutent de nouvelles personnes.",
     "shareUpdated": "Permission mise à jour avec succès",
     "shareRemoved": "Accès retiré avec succès",
     "removeAccess": "Retirer l'accès",

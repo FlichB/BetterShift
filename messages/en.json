@@ -453,6 +453,7 @@
     "searchUserPlaceholder": "Enter name or email...",
     "noSharesDescription": "Share this calendar with other users to collaborate",
     "shareAdded": "Calendar shared successfully",
+    "adminOnlyVacation": "In calendars with vacation, only admins add new people.",
     "shareUpdated": "Permission updated successfully",
     "shareRemoved": "Access removed successfully",
     "removeAccess": "Remove Access",
