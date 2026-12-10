@@ -1,13 +1,14 @@
 // [fork] Urlaub: who may request, and who is the Verwaltung of a person (SPEC 12.43 points 2, 3; SPEC 12.45).
-// Requesting follows the person's Urlaubskalender. The Verwaltung follows the person's deciding calendars
-// (decidingCalendarIds): the calendars of their rotations, or all their Urlaubskalender if they are in no rotation.
+// Requesting needs a Verwaltung. The Verwaltung follows the person's deciding calendars (decidingCalendarIds):
+// the calendars of their rotations, or their Urlaubskalender with the switch on if they are in no rotation (SPEC 12.48).
 import { db } from "@/lib/db";
 import { calendars } from "@/lib/db/schema";
 import { canManageRotations } from "@/lib/rotation/permissions";
-import { decidingCalendarIds, isVacationCalendar, vacationCalendarIds, vacationMemberIds } from "@/lib/vacation/calendars";
+import { decidingCalendarIds, isVacationCalendar, vacationMemberIds } from "@/lib/vacation/calendars";
 
+// Someone may request only if they have a deciding calendar (SPEC 12.48).
 export function canRequestVacation(userId: string): boolean {
-  return vacationCalendarIds(userId).length > 0;
+  return decidingCalendarIds(userId).length > 0;
 }
 
 export async function isManagerOf(actorId: string, userId: string): Promise<boolean> {

@@ -1,6 +1,7 @@
 // [fork] Urlaubskalender (SPEC 12.45).
 import { describe, expect, it } from "vitest";
-import { calendarHasRotation, isVacationCalendar, setVacationCalendar, vacationCalendarIds, vacationMemberIds } from "@/lib/vacation/calendars";
+import { calendarHasRotation, decidingCalendarIds, isVacationCalendar, setVacationCalendar, vacationCalendarIds, vacationMemberIds } from "@/lib/vacation/calendars";
+import { canRequestVacation } from "@/lib/vacation/permissions";
 import { seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { createUser, seedTeam, shareCalendar } from "@/tests/helpers/seed";
 
@@ -39,5 +40,25 @@ describe("vacation calendars", () => {
   it("does not count an unknown calendar", () => {
     expect(isVacationCalendar(crypto.randomUUID())).toBe(false);
     expect(vacationMemberIds(crypto.randomUUID())).toEqual([]);
+  });
+
+  it("lets only a switched-on calendar decide for someone in no rotation (SPEC 12.48)", async () => {
+    const s = await seedDuties();
+    const outsider = createUser("Neun");
+    shareCalendar(s.team.calendarId, outsider, "read", s.team.ownerId);
+    // A rotation makes the calendar a vacation calendar, but not a deciding one for non-members.
+    expect(vacationCalendarIds(outsider)).toEqual([s.team.calendarId]);
+    expect(decidingCalendarIds(outsider)).toEqual([]);
+    expect(canRequestVacation(outsider)).toBe(false);
+    setVacationCalendar(s.team.calendarId, true);
+    expect(decidingCalendarIds(outsider)).toEqual([s.team.calendarId]);
+    expect(canRequestVacation(outsider)).toBe(true);
+  });
+
+  it("keeps the rotation calendars deciding for rotation members regardless of the switch", async () => {
+    const s = await seedDuties();
+    const member = s.team.memberIds[0];
+    expect(decidingCalendarIds(member)).toEqual([s.team.calendarId]);
+    expect(canRequestVacation(member)).toBe(true);
   });
 });
