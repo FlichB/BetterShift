@@ -1996,7 +1996,8 @@
     "eventBody": "This event is managed by BetterShift. Swap duties on the swap board.",
     "eventTime": "Duty time: {time}",
     "eventPartners": "With: {names}",
-    "cancelComment": "This appointment no longer applies to you – the spot was swapped, reassigned or the duty was cancelled."
+    "cancelComment": "This appointment no longer applies to you – the spot was swapped, reassigned or the duty was cancelled.",
+    "horizonCancelComment": "You will be invited to this appointment again automatically once it is less than {months, plural, one {# month} other {# months}} away. Until then you will find it in the BetterShift calendar and in your calendar feed."
   },
   "personalFeed": {
     "calendarName": "My duties",

@@ -1996,7 +1996,8 @@
     "eventBody": "Questo evento è gestito da BetterShift. I turni si scambiano nella bacheca degli scambi.",
     "eventTime": "Orario del turno: {time}",
     "eventPartners": "Con: {names}",
-    "cancelComment": "Questo appuntamento per te non è più valido: il posto è stato scambiato, riassegnato o il turno è stato eliminato."
+    "cancelComment": "Questo appuntamento per te non è più valido: il posto è stato scambiato, riassegnato o il turno è stato eliminato.",
+    "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario."
   },
   "personalFeed": {
     "calendarName": "I miei turni",

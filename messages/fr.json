@@ -1996,7 +1996,8 @@
     "eventBody": "Cet événement est géré par BetterShift. Les services s'échangent dans le tableau d'échanges.",
     "eventTime": "Horaire du service : {time}",
     "eventPartners": "Avec : {names}",
-    "cancelComment": "Ce rendez-vous ne te concerne plus : la place a été échangée, réattribuée ou le service a été supprimé."
+    "cancelComment": "Ce rendez-vous ne te concerne plus : la place a été échangée, réattribuée ou le service a été supprimé.",
+    "horizonCancelComment": "Ce rendez-vous te sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}. D'ici là, tu le trouveras dans le calendrier BetterShift et dans le flux de calendrier."
   },
   "personalFeed": {
     "calendarName": "Mes services",
