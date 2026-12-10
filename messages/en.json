@@ -1147,6 +1147,8 @@
       "outlookDisabled": "Turned off Outlook sync for rotation \"{name}\" in {calendar}",
       "outlookSyncFailed": "Could not sync the Outlook event for the duty on {date}: {message}",
       "outlookAuthFailed": "Microsoft 365 rejected the credentials, sync paused: {message}",
+      "outlookHorizonChanged": "Outlook events of rotation \"{name}\" in {calendar}: {months, plural, one {# month} other {# months}} ahead, cadence: {cadence}",
+      "outlookHorizonUnlimited": "Outlook events of rotation \"{name}\" in {calendar}: unlimited ahead",
       "notificationFailed": "Could not send a notification: {message}",
       "personalFeedCreated": "Created personal calendar feed",
       "personalFeedRotated": "Regenerated personal calendar feed",
@@ -1573,6 +1575,11 @@
       "disableTitle": "Turn off Outlook sync?",
       "disableConfirm": "All upcoming events of this rotation will be cancelled in the office@ calendar; participants receive a cancellation.",
       "disable": "Turn off",
+      "cadence": {
+        "daily": "Daily",
+        "weekly": "Weekly (Mondays)",
+        "monthly": "Monthly (on the 1st)"
+      },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 is not set up on this server.",
         "rateLimited": "Too many syncs – please try again later.",

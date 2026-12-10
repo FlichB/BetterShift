@@ -1148,6 +1148,8 @@
       "outlookDisabled": "Outlook-Abgleich für Rotation „{name}“ in {calendar} ausgeschaltet",
       "outlookSyncFailed": "Outlook-Termin für den Dienst am {date} konnte nicht abgeglichen werden: {message}",
       "outlookAuthFailed": "Microsoft 365 hat die Zugangsdaten abgelehnt, Abgleich pausiert: {message}",
+      "outlookHorizonChanged": "Outlook-Termine der Rotation „{name}“ in {calendar}: {months, plural, one {# Monat} other {# Monate}} im Voraus, Rhythmus: {cadence}",
+      "outlookHorizonUnlimited": "Outlook-Termine der Rotation „{name}“ in {calendar}: unbegrenzt im Voraus",
       "notificationFailed": "Benachrichtigung konnte nicht versendet werden: {message}",
       "personalFeedCreated": "Persönlichen Kalender-Feed erstellt",
       "personalFeedRotated": "Persönlichen Kalender-Feed neu erzeugt",
@@ -1573,6 +1575,11 @@
       "disableTitle": "Outlook-Abgleich ausschalten?",
       "disableConfirm": "Alle künftigen Termine dieser Rotation werden im office@-Kalender abgesagt; die Teilnehmer erhalten eine Absage.",
       "disable": "Ausschalten",
+      "cadence": {
+        "daily": "Täglich",
+        "weekly": "Wöchentlich (montags)",
+        "monthly": "Monatlich (am 1.)"
+      },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 ist auf diesem Server nicht eingerichtet.",
         "rateLimited": "Zu viele Abgleiche – bitte später erneut versuchen.",

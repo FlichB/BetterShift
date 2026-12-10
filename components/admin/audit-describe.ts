@@ -225,6 +225,20 @@ export function useAuditDescription() {
           return t("adminAudit.describe.outlookSyncFailed", { date: text(m, "date"), message: text(m, "message") });
         case "outlook.auth_failed":
           return t("adminAudit.describe.outlookAuthFailed", { message: text(m, "message") });
+        case "outlook.horizon_changed": {
+          // [fork] SPEC 12.47
+          const cadence = text(m, "cadence");
+          if (!["daily", "weekly", "monthly"].includes(cadence)) break;
+          const months = field(m, "months");
+          return typeof months === "number"
+            ? t("adminAudit.describe.outlookHorizonChanged", {
+                name: text(m, "rotationName"),
+                calendar,
+                months,
+                cadence: t(`rotation.outlook.cadence.${cadence}`),
+              })
+            : t("adminAudit.describe.outlookHorizonUnlimited", { name: text(m, "rotationName"), calendar });
+        }
         case "notification.failed":
           return t("adminAudit.describe.notificationFailed", { message: text(m, "message") });
         // [fork] Personal feed link

@@ -1147,6 +1147,8 @@
       "outlookDisabled": "Synchronisation Outlook désactivée pour la rotation « {name} » dans {calendar}",
       "outlookSyncFailed": "Impossible de synchroniser l'événement Outlook du service du {date} : {message}",
       "outlookAuthFailed": "Microsoft 365 a rejeté les identifiants, synchronisation suspendue : {message}",
+      "outlookHorizonChanged": "Rendez-vous Outlook de la rotation « {name} » dans {calendar} : {months, plural, one {# mois} other {# mois}} à l'avance, rythme : {cadence}",
+      "outlookHorizonUnlimited": "Rendez-vous Outlook de la rotation « {name} » dans {calendar} : sans limite",
       "notificationFailed": "Impossible d'envoyer une notification : {message}",
       "personalFeedCreated": "Abonnement d'agenda personnel créé",
       "personalFeedRotated": "Abonnement d'agenda personnel régénéré",
@@ -1573,6 +1575,11 @@
       "disableTitle": "Désactiver la synchronisation Outlook ?",
       "disableConfirm": "Tous les événements à venir de cette rotation seront annulés dans le calendrier office@ ; les participants recevront une annulation.",
       "disable": "Désactiver",
+      "cadence": {
+        "daily": "Chaque jour",
+        "weekly": "Chaque semaine (le lundi)",
+        "monthly": "Chaque mois (le 1er)"
+      },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 n'est pas configuré sur ce serveur.",
         "rateLimited": "Trop de synchronisations – réessaie plus tard.",
