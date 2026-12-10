@@ -6,8 +6,9 @@
 Sources: docs/ROTATION_AND_SWAPS.md (without section 8) becomes
 verwaltung-anleitung.html; section 8 "Betrieb" plus docs/OUTLOOK_SETUP.md
 becomes installation-anleitung.html. The staff manual
-tauschboerse-anleitung.html is hand-written; the script only prints its PDF.
-PDFs are printed with headless Microsoft Edge.
+tauschboerse-anleitung.html is hand-written; the script only prints its PDF
+and copies it to public/anleitung/benutzerhandbuch.html, which the user menu
+opens as "Benutzerhandbuch". PDFs are printed with headless Microsoft Edge.
 """
 
 import html
@@ -25,7 +26,9 @@ ADMIN_FILE = "verwaltung-anleitung.html"
 INSTALL_FILE = "installation-anleitung.html"
 STAFF_FILE = "tauschboerse-anleitung.html"
 OUTLOOK_ID = "outlook-anbindung-einrichten-microsoft-365"
-STAND = "Oktober 2026"
+STAND = "Dezember 2026"
+# Served by the app; the user menu links here (lib/user-guide.ts).
+PUBLIC_GUIDE = DOCS.parent / "public" / "anleitung" / "benutzerhandbuch.html"
 
 # Same look as the hand-written staff manual, plus code blocks.
 CSS = """
@@ -410,6 +413,9 @@ def build():
         newline="\n",
     )
     print(f"geschrieben: {ADMIN_FILE}, {INSTALL_FILE}")
+    PUBLIC_GUIDE.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(HERE / STAFF_FILE, PUBLIC_GUIDE)
+    print(f"kopiert: {STAFF_FILE} -> public/anleitung/{PUBLIC_GUIDE.name}")
 
 
 def find_edge():
