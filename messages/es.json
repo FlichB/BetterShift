@@ -1575,6 +1575,16 @@
       "disableTitle": "¿Desactivar la sincronización con Outlook?",
       "disableConfirm": "Todos los próximos eventos de esta rotación se cancelarán en el calendario office@; los participantes recibirán una cancelación.",
       "disable": "Desactivar",
+      "horizon": "Citas por adelantado",
+      "horizonHint": "Hasta dónde office@ registra puestos, días libres y cierres; las posteriores se añaden automáticamente. Las vacaciones y ausencias no tienen límite; el feed de calendario lo muestra todo.",
+      "horizonMonths": "{count, plural, one {# mes} other {# meses}}",
+      "horizonUnlimited": "Sin límite",
+      "cadenceLabel": "El límite avanza",
+      "sentUntil": "Citas enviadas hasta el {date}",
+      "shrinkTitle": "¿Menos citas por adelantado?",
+      "shrinkConfirm": "Esto cancela {count, plural, one {# cita} other {# citas}}. Se volverán a enviar automáticamente en cuanto vuelvan a estar dentro del plazo.",
+      "shrink": "Cancelar y guardar",
+      "horizonSaved": "Plazo de Outlook guardado",
       "cadence": {
         "daily": "Cada día",
         "weekly": "Cada semana (los lunes)",
@@ -1582,6 +1592,7 @@
       },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 no está configurado en este servidor.",
+        "outlookDisabled": "Activa primero la sincronización con Outlook.",
         "rateLimited": "Demasiadas sincronizaciones: inténtalo de nuevo más tarde.",
         "generic": "No ha funcionado. Inténtalo de nuevo."
       }

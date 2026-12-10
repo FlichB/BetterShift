@@ -1575,6 +1575,16 @@
       "disableTitle": "Désactiver la synchronisation Outlook ?",
       "disableConfirm": "Tous les événements à venir de cette rotation seront annulés dans le calendrier office@ ; les participants recevront une annulation.",
       "disable": "Désactiver",
+      "horizon": "Rendez-vous à l'avance",
+      "horizonHint": "Jusqu'où office@ inscrit les places, jours de repos et fermetures ; les suivants arrivent automatiquement. Les congés et absences ne sont pas limités, le flux de calendrier montre tout.",
+      "horizonMonths": "{count, plural, one {# mois} other {# mois}}",
+      "horizonUnlimited": "Illimité",
+      "cadenceLabel": "La limite avance",
+      "sentUntil": "Rendez-vous envoyés jusqu'au {date}",
+      "shrinkTitle": "Moins de rendez-vous à l'avance ?",
+      "shrinkConfirm": "Cela annule {count, plural, one {# rendez-vous} other {# rendez-vous}}. Ils seront renvoyés automatiquement dès qu'ils seront de nouveau dans la période.",
+      "shrink": "Annuler et enregistrer",
+      "horizonSaved": "Période Outlook enregistrée",
       "cadence": {
         "daily": "Chaque jour",
         "weekly": "Chaque semaine (le lundi)",
@@ -1582,6 +1592,7 @@
       },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 n'est pas configuré sur ce serveur.",
+        "outlookDisabled": "Active d'abord la synchronisation Outlook.",
         "rateLimited": "Trop de synchronisations – réessaie plus tard.",
         "generic": "Cela n'a pas fonctionné. Réessaie."
       }

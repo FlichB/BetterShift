@@ -1575,6 +1575,16 @@
       "disableTitle": "Vypnout synchronizaci s Outlookem?",
       "disableConfirm": "Všechny budoucí události této rotace budou v kalendáři office@ zrušeny; účastníci obdrží zrušení.",
       "disable": "Vypnout",
+      "horizon": "Události dopředu",
+      "horizonHint": "Jak daleko dopředu office@ zapisuje místa, volna a uzavírky; pozdější přibudou automaticky. Dovolené a nepřítomnosti nejsou omezené, kalendářový feed ukazuje vše.",
+      "horizonMonths": "{count, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}",
+      "horizonUnlimited": "Bez omezení",
+      "cadenceLabel": "Hranice se posouvá",
+      "sentUntil": "Události odeslány do {date}",
+      "shrinkTitle": "Méně událostí dopředu?",
+      "shrinkConfirm": "Tím se zruší {count, plural, one {# událost} few {# události} many {# události} other {# událostí}}. Automaticky budou znovu odeslány, jakmile budou opět v rozsahu.",
+      "shrink": "Zrušit a uložit",
+      "horizonSaved": "Rozsah pro Outlook uložen",
       "cadence": {
         "daily": "Denně",
         "weekly": "Týdně (v pondělí)",
@@ -1582,6 +1592,7 @@
       },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 není na tomto serveru nastaven.",
+        "outlookDisabled": "Nejdřív zapni synchronizaci s Outlookem.",
         "rateLimited": "Příliš mnoho synchronizací – zkus to prosím později.",
         "generic": "To se nepovedlo. Zkus to prosím znovu."
       }

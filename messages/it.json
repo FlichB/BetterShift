@@ -1575,6 +1575,16 @@
       "disableTitle": "Disattivare la sincronizzazione con Outlook?",
       "disableConfirm": "Tutti i prossimi eventi di questa rotazione verranno annullati nel calendario office@; i partecipanti riceveranno un annullamento.",
       "disable": "Disattiva",
+      "horizon": "Appuntamenti in anticipo",
+      "horizonHint": "Fin dove office@ inserisce posti, giorni liberi e chiusure; i successivi arrivano automaticamente. Ferie e assenze non hanno limiti, il feed del calendario mostra tutto.",
+      "horizonMonths": "{count, plural, one {# mese} other {# mesi}}",
+      "horizonUnlimited": "Illimitato",
+      "cadenceLabel": "Il limite avanza",
+      "sentUntil": "Appuntamenti inviati fino al {date}",
+      "shrinkTitle": "Meno appuntamenti in anticipo?",
+      "shrinkConfirm": "Questo annulla {count, plural, one {# appuntamento} other {# appuntamenti}}. Verranno inviati di nuovo automaticamente non appena rientrano nel periodo.",
+      "shrink": "Annulla e salva",
+      "horizonSaved": "Periodo Outlook salvato",
       "cadence": {
         "daily": "Ogni giorno",
         "weekly": "Ogni settimana (il lunedì)",
@@ -1582,6 +1592,7 @@
       },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 non è configurato su questo server.",
+        "outlookDisabled": "Attiva prima la sincronizzazione Outlook.",
         "rateLimited": "Troppe sincronizzazioni: riprova più tardi.",
         "generic": "Non ha funzionato. Riprova."
       }

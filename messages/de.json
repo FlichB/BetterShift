@@ -1575,6 +1575,16 @@
       "disableTitle": "Outlook-Abgleich ausschalten?",
       "disableConfirm": "Alle künftigen Termine dieser Rotation werden im office@-Kalender abgesagt; die Teilnehmer erhalten eine Absage.",
       "disable": "Ausschalten",
+      "horizon": "Termine im Voraus",
+      "horizonHint": "So weit im Voraus trägt office@ Plätze, Dienstfrei und Schließtage ein; spätere kommen automatisch nach. Urlaub und Abwesenheiten sind nicht begrenzt, der Kalender-Feed zeigt alles.",
+      "horizonMonths": "{count, plural, one {# Monat} other {# Monate}}",
+      "horizonUnlimited": "Unbegrenzt",
+      "cadenceLabel": "Grenze rückt weiter",
+      "sentUntil": "Termine verschickt bis {date}",
+      "shrinkTitle": "Weniger Termine im Voraus?",
+      "shrinkConfirm": "Dadurch werden {count, plural, one {# Termin} other {# Termine}} abgesagt. Sie werden automatisch neu eingeladen, sobald sie wieder im Zeitraum liegen.",
+      "shrink": "Absagen und speichern",
+      "horizonSaved": "Outlook-Zeitraum gespeichert",
       "cadence": {
         "daily": "Täglich",
         "weekly": "Wöchentlich (montags)",
@@ -1582,6 +1592,7 @@
       },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 ist auf diesem Server nicht eingerichtet.",
+        "outlookDisabled": "Schalte zuerst den Outlook-Abgleich ein.",
         "rateLimited": "Zu viele Abgleiche – bitte später erneut versuchen.",
         "generic": "Das hat nicht geklappt. Bitte erneut versuchen."
       }
