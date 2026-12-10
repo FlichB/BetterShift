@@ -286,7 +286,7 @@ export async function syncOutlook(client: GraphClient, now: Date, options: SyncO
     desiredKeys.add(place.key);
     const fp = fingerprint(place.event);
     const row = rows.get(place.key);
-    if (row?.state === "active" && row.eventId && row.fingerprint === fp) continue;
+    if (row?.state === "active" && row.eventId && !row.lastError && row.fingerprint === fp) continue; // [fork] a stale error is cleared by the upsert
     jobs.push({ kind: "upsert", place, fp, row });
   }
   for (const row of rows.values()) {

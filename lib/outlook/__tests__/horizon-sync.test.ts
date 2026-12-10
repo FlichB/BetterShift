@@ -8,7 +8,7 @@ import { reconcileRotation } from "@/lib/dayoff/service";
 import { dayOffKey } from "@/lib/outlook/desired";
 import type { HorizonCadence } from "@/lib/outlook/horizon";
 import { outlookEvents } from "@/lib/outlook/schema";
-import { loadDesiredPlaces, syncOutlook, type HorizonSkips } from "@/lib/outlook/sync";
+import { loadDesiredPlaces, resetBackoff, syncOutlook, type HorizonSkips } from "@/lib/outlook/sync";
 import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
@@ -72,6 +72,34 @@ describe("Outlook horizon in the sync", () => {
     db.update(shiftSignups).set({ userId: s.m4 }).where(and(eq(shiftSignups.shiftId, shiftId), eq(shiftSignups.userId, h1))).run();
     await run();
     expect(graph.cancelComments.get(oldEvent)).toBe("entfällt");
+  });
+
+  it("uses the normal text for an event beyond the limit that drops for another reason", async () => {
+    await run(); // default of 3 months: every event exists
+    const shiftId = s.duty("2026-12-05");
+    const [h0, h1] = s.holders(shiftId);
+    const eventOf = (userId: string) => db.select().from(outlookEvents).where(eq(outlookEvents.eventKey, `${shiftId}:${userId}`)).get()!.eventId!;
+    const oldEvent = eventOf(h1);
+    const otherEvent = eventOf(h0);
+    setHorizon(1); // 2026-12-05 is beyond the limit of 2026-11-22
+    db.update(shiftSignups).set({ userId: s.m4 }).where(and(eq(shiftSignups.shiftId, shiftId), eq(shiftSignups.userId, h1))).run();
+    await run();
+    expect(graph.cancelComments.get(oldEvent)).toBe("entfällt");
+    expect(graph.cancelComments.get(otherEvent)).toBe("horizont:1");
+  });
+
+  it("clears the failure of a failed horizon cancel when the event comes back unchanged", async () => {
+    await run();
+    setHorizon(1);
+    graph.failures.push(new Error("boom"));
+    await run(); // one of the cancels fails and keeps its row active with the error
+    const failed = db.select().from(outlookEvents).where(eq(outlookEvents.rotationId, s.rotation.id)).all().filter((r) => r.lastError);
+    expect(failed).toHaveLength(1);
+    setHorizon(3);
+    resetBackoff(s.rotation.id);
+    expect(await run()).toMatchObject({ updated: 1, created: 9, cancelled: 0 }); // the failed row is re-upserted, the 9 cancelled ones are created again
+    const row = db.select().from(outlookEvents).where(eq(outlookEvents.eventKey, failed[0].eventKey)).get()!;
+    expect(row).toMatchObject({ state: "active", lastError: null, attempts: 0, nextAttemptAt: null });
   });
 
   it("moves the limit only on Mondays (weekly) and on the 1st (monthly)", async () => {

@@ -61,6 +61,10 @@ describe("Outlook horizon of a rotation (SPEC 12.47)", () => {
     expect(horizonCancelCount(s.rotation.id, { months: 3, cadence: "daily" }, now)).toBe(0);
     expect(horizonCancelCount(s.rotation.id, { months: null, cadence: "daily" }, now)).toBe(0);
 
+    // Rows without an event id or transaction id (reset by verifyOutlook, never created) cause no cancellation mail.
+    db.update(outlookEvents).set({ eventId: null, transactionId: null }).where(eq(outlookEvents.shiftId, s.duty("2026-12-26"))).run();
+    expect(horizonCancelCount(s.rotation.id, { months: 1, cadence: "daily" }, now)).toBe(8);
+
     expect(setOutlookHorizon(s.rotation.id, { months: 1, cadence: "monthly" })).toBe(true);
     expect(outlookStatus(s.rotation.id, true, now)).toMatchObject({ horizonMonths: 1, horizonCadence: "monthly", horizonEnd: "2026-11-30", total: 8 });
     expect(setOutlookHorizon(s.rotation.id, { months: null, cadence: "daily" })).toBe(true);

@@ -64,11 +64,11 @@ export function horizonCancelCount(rotationId: string, horizon: OutlookHorizon, 
   const end = horizonEnd(formatDateToLocal(now), horizon.months, horizon.cadence);
   if (end === null) return 0;
   return db
-    .select({ userId: outlookEvents.userId, startsAt: outlookEvents.startsAt })
+    .select({ userId: outlookEvents.userId, startsAt: outlookEvents.startsAt, eventId: outlookEvents.eventId, transactionId: outlookEvents.transactionId })
     .from(outlookEvents)
     .where(and(eq(outlookEvents.rotationId, rotationId), eq(outlookEvents.state, "active")))
     .all()
-    .filter((r) => r.userId !== null && r.startsAt.getTime() > now.getTime() && formatDateToLocal(r.startsAt) > end).length;
+    .filter((r) => r.userId !== null && (r.eventId !== null || r.transactionId !== null) && r.startsAt.getTime() > now.getTime() && formatDateToLocal(r.startsAt) > end).length;
 }
 
 export function outlookStatus(rotationId: string, enabled: boolean, now: Date): OutlookStatus {
