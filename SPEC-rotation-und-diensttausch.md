@@ -182,7 +182,7 @@ Nach jeder Phase: `npm test`, `npm run build`, kurzer Bericht. Docker-Image baut
 9. **Vorgehen:** Stopp nach jeder Phase mit Bericht und Abnahme.
 10. **Datenmodell:** siehe `docs/adr/0001-dienst-als-schicht-mit-plaetzen.md` (Dienst = Schicht, Platz = Signup, Sperre am Platz).
 11. **Tests:** Vitest wird ergänzt (`npm run test:unit`, Teil von `npm test`).
-12. **Rechte:** Rotationen verwalten darf, wer Owner ist, im Kalender `manageCalendarSettings` hat oder globaler Admin ist.
+12. **Rechte:** Rotationen verwalten darf, wer Owner ist, im Kalender `manageCalendarSettings` hat oder globaler Admin ist. *(Rotationen anlegen und Teilnehmer hinzufügen nur durch Admins: 12.48)*
 13. **UI:** eigene Seiten `/rotations` und `/swaps`; Tausch-Button zusätzlich im Schicht-Detail.
 14. **Samstagsdienst** 09:30–15:00 (Beispiel-Preset und Testdaten).
 15. **Ausfalltage** werden an der Rotation gepflegt; die Reihenfolge rückt nach.
