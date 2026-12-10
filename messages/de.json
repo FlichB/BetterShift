@@ -1423,9 +1423,10 @@
     "subtitle": "Dienste reihum verteilen",
     "menu": "Rotationen",
     "calendar": "Kalender",
-    "noCalendars": "Du verwaltest keinen Kalender. Rotationen kann anlegen, wer Owner ist oder Kalendereinstellungen verwalten darf.",
+    "noCalendars": "Du verwaltest keinen Kalender. Rotationen verwaltet, wer Owner ist oder Kalendereinstellungen verwalten darf; neue Rotationen legt ein Admin an.",
     "signupsDisabled": "In diesem Kalender sind Anmeldungen ausgeschaltet. Schalte sie in den Kalendereinstellungen ein, damit Dienste Plätze haben können.",
     "empty": "Noch keine Rotation in diesem Kalender.",
+    "createAdminOnly": "Neue Rotationen legt ein Admin an.",
     "new": "Neue Rotation",
     "edit": "Rotation bearbeiten",
     "delete": "Rotation löschen",
@@ -1512,6 +1513,7 @@
     "moveDown": "Nach unten",
     "removeMember": "Entfernen",
     "addMember": "Teilnehmer hinzufügen",
+    "addMemberAdminOnly": "Teilnehmer nimmt ein Admin auf.",
     "memberHint": "Fehlt jemand? Teile den Kalender zuerst – am besten mit einem Bündel ohne „Sich selbst eintragen“, damit Plätze nur über die Tauschbörse wechseln.",
     "everyNDays": "alle {count} Tage",
     "restart": "Neustart ab Datum",
@@ -2014,6 +2016,7 @@
       "title": "Urlaub in diesem Kalender",
       "hint": "Mitglieder können hier Urlaub beantragen; genehmigter Urlaub erscheint im Kalender.",
       "forced": "Kalender mit Rotation haben Urlaub immer.",
+      "adminOnly": "Nur Admins können diesen Schalter ändern.",
       "failed": "Die Einstellung konnte nicht gespeichert werden."
     },
     "errors": {

@@ -11,7 +11,7 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
   const setting = useCalendarVacationSetting(calendarId);
   const update = useSetCalendarVacation(calendarId);
   if (!setting.data) return null;
-  const { enabled, hasRotation } = setting.data;
+  const { enabled, hasRotation, canToggle } = setting.data;
   return (
     <div className="flex items-start justify-between gap-4">
       <div className="space-y-1">
@@ -21,11 +21,13 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
         <p className="text-xs text-fg-tertiary">
           {hasRotation ? t("vacation.calendarSetting.forced") : t("vacation.calendarSetting.hint")}
         </p>
+        {/* [fork] SPEC 12.48 */}
+        {!hasRotation && !canToggle && <p className="text-xs text-fg-tertiary">{t("vacation.calendarSetting.adminOnly")}</p>}
       </div>
       <Switch
         id="calendar-vacation"
         checked={enabled}
-        disabled={hasRotation || update.isPending}
+        disabled={hasRotation || !canToggle || update.isPending}
         onCheckedChange={(checked) => update.mutate(checked, { onError: () => toast.error(t("vacation.calendarSetting.failed")) })}
       />
     </div>

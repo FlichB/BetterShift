@@ -10,14 +10,19 @@ export function MemberOrderList({
   members,
   value,
   onChange,
+  addableIds,
 }: {
   members: CalendarMember[];
   value: string[];
   onChange: (ids: string[]) => void;
+  /** [fork] SPEC 12.48: when set, only these may be added (non-admins may only put back stored Teilnehmer). */
+  addableIds?: readonly string[];
 }) {
   const t = useTranslations();
   const byId = new Map(members.map((m) => [m.id, m]));
   const available = members.filter((m) => !value.includes(m.id));
+  const canAdd = (id: string) => !addableIds || addableIds.includes(id);
+  const locked = available.some((m) => !canAdd(m.id));
 
   const move = (index: number, delta: number) => {
     const next = [...value];
@@ -52,12 +57,20 @@ export function MemberOrderList({
           <p className="text-sm text-fg-secondary">{t("rotation.addMember")}</p>
           <div className="flex flex-wrap gap-2">
             {available.map((m) => (
-              <Button key={m.id} type="button" variant="outline" size="sm" onClick={() => onChange([...value, m.id])}>
+              <Button
+                key={m.id}
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={!canAdd(m.id)}
+                onClick={() => onChange([...value, m.id])}
+              >
                 <Plus className="size-3.5" />
                 {m.name ?? m.id}
               </Button>
             ))}
           </div>
+          {locked && <p className="text-sm text-fg-secondary">{t("rotation.addMemberAdminOnly")}</p>}
         </div>
       )}
       <p className="text-sm text-fg-secondary">{t("rotation.memberHint")}</p>

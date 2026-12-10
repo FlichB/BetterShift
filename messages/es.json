@@ -1423,9 +1423,10 @@
     "subtitle": "Repartir los turnos por rotación",
     "menu": "Rotaciones",
     "calendar": "Calendario",
-    "noCalendars": "No administras ningún calendario. Las rotaciones pueden crearlas los propietarios y quienes pueden administrar los ajustes del calendario.",
+    "noCalendars": "No administras ningún calendario. Las rotaciones las administran los propietarios y quienes pueden administrar los ajustes del calendario; las nuevas las crea un administrador.",
     "signupsDisabled": "Las inscripciones están desactivadas en este calendario. Actívalas en los ajustes del calendario para que los turnos puedan tener plazas.",
     "empty": "Todavía no hay ninguna rotación en este calendario.",
+    "createAdminOnly": "Las rotaciones nuevas las crea un administrador.",
     "new": "Nueva rotación",
     "edit": "Editar rotación",
     "delete": "Eliminar rotación",
@@ -1512,6 +1513,7 @@
     "moveDown": "Bajar",
     "removeMember": "Quitar",
     "addMember": "Añadir participante",
+    "addMemberAdminOnly": "Los participantes los añade un administrador.",
     "memberHint": "¿Falta alguien? Comparte primero el calendario, a ser posible con un paquete sin “Inscribirse a sí mismo”, para que las plazas solo cambien de manos a través de la bolsa de cambios.",
     "everyNDays": "cada {count} días",
     "restart": "Reiniciar desde la fecha",
@@ -2014,6 +2016,7 @@
       "title": "Vacaciones en este calendario",
       "hint": "Los miembros pueden solicitar vacaciones aquí; las vacaciones aprobadas aparecen en el calendario.",
       "forced": "Los calendarios con rotación siempre tienen vacaciones.",
+      "adminOnly": "Solo los administradores pueden cambiar este interruptor.",
       "failed": "No se pudo guardar el ajuste."
     },
     "errors": {

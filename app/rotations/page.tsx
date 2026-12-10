@@ -142,10 +142,15 @@ export default function RotationsPage() {
               </>
             ) : (
               <>
-                <Button className="w-full sm:w-auto" onClick={() => setView({ mode: "form" })}>
-                  <Plus className="size-4" />
-                  {t("rotation.new")}
-                </Button>
+                {calendar.canAdministerMembership ? (
+                  <Button className="w-full sm:w-auto" onClick={() => setView({ mode: "form" })}>
+                    <Plus className="size-4" />
+                    {t("rotation.new")}
+                  </Button>
+                ) : (
+                  // [fork] SPEC 12.48: only admins create rotations
+                  <p className="text-sm text-fg-secondary">{t("rotation.createAdminOnly")}</p>
+                )}
                 {rotations.length === 0 && !rotationsQuery.isLoading && (
                   <p className="text-sm text-fg-secondary">{t("rotation.empty")}</p>
                 )}

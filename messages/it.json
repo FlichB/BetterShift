@@ -1423,9 +1423,10 @@
     "subtitle": "Distribuire i turni a rotazione",
     "menu": "Rotazioni",
     "calendar": "Calendario",
-    "noCalendars": "Non gestisci nessun calendario. Le rotazioni possono essere create dai proprietari e da chi può gestire le impostazioni del calendario.",
+    "noCalendars": "Non gestisci nessun calendario. Le rotazioni le gestiscono i proprietari e chi può gestire le impostazioni del calendario; quelle nuove le crea un amministratore.",
     "signupsDisabled": "Le iscrizioni sono disattivate in questo calendario. Attivale nelle impostazioni del calendario perché i turni possano avere dei posti.",
     "empty": "Ancora nessuna rotazione in questo calendario.",
+    "createAdminOnly": "Le nuove rotazioni le crea un amministratore.",
     "new": "Nuova rotazione",
     "edit": "Modifica rotazione",
     "delete": "Elimina rotazione",
@@ -1512,6 +1513,7 @@
     "moveDown": "Sposta giù",
     "removeMember": "Rimuovi",
     "addMember": "Aggiungi partecipante",
+    "addMemberAdminOnly": "I partecipanti li aggiunge un amministratore.",
     "memberHint": "Manca qualcuno? Condividi prima il calendario, possibilmente con un pacchetto senza “Iscriversi da sé”, così i posti cambiano di mano solo tramite la bacheca scambi.",
     "everyNDays": "ogni {count} giorni",
     "restart": "Riavvia dalla data",
@@ -2014,6 +2016,7 @@
       "title": "Ferie in questo calendario",
       "hint": "I membri possono richiedere ferie qui; le ferie approvate compaiono nel calendario.",
       "forced": "I calendari con rotazione hanno sempre le ferie.",
+      "adminOnly": "Solo gli amministratori possono modificare questa impostazione.",
       "failed": "Impossibile salvare l'impostazione."
     },
     "errors": {

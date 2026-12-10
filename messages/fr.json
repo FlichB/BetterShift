@@ -1423,9 +1423,10 @@
     "subtitle": "Répartir les services à tour de rôle",
     "menu": "Rotations",
     "calendar": "Agenda",
-    "noCalendars": "Tu n'administres aucun agenda. Les rotations peuvent être créées par les propriétaires et par les personnes autorisées à gérer les paramètres de l'agenda.",
+    "noCalendars": "Tu n'administres aucun agenda. Les rotations sont gérées par les propriétaires et par les personnes autorisées à gérer les paramètres de l'agenda ; les nouvelles sont créées par un administrateur.",
     "signupsDisabled": "Les inscriptions sont désactivées dans cet agenda. Active-les dans les paramètres de l'agenda pour que les services puissent avoir des places.",
     "empty": "Aucune rotation dans cet agenda pour le moment.",
+    "createAdminOnly": "Les nouvelles rotations sont créées par un administrateur.",
     "new": "Nouvelle rotation",
     "edit": "Modifier la rotation",
     "delete": "Supprimer la rotation",
@@ -1512,6 +1513,7 @@
     "moveDown": "Descendre",
     "removeMember": "Retirer",
     "addMember": "Ajouter un participant",
+    "addMemberAdminOnly": "Les participants sont ajoutés par un administrateur.",
     "memberHint": "Il manque quelqu'un ? Partage d'abord l'agenda, de préférence avec un groupe de droits sans « S'inscrire soi-même », afin que les places ne changent de mains que via la bourse d'échange.",
     "everyNDays": "tous les {count} jours",
     "restart": "Redémarrer à partir de la date",
@@ -2014,6 +2016,7 @@
       "title": "Congés dans ce calendrier",
       "hint": "Les membres peuvent demander des congés ici ; les congés approuvés apparaissent dans le calendrier.",
       "forced": "Les calendriers avec rotation ont toujours les congés.",
+      "adminOnly": "Seuls les administrateurs peuvent modifier ce réglage.",
       "failed": "Le réglage n'a pas pu être enregistré."
     },
     "errors": {

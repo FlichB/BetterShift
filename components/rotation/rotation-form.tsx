@@ -423,7 +423,12 @@ export function RotationForm({
       )}
 
       <Field label={t("rotation.fields.members")}>
-        <MemberOrderList members={calendar.members} value={state.memberIds} onChange={(ids) => set("memberIds", ids)} />
+        <MemberOrderList
+          members={calendar.members}
+          value={state.memberIds}
+          onChange={(ids) => set("memberIds", ids)}
+          addableIds={calendar.canAdministerMembership ? undefined : (rotation?.memberIds ?? [])} // [fork] SPEC 12.48
+        />
       </Field>
 
       {state.memberIds.length > 0 && (

@@ -1423,9 +1423,10 @@
     "subtitle": "Rozdělovat služby postupně",
     "menu": "Rotace",
     "calendar": "Kalendář",
-    "noCalendars": "Nespravuješ žádný kalendář. Rotace mohou vytvářet vlastníci a uživatelé, kteří smějí spravovat nastavení kalendáře.",
+    "noCalendars": "Nespravuješ žádný kalendář. Rotace spravují vlastníci a uživatelé, kteří smějí spravovat nastavení kalendáře; nové rotace zakládá administrátor.",
     "signupsDisabled": "V tomto kalendáři jsou přihlášky vypnuté. Zapni je v nastavení kalendáře, aby služby mohly mít místa.",
     "empty": "V tomto kalendáři zatím není žádná rotace.",
+    "createAdminOnly": "Nové rotace zakládá administrátor.",
     "new": "Nová rotace",
     "edit": "Upravit rotaci",
     "delete": "Smazat rotaci",
@@ -1512,6 +1513,7 @@
     "moveDown": "Posunout dolů",
     "removeMember": "Odebrat",
     "addMember": "Přidat účastníka",
+    "addMemberAdminOnly": "Účastníky přidává administrátor.",
     "memberHint": "Někdo chybí? Nejprve sdílej kalendář, nejlépe s balíčkem bez oprávnění „Přihlásit sám sebe“, aby se místa předávala jen přes burzu výměn.",
     "everyNDays": "každých {count} dní",
     "restart": "Znovu spustit od data",
@@ -2014,6 +2016,7 @@
       "title": "Dovolená v tomto kalendáři",
       "hint": "Členové zde mohou žádat o dovolenou; schválená dovolená se zobrazí v kalendáři.",
       "forced": "Kalendáře s rotací mají dovolenou vždy.",
+      "adminOnly": "Tento přepínač mohou měnit jen administrátoři.",
       "failed": "Nastavení se nepodařilo uložit."
     },
     "errors": {

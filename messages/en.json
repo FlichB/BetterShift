@@ -1423,9 +1423,10 @@
     "subtitle": "Distribute duties in turn",
     "menu": "Rotations",
     "calendar": "Calendar",
-    "noCalendars": "You do not manage any calendar. Rotations can be created by owners and by users who may manage calendar settings.",
+    "noCalendars": "You do not manage any calendar. Rotations are managed by owners and by users who may manage calendar settings; new rotations are created by an admin.",
     "signupsDisabled": "Sign-ups are turned off in this calendar. Turn them on in the calendar settings so duties can have slots.",
     "empty": "No rotation in this calendar yet.",
+    "createAdminOnly": "New rotations are created by an admin.",
     "new": "New rotation",
     "edit": "Edit rotation",
     "delete": "Delete rotation",
@@ -1512,6 +1513,7 @@
     "moveDown": "Move down",
     "removeMember": "Remove",
     "addMember": "Add participant",
+    "addMemberAdminOnly": "Participants are added by an admin.",
     "memberHint": "Someone missing? Share the calendar first — ideally with a bundle without \"Sign up self\", so slots only change hands through the swap board.",
     "everyNDays": "every {count} days",
     "restart": "Restart from date",
@@ -2014,6 +2016,7 @@
       "title": "Vacation in this calendar",
       "hint": "Members can request vacation here; approved vacation shows in the calendar.",
       "forced": "Calendars with a rotation always have vacation.",
+      "adminOnly": "Only admins can change this switch.",
       "failed": "The setting could not be saved."
     },
     "errors": {
