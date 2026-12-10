@@ -40,6 +40,8 @@ describe("phase 3 schema", () => {
       team.ownerId
     );
     expect(rotation.outlookEnabled).toBe(false);
+    // [fork] SPEC 12.47: three months ahead, moving on daily
+    expect(rotation).toMatchObject({ outlookHorizonMonths: 3, outlookHorizonCadence: "daily" });
   });
 
   it("keeps outlook_events rows without a shift (no foreign key)", () => {

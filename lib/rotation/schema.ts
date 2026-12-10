@@ -5,6 +5,7 @@ import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { calendars, shiftPresets, shifts, user } from "@/lib/db/schema";
 import type { DayOffTiming } from "@/lib/dayoff/types"; // [fork]
+import type { HorizonCadence } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
 import type { ReinforcedDate, RotationDutyKind, RotationPeriod, SkipDate } from "@/lib/rotation/types";
 
 export const rotations = sqliteTable(
@@ -43,6 +44,9 @@ export const rotations = sqliteTable(
     minPresent: integer("min_present"), // [fork] Mindestbesetzung an Werktagen, null = off (SPEC 12.44)
     // [fork phase 3] Mirror this rotation's duties into the office@ calendar (spec 12.24).
     outlookEnabled: integer("outlook_enabled", { mode: "boolean" }).notNull().default(false),
+    // [fork] Outlook-Horizont (SPEC 12.47): months ahead office@ sends events (null = unlimited) and when the limit moves on.
+    outlookHorizonMonths: integer("outlook_horizon_months").default(3),
+    outlookHorizonCadence: text("outlook_horizon_cadence").$type<HorizonCadence>().notNull().default("daily"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
