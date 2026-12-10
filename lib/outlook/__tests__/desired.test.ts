@@ -10,7 +10,7 @@ const duty = (patch: Partial<DutyForSync> = {}): DutyForSync => ({
   endTime: "15:00",
   isAllDay: false,
   title: "Samstagsdienst",
-  entryTitle: "{Vorname} Dienst",
+  entryTitle: "{Nickname} Dienst",
   holders: [
     { userId: "u1", email: "G.Maier@example.at", name: "Günther Maier" },
     { userId: "u2", email: "anna@example.at", name: "Anna Berger" },

@@ -16,9 +16,9 @@ const valid = {
   closedTitle: "HeimkinoWelt geschlossen",
   holidayCalendarId: "holidays",
   holidayOpenDates: ["2026-12-08"],
-  entryTitle: "{Vorname} Dienst",
+  entryTitle: "{Nickname} Dienst",
   dayOffEnabled: false,
-  dayOffTitle: "{Vorname} dienstfrei",
+  dayOffTitle: "{Nickname} dienstfrei",
   dayOffTiming: "after",
   dayOffExcludedIds: [] as string[],
   yearlyFairness: false,
@@ -122,7 +122,7 @@ describe("entryTitle", () => {
     const withoutTitle: Record<string, unknown> = { ...valid };
     delete withoutTitle.entryTitle;
     const result = validateRotationInput(withoutTitle);
-    expect(result.ok && result.value.entryTitle).toBe("{Vorname} Dienst");
+    expect(result.ok && result.value.entryTitle).toBe("{Nickname} Dienst");
     const trimmed = validateRotationInput({ ...valid, entryTitle: "  {Name}  " });
     expect(trimmed.ok && trimmed.value.entryTitle).toBe("{Name}");
   });
@@ -213,7 +213,7 @@ describe("dayOff fields", () => {
     delete body.dayOffEnabled;
     delete body.dayOffTitle;
     const result = validateRotationInput(body);
-    expect(result.ok && [result.value.dayOffEnabled, result.value.dayOffTitle]).toEqual([false, "{Vorname} dienstfrei"]);
+    expect(result.ok && [result.value.dayOffEnabled, result.value.dayOffTitle]).toEqual([false, "{Nickname} dienstfrei"]);
   });
 
   it("rejects an empty template and a non-boolean switch", () => {

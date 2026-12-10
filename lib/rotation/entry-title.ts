@@ -1,7 +1,8 @@
-// [fork] Eintragsvorlage (spec 2026-10-27 "Ein Eintrag pro Person"): the title of one Platz.
+// [fork] Eintragsvorlage (spec 2026-10-27 "Ein Eintrag pro Person", SPEC 12.49): the title of one Platz.
 // Pure and database-free so the calendar (client) and Outlook/feed (server) share it.
+import { callName } from "@/lib/people/names";
 
-export const ENTRY_TITLE_DEFAULT = "{Vorname} Dienst"; // same as the entry_title column default
+export const ENTRY_TITLE_DEFAULT = "{Nickname} Dienst"; // the service always stores it explicitly; the old column default is never used
 export const ENTRY_TITLE_MAX = 100;
 
 export type EntryTitleCheck = "ok" | "missingName" | "unknownPlaceholder" | "length";
@@ -9,10 +10,12 @@ export type EntryTitleCheck = "ok" | "missingName" | "unknownPlaceholder" | "len
 export interface EntryHolder {
   name: string | null;
   email: string | null;
+  firstName?: string | null; // [fork] SPEC 12.49
+  nickname?: string | null;
 }
 
 const PLACEHOLDER = /\{([^{}]*)\}/g;
-const KNOWN = new Set(["Vorname", "Name", "Dienst"]);
+const KNOWN = new Set(["Nickname", "Name", "Dienst"]);
 
 export function validateEntryTitle(template: string): EntryTitleCheck {
   const trimmed = template.trim();
@@ -20,7 +23,7 @@ export function validateEntryTitle(template: string): EntryTitleCheck {
   const used = [...trimmed.matchAll(PLACEHOLDER)].map((m) => m[1]);
   if (used.some((key) => !KNOWN.has(key))) return "unknownPlaceholder";
   if (/[{}]/.test(trimmed.replace(PLACEHOLDER, ""))) return "unknownPlaceholder"; // a stray brace
-  if (!used.includes("Vorname") && !used.includes("Name")) return "missingName";
+  if (!used.includes("Nickname") && !used.includes("Name")) return "missingName";
   return "ok";
 }
 
@@ -32,8 +35,9 @@ export function holderDisplayName(holder: EntryHolder): string {
 }
 
 export function entryTitle(template: string, holder: EntryHolder, dutyTitle: string): string {
-  const full = holderDisplayName(holder);
-  const values: Record<string, string> = { Vorname: full.split(" ")[0] ?? "", Name: full, Dienst: dutyTitle.trim() };
+  const call = callName(holder);
+  // {Vorname} was rewritten to {Nickname} by migration 0021; it still renders so a stray old value never shows braces.
+  const values: Record<string, string> = { Nickname: call, Vorname: call, Name: holderDisplayName(holder), Dienst: dutyTitle.trim() };
   return template
     .replace(PLACEHOLDER, (match, key: string) => values[key] ?? match)
     .replace(/\s+/g, " ")

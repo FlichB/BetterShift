@@ -74,7 +74,7 @@ describe("buildPersonalFeed", () => {
   });
 
   it("titles each own duty with the Eintragsvorlage and keeps the real times", async () => {
-    db.update(rotations).set({ entryTitle: "{Vorname} hat {Dienst}" }).where(eq(rotations.id, s.rotation.id)).run();
+    db.update(rotations).set({ entryTitle: "{Nickname} hat {Dienst}" }).where(eq(rotations.id, s.rotation.id)).run();
     const ics = await buildPersonalFeed(s.m0, now);
     const first = db.select({ name: user.name }).from(user).where(eq(user.id, s.m0)).get()!.name!.split(" ")[0];
     expect(ics).toContain(`SUMMARY:${first} hat Samstagsdienst`);

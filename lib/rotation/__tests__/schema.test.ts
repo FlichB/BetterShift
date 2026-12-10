@@ -101,7 +101,7 @@ describe("entry template migration", () => {
       .values({ calendarId: team.calendarId, name: "R", presetId: team.presetId, perShift: 1, period: "week", startDate: "2026-11-02" })
       .returning()
       .get();
-    expect(row.entryTitle).toBe("{Vorname} Dienst");
+    expect(row.entryTitle).toBe("{Vorname} Dienst"); // the untouched column default (SPEC 12.49: services always write the value)
   });
 
   it("defaults yearly fairness off and stores Delta overrides per rotation, year and user", () => {

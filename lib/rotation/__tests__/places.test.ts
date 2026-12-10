@@ -18,11 +18,11 @@ const duty = {
   ],
 } as unknown as ShiftWithCalendar;
 const other = { ...duty, id: "s2", title: "Inventur", signups: [] } as unknown as ShiftWithCalendar;
-const index = { templates: new Map([["s1", "{Vorname} Dienst"]]), dayOffs: new Map() };
+const index = { templates: new Map([["s1", "{Nickname} Dienst"]]), dayOffs: new Map() };
 
 describe("placeTitles", () => {
   it("one title per holder, then one per free Platz", () => {
-    expect(placeTitles(duty, "{Vorname} Dienst", "Offener Platz")).toEqual([
+    expect(placeTitles(duty, "{Nickname} Dienst", "Offener Platz")).toEqual([
       { userId: "u1", title: "Günther Dienst" },
       { userId: "u2", title: "Anna Dienst" },
       { userId: null, title: "Offener Platz" },
@@ -46,7 +46,7 @@ describe("expandDutyPlaces", () => {
 
   it("keeps a templated duty without holders and capacity visible", () => {
     const empty = { ...duty, id: "s3", signups: [], signupCapacity: null } as unknown as ShiftWithCalendar;
-    const result = expandDutyPlaces([empty], { templates: new Map([["s3", "{Vorname} Dienst"]]), dayOffs: new Map() }, "Offener Platz");
+    const result = expandDutyPlaces([empty], { templates: new Map([["s3", "{Nickname} Dienst"]]), dayOffs: new Map() }, "Offener Platz");
     expect(result).toEqual([empty]);
   });
 });

@@ -10,12 +10,12 @@ describe("entryTitle", () => {
   });
 
   it("uses the whole name when it has one word, and collapses whitespace", () => {
-    expect(entryTitle("{Vorname} Dienst", { name: "Anna", email: null }, "x")).toBe("Anna Dienst");
-    expect(entryTitle("  {Vorname}   Dienst ", { name: "  Peter   Huber ", email: null }, "x")).toBe("Peter Dienst");
+    expect(entryTitle("{Nickname} Dienst", { name: "Anna", email: null }, "x")).toBe("Anna Dienst");
+    expect(entryTitle("  {Nickname}   Dienst ", { name: "  Peter   Huber ", email: null }, "x")).toBe("Peter Dienst");
   });
 
   it("falls back to the e-mail local part when the name is empty", () => {
-    expect(entryTitle("{Vorname} Dienst", { name: " ", email: "office.helper@example.at" }, "x")).toBe("office.helper Dienst");
+    expect(entryTitle("{Nickname} Dienst", { name: " ", email: "office.helper@example.at" }, "x")).toBe("office.helper Dienst");
     expect(holderDisplayName({ name: null, email: null })).toBe("");
   });
 });
@@ -29,12 +29,30 @@ describe("validateEntryTitle", () => {
   it("rejects templates without a name, with unknown placeholders or stray braces", () => {
     expect(validateEntryTitle("{Dienst}")).toBe("missingName");
     expect(validateEntryTitle("{vorname} Dienst")).toBe("unknownPlaceholder");
-    expect(validateEntryTitle("{Vorname} {Datum}")).toBe("unknownPlaceholder");
-    expect(validateEntryTitle("{Vorname} Dienst}")).toBe("unknownPlaceholder");
+    expect(validateEntryTitle("{Nickname} {Datum}")).toBe("unknownPlaceholder");
+    expect(validateEntryTitle("{Nickname} Dienst}")).toBe("unknownPlaceholder");
   });
 
   it("checks the trimmed length", () => {
     expect(validateEntryTitle("   ")).toBe("length");
     expect(validateEntryTitle(`{Name} ${"x".repeat(100)}`)).toBe("length");
+  });
+});
+
+describe("Rufname (SPEC 12.49)", () => {
+  it("uses the nickname, then the first name", () => {
+    expect(entryTitle("{Nickname} Dienst", { ...guenther, firstName: "Günther", nickname: "Gü" }, "")).toBe("Gü Dienst");
+    expect(entryTitle("{Nickname} Dienst", { name: "Anna Maria Huber", email: null, firstName: "Anna Maria", nickname: null }, "")).toBe("Anna Maria Dienst");
+  });
+
+  it("keeps the old first-word rule without split names", () => {
+    expect(entryTitle(ENTRY_TITLE_DEFAULT, guenther, "")).toBe("Günther Dienst");
+  });
+
+  it("still renders a legacy {Vorname} as the call name, but rejects it as input", () => {
+    expect(entryTitle("{Vorname} Dienst", { ...guenther, firstName: "Günther", nickname: "Gü" }, "")).toBe("Gü Dienst");
+    expect(validateEntryTitle("{Vorname} Dienst")).toBe("unknownPlaceholder");
+    expect(validateEntryTitle("{Dienst}")).toBe("missingName");
+    expect(validateEntryTitle("{Nickname} {Dienst}")).toBe("ok");
   });
 });

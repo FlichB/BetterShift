@@ -3,7 +3,7 @@
 import { parseLocalDate } from "@/lib/date-utils";
 import { entryTitle } from "@/lib/rotation/entry-title";
 import { addDays } from "@/lib/rotation/dates"; // [fork]
-import { firstNameOf } from "@/lib/vacation/title"; // [fork]
+import { callNameOf } from "@/lib/vacation/title"; // [fork]
 import type { ShiftWithCalendar } from "@/lib/types";
 import type { CalendarSwapState } from "@/lib/swap/types"; // [fork]
 
@@ -103,12 +103,12 @@ export function dayOffEntriesForDays(dates: string[], calendars: CalendarRef[], 
 export function vacationIndexEntries(
   vacations: Pick<CalendarSwapState["vacations"][number], "id" | "startDate" | "endDate" | "startTime" | "endTime" | "name" | "email">[],
   calendarId: string,
-  titleOf: (firstName: string, timed: boolean) => string
+  titleOf: (callName: string, timed: boolean) => string
 ): Map<string, DayOffIndexEntry[]> {
   const map = new Map<string, DayOffIndexEntry[]>();
   for (const v of vacations) {
     const timed = Boolean(v.startTime && v.endTime); // [fork] SPEC 12.46
-    const title = titleOf(firstNameOf({ name: v.name, email: v.email }), timed);
+    const title = titleOf(callNameOf({ name: v.name, email: v.email }), timed);
     for (let date = v.startDate; date <= v.endDate; date = addDays(date, 1)) {
       const entry: DayOffIndexEntry = { id: v.id, calendarId, title, kind: "vacation", ...(timed ? { startTime: v.startTime!, endTime: v.endTime! } : {}) };
       const list = map.get(date);

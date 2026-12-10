@@ -144,7 +144,7 @@ describe("calendarState templates and offers", () => {
     const shiftId = s.duty("2026-11-07");
     offer(shiftId, s.m0);
     const state = calendarState(s.team.calendarId, now);
-    expect(state.entryTemplates[shiftId]).toBe("{Vorname} Dienst");
+    expect(state.entryTemplates[shiftId]).toBe("{Nickname} Dienst");
     expect(state.openOffers).toContainEqual({ shiftId, userId: s.m0 });
   });
 });

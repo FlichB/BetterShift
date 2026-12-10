@@ -36,7 +36,7 @@ export type DayOffErrorCode =
 export const MAX_DATES_PER_PROPOSAL = 5;
 export const MAX_OPEN_PROPOSALS = 10;
 export const REMINDER_AFTER_DAYS = 3;
-export const DEFAULT_DAY_OFF_TITLE = "{Vorname} dienstfrei";
+export const DEFAULT_DAY_OFF_TITLE = "{Nickname} dienstfrei";
 
 export interface DayOffProposalView { id: string; date: string; side: ProposalSide; status: ProposalStatus; declineReason: string | null; createdAt: string }
 export interface DayOffView {

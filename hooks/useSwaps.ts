@@ -59,7 +59,7 @@ function dayOffsByDate(
   calendarId: string | undefined,
   rows: CalendarSwapState["dayOffs"],
   vacationRows: CalendarSwapState["vacations"],
-  vacationTitle: (firstName: string, timed: boolean) => string
+  vacationTitle: (callName: string, timed: boolean) => string
 ): Map<string, DayOffIndexEntry[]> {
   const map = new Map<string, DayOffIndexEntry[]>();
   if (!calendarId) return map;

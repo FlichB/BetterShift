@@ -34,9 +34,11 @@ export const rotations = sqliteTable(
     // [fork] Verstärkte Tage (spec 2026-10-27): more Plätze on single dates.
     reinforcedDates: text("reinforced_dates", { mode: "json" }).$type<ReinforcedDate[]>().notNull().default(sql`'[]'`),
     // [fork] Eintragsvorlage (spec 2026-10-27 "Ein Eintrag pro Person").
+    // [fork] SPEC 12.49: stored values use {Nickname} (migration 0021); the service always writes the value, so this old default is never used.
     entryTitle: text("entry_title").notNull().default("{Vorname} Dienst"),
     // [fork] Dienstfrei (SPEC 12.34): one free weekday per Platz after the duty.
     dayOffEnabled: integer("day_off_enabled", { mode: "boolean" }).notNull().default(false),
+    // [fork] SPEC 12.49: stored values use {Nickname} (migration 0021); the service always writes the value, so this old default is never used.
     dayOffTitle: text("day_off_title").notNull().default("{Vorname} dienstfrei"),
     dayOffTiming: text("day_off_timing").$type<DayOffTiming>().notNull().default("after"), // [fork] SPEC 12.42
     // [fork] Jahresausgleich (SPEC 12.41): cut rounds at year ends and settle the previous year's Delta.
