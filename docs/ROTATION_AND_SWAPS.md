@@ -69,7 +69,7 @@ Unter `/rotations` den Kalender wählen und „Neue Rotation" anklicken. Die Fel
 | Name | Bezeichnung der Rotation (bis 100 Zeichen). |
 | Preset (Titel, Zeit, Farbe) | Das Preset, aus dem jeder Dienst Titel, Zeit und Farbe erhält. |
 | Personen pro Dienst | 1 bis 20. Es braucht mindestens so viele Teilnehmer. |
-| Eintragsvorlage | Der Titel, den jeder Platz im Kalender trägt. Platzhalter: `{Nickname}` (Nickname, sonst Vorname), `{Name}` (Vor- und Nachname) und `{Dienst}` (Titel des Presets). Standard ist `{Nickname} Dienst`, also z. B. „Günther Dienst". `{Nickname}` oder `{Name}` muss vorkommen; das alte `{Nickname}` wird beim Speichern abgelehnt. Das ⓘ neben dem Feld erklärt die Platzhalter mit einem Beispiel; unter dem Feld zeigt eine Vorschau den Titel für den ersten Teilnehmer. Die Platzhalter unterscheiden Groß- und Kleinschreibung, jedes andere `{…}` wird abgelehnt. Freie Plätze heißen „Offener Platz". |
+| Eintragsvorlage | Der Titel, den jeder Platz im Kalender trägt. Platzhalter: `{Nickname}` (Nickname, sonst Vorname), `{Name}` (Vor- und Nachname) und `{Dienst}` (Titel des Presets). Standard ist `{Nickname} Dienst`, also z. B. „Günther Dienst". `{Nickname}` oder `{Name}` muss vorkommen; das alte `{Vorname}` wird beim Speichern abgelehnt. Das ⓘ neben dem Feld erklärt die Platzhalter mit einem Beispiel; unter dem Feld zeigt eine Vorschau den Titel für den ersten Teilnehmer. Die Platzhalter unterscheiden Groß- und Kleinschreibung, jedes andere `{…}` wird abgelehnt. Freie Plätze heißen „Offener Platz". |
 | Periode | „Tag", „Woche (ab Montag)" oder „Eigene Dauer" (dann „Länge in Tagen", 1 bis 365). |
 | Beginn | Erster Tag der ersten Periode. |
 | Beginnt mit | Welcher Teilnehmer in der ersten Periode Dienst hat. „Vorschlag übernehmen" setzt einen passenden Wert. |
@@ -358,7 +358,7 @@ Das Teilen und die Bündel sind in [`PERMISSIONS.md`](PERMISSIONS.md) beschriebe
 
 ### Namen und Nickname
 
-Jede Person hat Vorname und Nachname (Pflicht) und optional einen Nickname (höchstens 30 Zeichen). Bei der Registrierung gibt man Vor- und Nachname selbst ein; danach ändern Namen und Nickname nur Admins unter **Verwaltung → Nutzer → Bearbeiten**. Der **Rufname** – Nickname, sonst Vorname – steht in allen Einträgen im Kalender, im Kalender-Feed und in Outlook, z. B. „Tom Dienst“. In Listen steht „Vorname Nachname (Nickname)“. Heißen zwei Personen im Kalender gleich, zeigt der Bearbeiten-Dialog einen Hinweis. Wird ein Rufname geändert, benennt office@ nur die Outlook-Termine dieser Person um.
+Jede Person hat Vorname und Nachname (Pflicht) und optional einen Nickname (höchstens 30 Zeichen). Bei der Registrierung gibt man Vor- und Nachname selbst ein; danach ändern Namen und Nickname nur Admins unter **Verwaltung → Nutzer → Bearbeiten**. Der **Rufname** – Nickname, sonst Vorname – steht in allen Einträgen im Kalender, im Kalender-Feed und in Outlook, z. B. „Tom Dienst“. In Listen steht „Vorname Nachname (Nickname)“. Hat eine andere Person (in der ganzen Instanz) denselben Rufnamen, zeigt der Bearbeiten-Dialog einen Hinweis. Ändert sich Nickname oder Vorname, aktualisiert office@ die Outlook-Termine dieser Person; ändert sich der Nachname, wird zusätzlich die Partnerzeile in den Outlook-Terminen der Personen aktualisiert, die denselben Dienst teilen.
 
 Platzhalter in Vorlagen: `{Nickname}` = Nickname, sonst Vorname; `{Name}` = Vor- und Nachname; `{Dienst}` = Titel des Dienstes.
 

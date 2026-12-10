@@ -764,7 +764,7 @@
         "all": "All names",
         "missingLastName": "Last name missing"
       },
-      "sameCallName": "{people} is also called “{name}” in the calendar.",
+      "sameCallName": "{people} also uses the call name “{name}”.",
       "invalidNames": {
         "firstName": "First name is missing or too long (max. 50 characters).",
         "lastName": "Last name is missing or too long (max. 50 characters).",

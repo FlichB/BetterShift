@@ -17,6 +17,7 @@ import { useCalendarBundles } from "@/hooks/useCalendarBundles";
 import { useCalendars } from "@/hooks/useCalendars";
 import { useCalendarPermission } from "@/hooks/useCalendarPermission";
 import { useAuth } from "@/hooks/useAuth";
+import { useMyNames } from "@/hooks/useMyNames"; // [fork] SPEC 12.49
 import type { usePermissionLinkForm } from "@/hooks/usePermissionLinkForm";
 import type { CalendarWithCount } from "@/lib/types";
 
@@ -38,6 +39,7 @@ export function PermissionAssignments({
 }: PermissionAssignmentsProps) {
   const t = useTranslations();
   const { user: currentUser } = useAuth();
+  const { data: myNames } = useMyNames(currentUser?.id ?? ""); // [fork] SPEC 12.49: the owner row shows the nickname
   const { bundles, isError: bundlesError } = useCalendarBundles(calendarId);
   const { shares, updateShare, removeShare } = useCalendarShares(calendarId);
   const { can, isOwner } = useCalendarPermission(calendarId);
@@ -82,7 +84,7 @@ export function PermissionAssignments({
 
   const ownerRow = isOwner && currentUser && (
     <PersonRow
-      user={{ name: currentUser.name ?? null, email: currentUser.email, image: currentUser.image }}
+      user={{ name: currentUser.name ?? null, email: currentUser.email, image: currentUser.image, nickname: myNames?.nickname ?? null }}
       highlight
       suffix={you}
       action={staticLabel(t("sharingSheet.owner"))}

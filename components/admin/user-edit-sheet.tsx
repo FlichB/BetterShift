@@ -25,9 +25,9 @@ export function UserEditSheet({ open, onOpenChange, user }: UserEditSheetProps) 
   // Resets when the parent remounts this component via its key
   // [fork] SPEC 12.49: accounts without a names row start from the split of their name
   const initial = {
-    firstName: user.firstName ?? splitName(user.name).firstName,
-    lastName: user.lastName ?? splitName(user.name).lastName,
-    nickname: user.nickname ?? "",
+    firstName: cleanName(user.firstName ?? splitName(user.name).firstName),
+    lastName: cleanName(user.lastName ?? splitName(user.name).lastName),
+    nickname: cleanName(user.nickname ?? ""),
   };
   const [firstName, setFirstName] = useState(initial.firstName);
   const [lastName, setLastName] = useState(initial.lastName);

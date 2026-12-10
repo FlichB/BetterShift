@@ -237,6 +237,8 @@ export const auth = betterAuth({
         },
       },
       update: {
+        // Note: enabling overrideUserInfoOnSignIn / updateUserInfoOnLink for a provider would make those
+        // sign-ins fail with 403 because of this guard (they update `name` through this hook).
         // [fork] SPEC 12.49: names change only through /api/admin/users (setNames), never via /update-user or /admin/update-user
         before: async (data) => {
           if (changesName(data as Record<string, unknown>)) {

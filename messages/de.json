@@ -764,7 +764,7 @@
         "all": "Alle Namen",
         "missingLastName": "Nachname fehlt"
       },
-      "sameCallName": "Im Kalender heißt auch {people} „{name}“.",
+      "sameCallName": "Den Rufnamen „{name}“ hat auch {people}.",
       "invalidNames": {
         "firstName": "Vorname fehlt oder ist zu lang (max. 50 Zeichen).",
         "lastName": "Nachname fehlt oder ist zu lang (max. 50 Zeichen).",

@@ -764,7 +764,7 @@
         "all": "Tutti i nomi",
         "missingLastName": "Cognome mancante"
       },
-      "sameCallName": "Nel calendario anche {people} si chiama «{name}».",
+      "sameCallName": "Anche {people} usa il nome «{name}».",
       "invalidNames": {
         "firstName": "Il nome manca o è troppo lungo (max. 50 caratteri).",
         "lastName": "Il cognome manca o è troppo lungo (max. 50 caratteri).",

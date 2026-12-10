@@ -764,7 +764,7 @@
         "all": "Všechna jména",
         "missingLastName": "Chybí příjmení"
       },
-      "sameCallName": "V kalendáři se „{name}“ jmenuje také {people}.",
+      "sameCallName": "Jméno „{name}“ používá také {people}.",
       "invalidNames": {
         "firstName": "Křestní jméno chybí nebo je příliš dlouhé (max. 50 znaků).",
         "lastName": "Příjmení chybí nebo je příliš dlouhé (max. 50 znaků).",
