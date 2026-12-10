@@ -148,6 +148,13 @@
       "when": 1796900359919,
       "tag": "0020_narrow_miss_america",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796906120155,
+      "tag": "0021_mixed_quicksilver",
+      "breakpoints": true
     }
   ]
 }
