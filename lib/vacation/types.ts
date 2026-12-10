@@ -110,4 +110,6 @@ export interface VacationPreview {
 export interface CalendarVacationSetting {
   enabled: boolean;
   hasRotation: boolean;
+  /** [fork] SPEC 12.48: only admins with canManageRotations switch Urlaub on or off. */
+  canToggle: boolean;
 }
