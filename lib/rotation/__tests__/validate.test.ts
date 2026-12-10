@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPastReinforcedDates, validateRange, validateRotationInput, validateYearDeltaOverride } from "@/lib/rotation/validate";
+import { addedMemberIds, checkPastReinforcedDates, validateRange, validateRotationInput, validateYearDeltaOverride } from "@/lib/rotation/validate";
 
 const valid = {
   name: "Samstagsdienst",
@@ -275,5 +275,15 @@ describe("minPresent", () => {
     for (const n of [0, valid.memberIds.length, 2.5, "3"]) {
       expect(validateRotationInput({ ...valid, minPresent: n })).toEqual({ ok: false, error: "minPresent" });
     }
+  });
+});
+
+describe("addedMemberIds (SPEC 12.48)", () => {
+  it("counts only Teilnehmer that were not stored before, in their new order", () => {
+    expect(addedMemberIds(["a", "b", "c"], ["c", "a", "b"])).toEqual([]);
+    expect(addedMemberIds(["a", "b", "c"], ["a", "c"])).toEqual([]);
+    expect(addedMemberIds(["a", "b"], ["d", "a", "b", "e"])).toEqual(["d", "e"]);
+    expect(addedMemberIds(["a", "b"], ["b", "x"])).toEqual(["x"]);
+    expect(addedMemberIds([], ["a"])).toEqual(["a"]);
   });
 });

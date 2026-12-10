@@ -240,3 +240,9 @@ export function validateYearDeltaOverride(body: unknown): ValidationResult<{ yea
   if (delta !== null && (!isInt(delta) || delta < 0 || delta > MAX_YEAR_DELTA)) return fail("yearDelta");
   return { ok: true, value: { year, userId, delta } };
 }
+
+/** [fork] SPEC 12.48: Teilnehmer in `next` that are not stored yet; reordering and removing add nobody. */
+export function addedMemberIds(previous: readonly string[], next: readonly string[]): string[] {
+  const before = new Set(previous);
+  return next.filter((id) => !before.has(id));
+}

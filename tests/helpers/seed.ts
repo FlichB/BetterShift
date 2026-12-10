@@ -28,6 +28,11 @@ export function createUser(name: string, role: string | null = null): string {
   return id;
 }
 
+/** [fork] SPEC 12.48: give an existing test user a site role. */
+export function setRole(userId: string, role: "admin" | "superadmin" | null): void {
+  db.update(user).set({ role }).where(eq(user.id, userId)).run();
+}
+
 export function shareCalendar(
   calendarId: string,
   userId: string,
