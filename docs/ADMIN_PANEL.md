@@ -105,7 +105,7 @@ Location: `/admin/users`
 
 The user table displays all registered users with:
 
-- Avatar, name, and email
+- Avatar, name ("First Last (Nickname)"), and email; users without a last name carry a "Last name missing" badge, filterable
 - Role badge (User, Admin, Superadmin)
 - Status badge (Active, Banned)
 - Registration date
@@ -116,14 +116,14 @@ The user table displays all registered users with:
 | Action         | Admin              | Superadmin | Description                                |
 | -------------- | ------------------ | ---------- | ------------------------------------------ |
 | View Details   | Yes                | Yes        | View user profile, calendars, and activity |
-| Edit User      | Regular users only | Yes        | Change name, email                         |
+| Edit User      | Regular users only | Yes        | Change first name, last name, nickname, email |
 | Change Role    | No                 | Yes        | Promote/demote user roles                  |
 | Reset Password | Yes                | Yes        | Generate new password for user             |
 | Ban User       | No                 | Yes        | Temporarily or permanently ban with reason |
 | Unban User     | No                 | Yes        | Remove ban from user                       |
 | Delete User    | No                 | Yes        | Permanently delete user and their data     |
 
-Admins can only edit users with the "user" role. They cannot modify other admins or superadmins.
+Names are required (first and last name, 1-50 characters each) when creating a user; the optional nickname (up to 30 characters) is the call name shown in calendar entries. Users cannot change their names themselves. Admins can only edit users with the "user" role. They cannot modify other admins or superadmins.
 
 ### Banning Users
 

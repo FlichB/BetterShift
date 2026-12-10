@@ -69,7 +69,7 @@ Unter `/rotations` den Kalender wählen und „Neue Rotation" anklicken. Die Fel
 | Name | Bezeichnung der Rotation (bis 100 Zeichen). |
 | Preset (Titel, Zeit, Farbe) | Das Preset, aus dem jeder Dienst Titel, Zeit und Farbe erhält. |
 | Personen pro Dienst | 1 bis 20. Es braucht mindestens so viele Teilnehmer. |
-| Eintragsvorlage | Der Titel, den jeder Platz im Kalender trägt. Platzhalter: `{Vorname}`, `{Name}` (ganzer Name) und `{Dienst}` (Titel des Presets). Standard ist `{Vorname} Dienst`, also z. B. „Günther Dienst". `{Vorname}` oder `{Name}` muss vorkommen. Das ⓘ neben dem Feld erklärt die Platzhalter mit einem Beispiel; unter dem Feld zeigt eine Vorschau den Titel für den ersten Teilnehmer. Die Platzhalter unterscheiden Groß- und Kleinschreibung, jedes andere `{…}` wird abgelehnt. Freie Plätze heißen „Offener Platz". |
+| Eintragsvorlage | Der Titel, den jeder Platz im Kalender trägt. Platzhalter: `{Nickname}` (Nickname, sonst Vorname), `{Name}` (Vor- und Nachname) und `{Dienst}` (Titel des Presets). Standard ist `{Nickname} Dienst`, also z. B. „Günther Dienst". `{Nickname}` oder `{Name}` muss vorkommen; das alte `{Nickname}` wird beim Speichern abgelehnt. Das ⓘ neben dem Feld erklärt die Platzhalter mit einem Beispiel; unter dem Feld zeigt eine Vorschau den Titel für den ersten Teilnehmer. Die Platzhalter unterscheiden Groß- und Kleinschreibung, jedes andere `{…}` wird abgelehnt. Freie Plätze heißen „Offener Platz". |
 | Periode | „Tag", „Woche (ab Montag)" oder „Eigene Dauer" (dann „Länge in Tagen", 1 bis 365). |
 | Beginn | Erster Tag der ersten Periode. |
 | Beginnt mit | Welcher Teilnehmer in der ersten Periode Dienst hat. „Vorschlag übernehmen" setzt einen passenden Wert. |
@@ -205,7 +205,7 @@ Regeln, die die App durchsetzt:
 
 Wer einen Platz in einem Dienst hat, bekommt danach einen Arbeitstag frei: das **Dienstfrei**. Es hängt am Platz (nicht an der Person) und wechselt bei einem Tausch mit dem Platz den Inhaber (bei „nach dem Dienst“; „vor dem Dienst“ siehe unten).
 
-**Einschalten.** Im Rotationsformular den Schalter „Dienstfrei zum Dienst" aktivieren und bei „Text für Dienstfrei" die Vorlage anpassen (Standard `{Vorname} dienstfrei`, Platzhalter wie bei der Eintragsvorlage). Beim nächsten Generieren bekommen alle künftigen Dienste ihr Dienstfrei, auch bereits erzeugte. Rückwirkend entsteht nichts. Beim Ausschalten entfernt die App alle künftigen Dienstfreie und benachrichtigt die Inhaber; vergangene bleiben als Historie.
+**Einschalten.** Im Rotationsformular den Schalter „Dienstfrei zum Dienst" aktivieren und bei „Text für Dienstfrei" die Vorlage anpassen (Standard `{Nickname} dienstfrei`, Platzhalter wie bei der Eintragsvorlage). Beim nächsten Generieren bekommen alle künftigen Dienste ihr Dienstfrei, auch bereits erzeugte. Rückwirkend entsteht nichts. Beim Ausschalten entfernt die App alle künftigen Dienstfreie und benachrichtigt die Inhaber; vergangene bleiben als Historie.
 
 **Dienstfrei liegt.** Unter dem Schalter wählt ein Auswahlfeld, wo das Dienstfrei liegt: „nach dem Dienst (nächster Arbeitstag)“ (Standard, auch für alle bestehenden Rotationen) oder „vor dem Dienst (Montag der Dienstwoche)“. Die Einstellung gilt pro Rotation. Die folgenden Absätze beschreiben „nach dem Dienst“; die Abweichungen für „vor dem Dienst“ stehen im Absatz „Dienstfrei vor dem Dienst“ weiter unten.
 
@@ -256,7 +256,7 @@ Ein vereinbartes Dienstfrei kann der Inhaber nicht selbst verschieben; er beantr
 
 Annahme, Ablehnung und Gegenvorschlag gehen jeweils an die andere Seite. Die beiden Schalter stellst du unter „Benachrichtigungen" auf `/swaps` ein.
 
-**Anzeige.** Das Dienstfrei erscheint als ganztägiger Eintrag „{Vorname} dienstfrei" (Vorlage der Rotation) im Teamkalender; ein Klick in der Tagesansicht führt zum Reiter „Dienstfrei". Im persönlichen Feed ist es ein ganztägiger Termin. In Outlook wird es bei eingeschaltetem Schalter ein ganztägiger Termin im Kalender von office@ mit dem Inhaber als einzigem Teilnehmer und Status „Abwesend". Gesperrte Dienstfreie haben kein Datum und erscheinen nirgends. Der Eintrag ist keine Schicht und lässt sich nicht bearbeiten.
+**Anzeige.** Das Dienstfrei erscheint als ganztägiger Eintrag „{Nickname} dienstfrei" (Vorlage der Rotation) im Teamkalender; ein Klick in der Tagesansicht führt zum Reiter „Dienstfrei". Im persönlichen Feed ist es ein ganztägiger Termin. In Outlook wird es bei eingeschaltetem Schalter ein ganztägiger Termin im Kalender von office@ mit dem Inhaber als einzigem Teilnehmer und Status „Abwesend". Gesperrte Dienstfreie haben kein Datum und erscheinen nirgends. Der Eintrag ist keine Schicht und lässt sich nicht bearbeiten.
 
 **Grenzen.**
 
@@ -295,11 +295,11 @@ Annahme, Ablehnung und Gegenvorschlag gehen jeweils an die andere Seite. Die bei
 
 **Teil des Tages.** Im Antrags-Formular wählt man „Ganztägig“ oder „Teil des Tages“. Eine Abwesenheit für einen Teil des Tages ist genau ein Tag mit Uhrzeit von–bis (HH:MM, Beginn vor Ende) und läuft wie ein Urlaub: beantragen, entscheiden, ändern, stornieren, direkt eintragen. Sie dient nur der Information und hat keine Wirkung auf Dienste, Neuplanung, Dienstfrei, Mindestbesetzung (keine Besetzungswarnung), die Tauschsperre und den Jahresausgleich; die Vorschau zeigt „Keine Dienste betroffen.“
 - **Überschneidung.** Ein ganztägiger Urlaub blockiert an diesem Tag alles. Zwei Abwesenheiten mit Uhrzeit am selben Tag kollidieren nur, wenn sich ihre Zeiten überschneiden; Ende = Beginn der nächsten ist erlaubt (z. B. 08:00–10:00 und 10:00–12:00).
-- **Anzeige.** Teamkalender „{Vorname} abwesend“ mit Uhrzeit, persönlicher Feed als Termin mit Uhrzeit, Outlook als Termin mit Uhrzeit (Status „Abwesend“). Mails nennen Tag und Uhrzeit. Im Urlaubskalender (Verwaltung) erscheint ein Punkt statt eines Balkens.
+- **Anzeige.** Teamkalender „{Nickname} abwesend“ mit Uhrzeit, persönlicher Feed als Termin mit Uhrzeit, Outlook als Termin mit Uhrzeit (Status „Abwesend“). Mails nennen Tag und Uhrzeit. Im Urlaubskalender (Verwaltung) erscheint ein Punkt statt eines Balkens.
 
 **Anzeige.**
 
-- Teamkalender: genehmigter Urlaub erscheint als ganztägiger Eintrag „{Vorname} Urlaub“; ein Klick in der Tagesansicht führt zum Reiter „Urlaub“. Der Eintrag ist keine Schicht und lässt sich nicht bearbeiten.
+- Teamkalender: genehmigter Urlaub erscheint als ganztägiger Eintrag „{Nickname} Urlaub“; ein Klick in der Tagesansicht führt zum Reiter „Urlaub“. Der Eintrag ist keine Schicht und lässt sich nicht bearbeiten.
 - Persönlicher Feed: ganztägiger Termin.
 - Outlook: ganztägiger Termin im Kalender von office@ mit der Person als einzigem Teilnehmer und Status „Abwesend“. Er gehört zu keiner Rotation und wird für jede Person mit E-Mail-Adresse eingetragen, sobald Outlook eingerichtet ist. Der Termin gilt erst an seinem letzten Urlaubstag als begonnen: Wird ein laufender Urlaub verlängert, verkürzt oder storniert, zieht Outlook mit. Ab dem letzten Urlaubstag wird der Termin nicht mehr angefasst.
 - Urlaubskalender (Verwaltung): eine Übersicht aller Urlaube pro Jahr; auf dem Handy als Liste, am Desktop als Balken.
@@ -355,6 +355,14 @@ Die **Mindestbesetzung** legt fest, wie viele Teilnehmer einer Rotation an jedem
 Empfehlung für die Teilnehmer: Den Teamkalender mit dem Bündel **„Read"** teilen. Es enthält „Sich selbst eintragen" und reicht für die Tauschbörse; Teilnehmer können damit nichts anlegen oder ändern. Ein Rotationsdienst lässt sich über das normale Eintragen ohnehin nicht umbesetzen, nur über die Tauschbörse. Die Verwaltung bekommt ein Bündel mit „Kalendereinstellungen verwalten" (z. B. „Manage") oder ist Besitzer des Kalenders.
 
 Das Teilen und die Bündel sind in [`PERMISSIONS.md`](PERMISSIONS.md) beschrieben. Eine Tauschbörse ohne Teilnehmer mit dem Recht zum Eintragen bleibt leer: Wer kein Recht hat, sieht den Kalender dort nicht („Du hast in keinem Kalender Dienste, die du tauschen darfst.").
+
+### Namen und Nickname
+
+Jede Person hat Vorname und Nachname (Pflicht) und optional einen Nickname (höchstens 30 Zeichen). Bei der Registrierung gibt man Vor- und Nachname selbst ein; danach ändern Namen und Nickname nur Admins unter **Verwaltung → Nutzer → Bearbeiten**. Der **Rufname** – Nickname, sonst Vorname – steht in allen Einträgen im Kalender, im Kalender-Feed und in Outlook, z. B. „Tom Dienst“. In Listen steht „Vorname Nachname (Nickname)“. Heißen zwei Personen im Kalender gleich, zeigt der Bearbeiten-Dialog einen Hinweis. Wird ein Rufname geändert, benennt office@ nur die Outlook-Termine dieser Person um.
+
+Platzhalter in Vorlagen: `{Nickname}` = Nickname, sonst Vorname; `{Name}` = Vor- und Nachname; `{Dienst}` = Titel des Dienstes.
+
+Bestehende Konten wurden beim Update am ersten Leerzeichen geteilt („Anna Maria Huber“ → Vorname „Anna“, Nachname „Maria Huber“). Doppelte Vornamen in der Nutzerverwaltung korrigieren; Konten mit nur einem Wort als Namen sind mit **Nachname fehlt** markiert und lassen sich danach filtern. Die Umstellung ändert keine Titel und verschickt keine Outlook-Updates; gespeicherte Vorlagen werden automatisch auf `{Nickname}` umgeschrieben.
 
 ## 6. Benachrichtigungen und Outlook
 
