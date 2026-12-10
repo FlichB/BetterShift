@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
-import { Info, Languages, SlidersHorizontal, SunMoon } from "lucide-react";
+import { BookOpen, Info, Languages, SlidersHorizontal, SunMoon } from "lucide-react";
 import {
   DropdownMenuItem,
   DropdownMenuRadioGroup,
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { locales } from "@/lib/locales";
 import { useThemeOptions } from "@/components/appearance-picker";
+import { openUserGuide } from "@/lib/user-guide"; // [fork]
 
 export function setLocaleCookie(locale: string) {
   document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; SameSite=Lax`;
@@ -72,10 +73,23 @@ export function AppPreferencesMenuItems({
           </DropdownMenuRadioGroup>
         </DropdownMenuSubContent>
       </DropdownMenuSub>
-      <DropdownMenuItem onClick={onOpenInfo}>
-        <Info className="mr-2 h-4 w-4" />
-        {t("info.title")}
-      </DropdownMenuItem>
+      {/* [fork] Info as a submenu with the user guide next to the info dialog */}
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <Info className="mr-2 h-4 w-4" />
+          {t("info.title")}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent>
+          <DropdownMenuItem onClick={onOpenInfo}>
+            <Info className="mr-2 h-4 w-4" />
+            {t("appMenu.about")}
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={openUserGuide}>
+            <BookOpen className="mr-2 h-4 w-4" />
+            {t("appMenu.userGuide")}
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
     </>
   );
 }

@@ -777,7 +777,9 @@
     "language": "Language",
     "preferences": "Preferences",
     "viewSettings": "My view",
-    "settingsAndAccount": "Settings and account"
+    "settingsAndAccount": "Settings and account",
+    "about": "About BetterShift",
+    "userGuide": "User guide"
   },
   "calendarView": {
     "previousMonth": "Previous month",

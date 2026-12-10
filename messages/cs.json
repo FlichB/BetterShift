@@ -777,7 +777,9 @@
     "language": "Jazyk",
     "preferences": "Předvolby",
     "viewSettings": "Moje zobrazení",
-    "settingsAndAccount": "Nastavení a účet"
+    "settingsAndAccount": "Nastavení a účet",
+    "about": "O aplikaci BetterShift",
+    "userGuide": "Uživatelská příručka"
   },
   "calendarView": {
     "previousMonth": "Předchozí měsíc",

@@ -17,6 +17,7 @@ import {
   RefreshCcw,
   ArrowLeftRight, // [fork]
   Palmtree, // [fork]
+  BookOpen, // [fork]
   Shield,
   SlidersHorizontal,
   SunMoon,
@@ -41,6 +42,7 @@ import { useAuthFeatures } from "@/hooks/useAuthFeatures";
 import { useIsAdmin } from "@/hooks/useAdminAccess";
 import { useViewSettings } from "@/hooks/useViewSettings";
 import { useHasVacation } from "@/hooks/useVacations"; // [fork]
+import { openUserGuide } from "@/lib/user-guide"; // [fork]
 import { useSignOut } from "@/hooks/useSignOut";
 import { locales } from "@/lib/locales";
 import { CalendarWithCount } from "@/lib/types";
@@ -303,7 +305,11 @@ function PhoneMenuSheet({
 
   const themeTitle = (themeOptions.find((o) => o.value === theme) ?? themeOptions[0]).title;
   const infoRow = (
-    <MenuRow icon={Info} title={t("info.title")} onClick={() => setChangelogOpen(true)} />
+    <>
+      <MenuRow icon={Info} title={t("info.title")} onClick={() => setChangelogOpen(true)} />
+      {/* [fork] User guide below Info */}
+      <MenuRow icon={BookOpen} title={t("appMenu.userGuide")} onClick={openUserGuide} />
+    </>
   );
 
   return (
