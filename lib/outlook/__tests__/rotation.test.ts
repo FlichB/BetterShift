@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { outlookEvents } from "@/lib/outlook/schema";
-import { outlookStatus, setOutlookEnabled } from "@/lib/outlook/rotation";
+import { horizonCancelCount, outlookStatus, setOutlookEnabled, setOutlookHorizon } from "@/lib/outlook/rotation";
 import { syncOutlook } from "@/lib/outlook/sync";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { FakeGraph } from "@/tests/helpers/fake-graph";
@@ -47,5 +47,24 @@ describe("outlookStatus", () => {
     vi.unstubAllEnvs();
     expect(outlookStatus(s.rotation.id, false, now).configured).toBe(false);
     expect(db.select().from(outlookEvents).where(eq(outlookEvents.rotationId, s.rotation.id)).all()).toEqual([]);
+  });
+});
+
+describe("Outlook horizon of a rotation (SPEC 12.47)", () => {
+  it("reports the limit and counts the invitations a smaller horizon cancels", async () => {
+    setOutlookEnabled(s.rotation.id, true);
+    expect(outlookStatus(s.rotation.id, true, now)).toMatchObject({ horizonMonths: 3, horizonCadence: "daily", horizonEnd: "2027-01-22", total: 16 });
+
+    await syncOutlook(new FakeGraph(), now, { renderBody: () => "", cancelComment: "", rotationId: s.rotation.id });
+    expect(horizonCancelCount(s.rotation.id, { months: 1, cadence: "daily" }, now)).toBe(10); // after 2026-11-22: 5 duties × 2
+    expect(horizonCancelCount(s.rotation.id, { months: 1, cadence: "monthly" }, now)).toBe(8); // December: 4 duties × 2
+    expect(horizonCancelCount(s.rotation.id, { months: 3, cadence: "daily" }, now)).toBe(0);
+    expect(horizonCancelCount(s.rotation.id, { months: null, cadence: "daily" }, now)).toBe(0);
+
+    expect(setOutlookHorizon(s.rotation.id, { months: 1, cadence: "monthly" })).toBe(true);
+    expect(outlookStatus(s.rotation.id, true, now)).toMatchObject({ horizonMonths: 1, horizonCadence: "monthly", horizonEnd: "2026-11-30", total: 8 });
+    expect(setOutlookHorizon(s.rotation.id, { months: null, cadence: "daily" })).toBe(true);
+    expect(outlookStatus(s.rotation.id, true, now).horizonEnd).toBeNull();
+    expect(setOutlookHorizon("nope", { months: 1, cadence: "daily" })).toBe(false);
   });
 });

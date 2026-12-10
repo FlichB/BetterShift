@@ -1,9 +1,10 @@
 // [fork] Outlook switch and sync status of one rotation, for the rotations page (spec 12.24).
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { formatDateToLocal } from "@/lib/date-utils";
 import { isOutlookConfigured } from "@/lib/outlook/config";
 import { fingerprint } from "@/lib/outlook/desired";
+import { DEFAULT_HORIZON_MONTHS, horizonEnd, type HorizonCadence, type OutlookHorizon } from "@/lib/outlook/horizon";
 import { outlookEvents } from "@/lib/outlook/schema";
 import { loadDesiredPlaces } from "@/lib/outlook/sync";
 import { rotations } from "@/lib/rotation/schema";
@@ -17,6 +18,10 @@ export interface OutlookStatus {
   pending: number;
   lastSyncedAt: string | null;
   errors: { shiftId: string; date: string; message: string }[];
+  /** [fork] SPEC 12.47: months ahead (null = unlimited), cadence and the resulting last date office@ sends events for. */
+  horizonMonths: number | null;
+  horizonCadence: HorizonCadence;
+  horizonEnd: string | null;
 }
 
 const MAX_ERRORS = 20;
@@ -31,7 +36,43 @@ export function setOutlookEnabled(rotationId: string, enabled: boolean): boolean
   return updated.length > 0;
 }
 
+function horizonOf(rotationId: string): OutlookHorizon {
+  const row = db
+    .select({ months: rotations.outlookHorizonMonths, cadence: rotations.outlookHorizonCadence })
+    .from(rotations)
+    .where(eq(rotations.id, rotationId))
+    .get();
+  return row ?? { months: DEFAULT_HORIZON_MONTHS, cadence: "daily" };
+}
+
+/** [fork] SPEC 12.47 */
+export function setOutlookHorizon(rotationId: string, horizon: OutlookHorizon): boolean {
+  const updated = db
+    .update(rotations)
+    .set({ outlookHorizonMonths: horizon.months, outlookHorizonCadence: horizon.cadence, updatedAt: new Date() })
+    .where(eq(rotations.id, rotationId))
+    .returning({ id: rotations.id })
+    .all();
+  return updated.length > 0;
+}
+
+/**
+ * [fork] SPEC 12.47: sent invitations of the rotation that this horizon would cancel. Schließtermine have no attendee
+ * (userId null) and are deleted without a mail, so they are left out.
+ */
+export function horizonCancelCount(rotationId: string, horizon: OutlookHorizon, now: Date): number {
+  const end = horizonEnd(formatDateToLocal(now), horizon.months, horizon.cadence);
+  if (end === null) return 0;
+  return db
+    .select({ userId: outlookEvents.userId, startsAt: outlookEvents.startsAt })
+    .from(outlookEvents)
+    .where(and(eq(outlookEvents.rotationId, rotationId), eq(outlookEvents.state, "active")))
+    .all()
+    .filter((r) => r.userId !== null && r.startsAt.getTime() > now.getTime() && formatDateToLocal(r.startsAt) > end).length;
+}
+
 export function outlookStatus(rotationId: string, enabled: boolean, now: Date): OutlookStatus {
+  const horizon = horizonOf(rotationId);
   const places = enabled ? loadDesiredPlaces(now, rotationId) : [];
   const rows = db.select().from(outlookEvents).where(eq(outlookEvents.rotationId, rotationId)).all();
   const byKey = new Map(rows.map((r) => [r.eventKey, r]));
@@ -57,5 +98,8 @@ export function outlookStatus(rotationId: string, enabled: boolean, now: Date): 
     pending: Math.max(0, places.length - synced - failing.length),
     lastSyncedAt: last?.toISOString() ?? null,
     errors: failingDuties.slice(0, MAX_ERRORS).map((r) => ({ shiftId: r.shiftId, date: formatDateToLocal(r.startsAt), message: r.lastError! })),
+    horizonMonths: horizon.months,
+    horizonCadence: horizon.cadence,
+    horizonEnd: horizonEnd(formatDateToLocal(now), horizon.months, horizon.cadence),
   };
 }
