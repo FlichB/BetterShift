@@ -1609,7 +1609,9 @@
       "reinforcedDates": "Verstärkte Tage ungültig: Je Datum ein Eintrag, und künftige Tage brauchen mehr Personen als „Personen pro Dienst“, höchstens so viele wie Teilnehmer.",
       "yearlyFairness": "Ungültige Einstellung für den Jahresausgleich.",
       "yearDelta": "Ungültiger Wert für das Delta (0–52).",
-      "notMember": "Diese Person ist kein Teilnehmer der Rotation."
+      "notMember": "Diese Person ist kein Teilnehmer der Rotation.",
+      "adminOnly": "Rotationen anlegen und Teilnehmer aufnehmen dürfen nur Admins.",
+      "memberNotShared": "Neue Teilnehmer müssen den Kalender besitzen oder eine Freigabe dafür haben."
     }
   },
   "swap": {

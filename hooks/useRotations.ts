@@ -15,6 +15,8 @@ export interface RotationCalendar {
   signupsEnabled: boolean;
   presets: { id: string; title: string; startTime: string; endTime: string }[];
   members: CalendarMember[];
+  /** [fork] SPEC 12.48: may create rotations and add Teilnehmer here. */
+  canAdministerMembership: boolean;
 }
 
 export class RotationApiError extends Error {

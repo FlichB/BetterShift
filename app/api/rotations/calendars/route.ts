@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { calendars, shiftPresets } from "@/lib/db/schema";
 import { getSessionUser } from "@/lib/auth/sessions";
 import { getCalendarMembers, getUserAccessibleCalendars } from "@/lib/auth/permissions";
-import { canManageRotations } from "@/lib/rotation/permissions";
+import { canAdministerRotationMembership, canManageRotations } from "@/lib/rotation/permissions";
 import { rotationErrorResponse } from "@/lib/rotation/http";
 
 // Calendars the caller may manage rotations in, with what the rotation form needs.
@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
         signupsEnabled: calendar.signupsEnabled,
         presets: presets.filter((p) => !p.archivedAt),
         members: (await getCalendarMembers(calendar.id)) ?? [],
+        canAdministerMembership: await canAdministerRotationMembership(user?.id, calendar.id), // [fork] SPEC 12.48
       });
     }
     return NextResponse.json(result);

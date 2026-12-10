@@ -1609,7 +1609,9 @@
       "reinforcedDates": "Invalid reinforced days: one entry per date; future days need more people than \"People per duty\" and at most as many as there are participants.",
       "yearlyFairness": "Invalid setting for yearly fairness.",
       "yearDelta": "Invalid delta (0–52).",
-      "notMember": "This person is not a participant of the rotation."
+      "notMember": "This person is not a participant of the rotation.",
+      "adminOnly": "Only admins can create rotations and add participants.",
+      "memberNotShared": "New participants must own the calendar or have it shared with them."
     }
   },
   "swap": {

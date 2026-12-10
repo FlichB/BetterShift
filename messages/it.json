@@ -1609,7 +1609,9 @@
       "reinforcedDates": "Giorni rinforzati non validi: una voce per data; i giorni futuri richiedono più persone di «Persone per turno» e al massimo quanti sono i partecipanti.",
       "yearlyFairness": "Impostazione non valida per l’equità annuale.",
       "yearDelta": "Delta non valido (0–52).",
-      "notMember": "Questa persona non partecipa alla rotazione."
+      "notMember": "Questa persona non partecipa alla rotazione.",
+      "adminOnly": "Solo gli amministratori possono creare rotazioni e aggiungere partecipanti.",
+      "memberNotShared": "I nuovi partecipanti devono essere proprietari del calendario o averlo condiviso."
     }
   },
   "swap": {

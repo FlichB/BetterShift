@@ -1609,7 +1609,9 @@
       "reinforcedDates": "Neplatné posílené dny: jeden záznam na datum; budoucí dny potřebují víc lidí než „Osob na službu“ a nejvýš tolik, kolik je účastníků.",
       "yearlyFairness": "Neplatné nastavení ročního vyrovnání.",
       "yearDelta": "Neplatná delta (0–52).",
-      "notMember": "Tato osoba není účastníkem rotace."
+      "notMember": "Tato osoba není účastníkem rotace.",
+      "adminOnly": "Rotace zakládat a účastníky přidávat smějí jen administrátoři.",
+      "memberNotShared": "Noví účastníci musí kalendář vlastnit nebo ho mít sdílený."
     }
   },
   "swap": {

@@ -6,8 +6,14 @@ export interface RotationAuditBase {
   calendarName: string;
 }
 
-export type RotationCreatedMetadata = RotationAuditBase & { memberCount: number; perShift: number };
-export type RotationUpdatedMetadata = RotationAuditBase & { memberCount: number; startDate: string };
+// [fork] SPEC 12.48: who joined or left, so membership changes can be traced.
+export type RotationCreatedMetadata = RotationAuditBase & { memberCount: number; perShift: number; memberIds: string[] };
+export type RotationUpdatedMetadata = RotationAuditBase & {
+  memberCount: number;
+  startDate: string;
+  addedMemberIds: string[];
+  removedMemberIds: string[];
+};
 export type RotationDeletedMetadata = RotationAuditBase & { deletedDuties: number };
 export type RotationGeneratedMetadata = RotationAuditBase & {
   from: string;

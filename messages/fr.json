@@ -1609,7 +1609,9 @@
       "reinforcedDates": "Jours renforcés invalides : une entrée par date ; les jours à venir ont besoin de plus de personnes que « Personnes par service », au maximum autant que de participants.",
       "yearlyFairness": "Réglage invalide pour l’équité annuelle.",
       "yearDelta": "Delta invalide (0–52).",
-      "notMember": "Cette personne ne participe pas à la rotation."
+      "notMember": "Cette personne ne participe pas à la rotation.",
+      "adminOnly": "Seuls les administrateurs peuvent créer des rotations et ajouter des participants.",
+      "memberNotShared": "Les nouveaux participants doivent être propriétaires de l'agenda ou y avoir un partage."
     }
   },
   "swap": {
