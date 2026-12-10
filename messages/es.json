@@ -1064,7 +1064,7 @@
     "removeImage": "Quitar",
     "appliesEverywhere": "Los cambios se aplican de inmediato en todos los dispositivos.",
     "discard": "Descartar",
-    "managedByProvider": "Tu nombre y tu correo provienen de tu proveedor de inicio de sesión y no se pueden cambiar aquí.",
+    "managedByProvider": "Tu correo proviene de tu proveedor de inicio de sesión y no se puede cambiar aquí.",
     "namesByAdmin": "Los nombres los cambia la administración.",
     "accountsTitle": "Métodos de inicio de sesión",
     "accountsHint": "Puedes iniciar sesión con estas cuentas.",

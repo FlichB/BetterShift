@@ -28,15 +28,17 @@ export function ProfileDetailsSection({
   form,
   canEdit,
   accounts,
+  userId,
 }: {
   form: ProfileForm;
   canEdit: boolean;
   accounts: ConnectedAccount[];
+  userId: string;
 }) {
   const t = useTranslations();
   const fileInput = useRef<HTMLInputElement>(null);
   const busy = form.isSaving || form.isUploadingAvatar;
-  const { data: names } = useMyNames();
+  const { data: names } = useMyNames(userId);
   const nameRows = [
     { id: "profile-first-name", label: t("common.labels.firstName"), value: names?.firstName },
     { id: "profile-last-name", label: t("common.labels.lastName"), value: names?.lastName },

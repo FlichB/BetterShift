@@ -166,7 +166,7 @@ function ProfileContent() {
     switch (id) {
       case "profile":
         return (
-          <ProfileDetailsSection form={profileForm} canEdit={hasPasswordAuth} accounts={accounts} />
+          <ProfileDetailsSection form={profileForm} canEdit={hasPasswordAuth} accounts={accounts} userId={user.id} />
         );
       case "password":
         return (

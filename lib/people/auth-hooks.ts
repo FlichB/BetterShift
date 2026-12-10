@@ -1,5 +1,5 @@
 // [fork] SPEC 12.49: small pure helpers for the better-auth hooks in lib/auth.ts.
-import { cleanName, splitName } from "@/lib/people/names";
+import { cleanName, splitName, validateNames } from "@/lib/people/names";
 
 const PROFILE_TTL_MS = 10 * 60_000;
 const pending = new Map<string, { firstName: string; lastName: string; at: number }>();
@@ -15,8 +15,19 @@ export function namesFromSignUp(body: unknown, fallbackName: string | null): { f
   return firstName ? { firstName, lastName: field(body, "lastName") } : splitName(fallbackName);
 }
 
-export function signUpNamesMissing(body: unknown): boolean {
-  return !field(body, "firstName") || !field(body, "lastName");
+/** The names of an email sign-up within the 1–50 limits, else null; a nickname is never taken from sign-up. */
+export function signUpNames(body: unknown): { firstName: string; lastName: string } | null {
+  const check = validateNames({ firstName: field(body, "firstName"), lastName: field(body, "lastName") });
+  return check.ok ? { firstName: check.value.firstName, lastName: check.value.lastName } : null;
+}
+
+/**
+ * Endpoints that create an account from a provider profile. better-auth puts the route
+ * template into the hook context ("/callback/:id"); the concrete form is accepted too.
+ */
+export function isOAuthCallbackPath(path: string | null | undefined): boolean {
+  if (!path) return false;
+  return path.startsWith("/callback/") || path.startsWith("/oauth2/callback/") || path === "/sign-in/social";
 }
 
 /** Called from mapProfileToUser: the provider's given/family name, used once by the user-create hook. */

@@ -1064,7 +1064,7 @@
     "removeImage": "Entfernen",
     "appliesEverywhere": "Änderungen gelten sofort für alle Geräte.",
     "discard": "Verwerfen",
-    "managedByProvider": "Name und E-Mail kommen von deinem Anmeldeanbieter und lassen sich hier nicht ändern.",
+    "managedByProvider": "Die E-Mail kommt von deinem Anmeldeanbieter und lässt sich hier nicht ändern.",
     "namesByAdmin": "Namen ändert die Verwaltung.",
     "accountsTitle": "Anmeldemethoden",
     "accountsHint": "Mit diesen Konten kannst du dich anmelden.",

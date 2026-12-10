@@ -1,6 +1,16 @@
 // [fork] SPEC 12.49: the better-auth hooks in lib/auth.ts, run through the real auth instance.
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
+// lib/auth/env.ts reads the environment at import time, so pin it before any import runs
+const previousEnv = vi.hoisted(() => {
+  const previous = { ALLOW_USER_REGISTRATION: process.env.ALLOW_USER_REGISTRATION, BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET };
+  process.env.ALLOW_USER_REGISTRATION = "true";
+  process.env.BETTER_AUTH_SECRET = "test-secret-for-auth-flow-0123456789abcdef";
+  return previous;
+});
+// The first sign-up in this file's fresh database would trigger a fire-and-forget promotion
+vi.mock("@/lib/auth/first-user", () => ({ handleFirstUserPromotion: async () => {} }));
+
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
@@ -24,12 +34,26 @@ function cookieOf(headers: Headers): Headers {
   return new Headers({ cookie });
 }
 
+afterAll(() => {
+  for (const [key, value] of Object.entries(previousEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+});
+
 describe("better-auth name hooks", () => {
   it("rejects an email sign-up without first and last name", async () => {
     const address = email();
     await expect(signUp({ email: address, password, name: "Anna Huber" })).rejects.toMatchObject({ statusCode: 400 });
     await expect(signUp({ email: address, password, name: "Anna", firstName: "Anna", lastName: " " })).rejects.toMatchObject({ statusCode: 400 });
+    await expect(signUp({ email: address, password, name: "x", firstName: "A".repeat(51), lastName: "Huber" })).rejects.toMatchObject({ statusCode: 400 });
     expect(db.select().from(user).where(eq(user.email, address)).get()).toBeUndefined();
+  });
+
+  it("stores user.name from the typed names, whatever name the body carried", async () => {
+    const { response } = await signUp({ email: email(), password, name: "X Y", firstName: "Anna", lastName: "Huber" });
+    expect(db.select({ name: user.name }).from(user).where(eq(user.id, response.user.id)).get()?.name).toBe("Anna Huber");
+    expect(namesOf(response.user.id)).toEqual({ firstName: "Anna", lastName: "Huber", nickname: null });
   });
 
   it("stores the names typed at sign-up", async () => {

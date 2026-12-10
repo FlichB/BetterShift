@@ -11,6 +11,6 @@ async function fetchMyNames(): Promise<PersonNames> {
   return response.json();
 }
 
-export function useMyNames() {
-  return useQuery({ queryKey: queryKeys.people.mine, queryFn: fetchMyNames });
+export function useMyNames(userId: string) {
+  return useQuery({ queryKey: queryKeys.people.mine(userId), queryFn: fetchMyNames });
 }

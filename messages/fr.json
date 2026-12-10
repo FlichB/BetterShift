@@ -1064,7 +1064,7 @@
     "removeImage": "Supprimer",
     "appliesEverywhere": "Les modifications s'appliquent immédiatement à tous les appareils.",
     "discard": "Ignorer",
-    "managedByProvider": "Votre nom et votre e-mail proviennent de votre fournisseur de connexion et ne peuvent pas être modifiés ici.",
+    "managedByProvider": "Votre e-mail provient de votre fournisseur de connexion et ne peut pas être modifié ici.",
     "namesByAdmin": "Les noms sont modifiés par l'administration.",
     "accountsTitle": "Méthodes de connexion",
     "accountsHint": "Vous pouvez vous connecter avec ces comptes.",

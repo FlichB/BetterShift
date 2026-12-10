@@ -1064,7 +1064,7 @@
     "removeImage": "Remove",
     "appliesEverywhere": "Changes apply to all devices immediately.",
     "discard": "Discard",
-    "managedByProvider": "Your name and email come from your sign-in provider and can't be changed here.",
+    "managedByProvider": "Your email comes from your sign-in provider and can't be changed here.",
     "namesByAdmin": "Names are changed by the administration.",
     "accountsTitle": "Sign-in methods",
     "accountsHint": "You can sign in with these accounts.",

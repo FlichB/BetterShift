@@ -10,11 +10,13 @@ import { ac, roles } from "@/lib/auth/access-control";
 // [fork] SPEC 12.49: split names on account creation, no name changes via better-auth
 import {
   changesName,
+  isOAuthCallbackPath,
   namesFromSignUp,
   rememberProfileNames,
-  signUpNamesMissing,
+  signUpNames,
   takeProfileNames,
 } from "@/lib/people/auth-hooks";
+import { fullName } from "@/lib/people/names";
 import { ensureNames, setNames } from "@/lib/people/service";
 import {
   GOOGLE_CLIENT_ID,
@@ -62,7 +64,10 @@ export const auth = betterAuth({
           // [fork] SPEC 12.49: keep given/family name for the user-create hook;
           // GitHub and Discord have no split names, theirs get split at the first space
           mapProfileToUser: (profile) => {
-            rememberProfileNames(profile.email, profile.given_name, profile.family_name);
+            // an unverified address may not be the account holder's; skip its names
+            if (profile.email_verified !== false) {
+              rememberProfileNames(profile.email, profile.given_name, profile.family_name);
+            }
             return {};
           },
         }
@@ -115,11 +120,14 @@ export const auth = betterAuth({
                 ],
                 // [fork] SPEC 12.49: keep given/family name for the user-create hook
                 mapProfileToUser: (profile: Record<string, unknown>) => {
-                  rememberProfileNames(
-                    typeof profile.email === "string" ? profile.email : undefined,
-                    profile.given_name,
-                    profile.family_name
-                  );
+                  // an unverified address may not be the account holder's; skip its names
+                  if (profile.email_verified !== false) {
+                    rememberProfileNames(
+                      typeof profile.email === "string" ? profile.email : undefined,
+                      profile.given_name,
+                      profile.family_name
+                    );
+                  }
                   return {};
                 },
               },
@@ -175,11 +183,15 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async (_user, context) => {
-          // [fork] SPEC 12.49: self sign-up needs first and last name (admin-created
-          // accounts go through /admin/create-user and are not affected)
-          if (context?.path === "/sign-up/email" && signUpNamesMissing(context.body)) {
-            throw new APIError("BAD_REQUEST", { message: "First and last name are required" });
+        before: async (newUser, context) => {
+          // [fork] SPEC 12.49: self sign-up needs first and last name (1-50 characters;
+          // admin-created accounts go through /admin/create-user and are not affected),
+          // and user.name is always "Vorname Nachname", whatever `name` the body carried
+          let signUpData: { data: typeof newUser } | undefined;
+          if (context?.path === "/sign-up/email") {
+            const names = signUpNames(context.body);
+            if (!names) throw new APIError("BAD_REQUEST", { message: "First and last name are required" });
+            signUpData = { data: { ...newUser, name: fullName(names.firstName, names.lastName) } };
           }
 
           // Admin-created users always work, even when self-registration is
@@ -188,7 +200,7 @@ export const auth = betterAuth({
           // better-auth's internal /admin/create-user route, which is an
           // implementation detail.
           const actorRole = context?.context?.session?.user?.role;
-          if (actorRole === "admin" || actorRole === "superadmin") return;
+          if (actorRole === "admin" || actorRole === "superadmin") return signUpData;
 
           // Block OAuth/OIDC registration when ALLOW_USER_REGISTRATION is false
           // This hook runs for ALL user creation attempts (email + OAuth/OIDC)
@@ -198,7 +210,8 @@ export const auth = betterAuth({
               "Registration is currently disabled. Please contact an administrator."
             );
           }
-          // Return void to allow creation
+          // Return void (or the fork's name override) to allow creation
+          return signUpData;
         },
         after: async (user, context) => {
           // Auto-promote first user to superadmin
@@ -214,7 +227,8 @@ export const auth = betterAuth({
 
           // [fork] SPEC 12.49: split names of every new account (email sign-up, SSO, admin-created)
           try {
-            const fromProvider = takeProfileNames(user.email);
+            // provider names only for an account an OAuth/OIDC sign-in creates
+            const fromProvider = isOAuthCallbackPath(context?.path) ? takeProfileNames(user.email) : null;
             if (fromProvider) setNames(user.id, { ...fromProvider, nickname: null });
             else ensureNames(user.id, namesFromSignUp(context?.body, user.name));
           } catch (error) {

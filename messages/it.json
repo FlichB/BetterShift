@@ -1064,7 +1064,7 @@
     "removeImage": "Rimuovi",
     "appliesEverywhere": "Le modifiche si applicano subito a tutti i dispositivi.",
     "discard": "Scarta",
-    "managedByProvider": "Nome ed e-mail provengono dal tuo provider di accesso e non possono essere modificati qui.",
+    "managedByProvider": "L'e-mail proviene dal tuo provider di accesso e non può essere modificata qui.",
     "namesByAdmin": "I nomi vengono modificati dall'amministrazione.",
     "accountsTitle": "Metodi di accesso",
     "accountsHint": "Puoi accedere con questi account.",

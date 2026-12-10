@@ -1064,7 +1064,7 @@
     "removeImage": "Odebrat",
     "appliesEverywhere": "Změny platí okamžitě pro všechna zařízení.",
     "discard": "Zahodit",
-    "managedByProvider": "Jméno a e-mail pocházejí od vašeho poskytovatele přihlášení a zde je nelze změnit.",
+    "managedByProvider": "E-mail pochází od vašeho poskytovatele přihlášení a zde jej nelze změnit.",
     "namesByAdmin": "Jména mění správa.",
     "accountsTitle": "Způsoby přihlášení",
     "accountsHint": "Pomocí těchto účtů se můžete přihlásit.",

@@ -94,7 +94,7 @@ export const queryKeys = {
 
   // [fork] SPEC 12.49: the signed-in user's own first name, last name and nickname
   people: {
-    mine: ["people", "mine"] as const,
+    mine: (userId: string) => ["people", "mine", userId] as const,
   },
 
   // Per-account preferences
