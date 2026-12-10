@@ -19,6 +19,8 @@ import {
 import { logAuditEvent } from "@/lib/audit-log";
 import { rateLimit } from "@/lib/rate-limiter";
 import { auth } from "@/lib/auth";
+import { changeNamesAsAdmin, changedNameFields, namesBefore } from "@/lib/people/admin"; // [fork] SPEC 12.49
+import { validateNames } from "@/lib/people/names"; // [fork] SPEC 12.49
 import {
   getValidatedAdminUser,
   getValidatedTargetUser,
@@ -32,7 +34,8 @@ import {
  * Returns detailed information about a specific user.
  *
  * PATCH /api/admin/users/[id]
- * Updates user information (name, email, role).
+ * Updates user information (first name, last name, nickname, email, role).
+ * [fork] A body `name` is ignored: user.name is derived from first and last name.
  * - Superadmin: Can update any user (including role)
  * - Admin: Can update regular users only (no role change)
  *
@@ -114,6 +117,7 @@ export async function GET(
       user: {
         id: targetUser.id,
         name: targetUser.name,
+        ...namesBefore(targetUser.id), // [fork] SPEC 12.49: firstName, lastName, nickname
         email: targetUser.email,
         emailVerified: targetUser.emailVerified,
         image: targetUser.image,
@@ -170,15 +174,26 @@ export async function PATCH(
     }
 
     const body = await request.json();
-    const { name, email, role } = body;
+    const { email, role } = body; // [fork] a body name is ignored, see changeNamesAsAdmin
 
     // Track changes for audit log
     const changes: string[] = [];
     const oldValues: Record<string, unknown> = {};
     const newValues: Record<string, unknown> = {};
 
+    // [fork] SPEC 12.49: names are validated before anything is written
+    const hasNameInput =
+      body.firstName !== undefined || body.lastName !== undefined || body.nickname !== undefined;
+    let hasNameChange = false;
+    if (hasNameInput) {
+      const check = validateNames(body);
+      if (!check.ok) {
+        return NextResponse.json({ error: "invalidNames", field: check.field }, { status: 400 });
+      }
+      hasNameChange = changedNameFields(targetUserId, check.value).length > 0;
+    }
+
     // Check what's changing
-    const hasNameChange = name !== undefined && name !== targetUser.name;
     const hasEmailChange = email !== undefined && email !== targetUser.email;
     const hasRoleChange =
       role !== undefined && role !== (targetUser.role || "user");
@@ -198,47 +213,43 @@ export async function PATCH(
       });
     }
 
-    if (hasNameChange || hasEmailChange) {
-      const updateData: {
-        name?: string;
-        email?: string;
-        updatedAt: Date;
-      } = {
-        updatedAt: new Date(),
-      };
+    if (hasEmailChange) {
+      // Check if email is already taken (before any write)
+      const [existingUser] = await db
+        .select()
+        .from(userTable)
+        .where(eq(userTable.email, email))
+        .limit(1);
 
-      if (hasNameChange) {
-        updateData.name = name;
-        changes.push("name");
-        oldValues.name = targetUser.name;
-        newValues.name = name;
+      if (existingUser && existingUser.id !== targetUserId) {
+        return NextResponse.json(
+          { error: "Email already in use" },
+          { status: 400 }
+        );
       }
+    }
 
-      if (hasEmailChange) {
-        // Check if email is already taken
-        const [existingUser] = await db
-          .select()
-          .from(userTable)
-          .where(eq(userTable.email, email))
-          .limit(1);
-
-        if (existingUser && existingUser.id !== targetUserId) {
-          return NextResponse.json(
-            { error: "Email already in use" },
-            { status: 400 }
-          );
+    if (hasNameChange) {
+      // [fork] writes user_names and user.name
+      const names = changeNamesAsAdmin(targetUserId, body);
+      if (names.ok) {
+        for (const field of names.changed) {
+          changes.push(field);
+          oldValues[field] = names.oldValues[field];
+          newValues[field] = names.newValues[field];
         }
-
-        updateData.email = email;
-        changes.push("email");
-        oldValues.email = targetUser.email;
-        newValues.email = email;
       }
+    }
 
+    if (hasEmailChange) {
       await db
         .update(userTable)
-        .set(updateData)
+        .set({ email, updatedAt: new Date() })
         .where(eq(userTable.id, targetUserId));
+
+      changes.push("email");
+      oldValues.email = targetUser.email;
+      newValues.email = email;
     }
 
     if (hasRoleChange) {

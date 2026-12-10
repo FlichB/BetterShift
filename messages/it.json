@@ -604,7 +604,6 @@
     "bannedUntil": "Bannato fino al {date}",
     "bannedPermanently": "Bannato permanentemente",
     "userNotFound": "Utente non trovato",
-    "namePlaceholder": "Inserisci nome completo",
     "emailPlaceholder": "utente@esempio.it",
     "roleChangeWarning": "La modifica del ruolo utente influenzerà immediatamente i permessi",
     "calendars": {
@@ -758,6 +757,19 @@
       "deleteConfirmationLabel": "Digita il titolo per confermare",
       "deleteConfirmationHint": "Digita «{name}» per abilitare l'eliminazione.",
       "deleteConfirm": "Elimina definitivamente"
+    },
+    "users": {
+      "missingLastName": "Cognome mancante",
+      "filterNames": {
+        "all": "Tutti i nomi",
+        "missingLastName": "Cognome mancante"
+      },
+      "sameCallName": "Nel calendario anche {people} si chiama «{name}».",
+      "invalidNames": {
+        "firstName": "Il nome manca o è troppo lungo (max. 50 caratteri).",
+        "lastName": "Il cognome manca o è troppo lungo (max. 50 caratteri).",
+        "nickname": "Il soprannome è troppo lungo (max. 30 caratteri)."
+      }
     }
   },
   "appearance": {

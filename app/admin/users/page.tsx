@@ -32,6 +32,7 @@ import { useDebouncedSearch, useResettableState } from "@/hooks/useAdminList";
 import {
   ADMIN_PAGE_SIZE,
   type UserListParams,
+  type UserNameFilter,
   type UserRoleFilter,
   type UserSortField,
   type UserStatusFilter,
@@ -45,10 +46,11 @@ export default function AdminUsersPage() {
   const search = useDebouncedSearch();
   const [roleFilter, setRoleFilter] = useState<UserRoleFilter>("all");
   const [statusFilter, setStatusFilter] = useState<UserStatusFilter>("all");
+  const [namesFilter, setNamesFilter] = useState<UserNameFilter>("all"); // [fork] SPEC 12.49
   const [sort, setSort] = useState<SortState<UserSortField>>({ column: "createdAt", direction: "desc" });
 
   // Any change to search, filters or sort starts over on the first page
-  const listKey = [search.query, roleFilter, statusFilter, sort.column, sort.direction].join("|");
+  const listKey = [search.query, roleFilter, statusFilter, namesFilter, sort.column, sort.direction].join("|");
   const [requestedPage, setPage] = useResettableState(listKey, 1);
 
   const params = useMemo<UserListParams>(
@@ -56,12 +58,13 @@ export default function AdminUsersPage() {
       search: search.query,
       role: roleFilter,
       status: statusFilter,
+      names: namesFilter,
       sort: sort.column,
       order: sort.direction,
       page: requestedPage,
       limit: ADMIN_PAGE_SIZE,
     }),
-    [search.query, roleFilter, statusFilter, sort, requestedPage]
+    [search.query, roleFilter, statusFilter, namesFilter, sort, requestedPage]
   );
 
   const { users, total, counts, page, isLoading, isPlaceholderData } = useAdminUsers(params);
@@ -70,17 +73,20 @@ export default function AdminUsersPage() {
 
   // The segments cover the common cases; anything else lives in the filter menu.
   const preset: Preset | "custom" =
-    roleFilter === "all" && statusFilter === "all"
-      ? "all"
-      : roleFilter === "superadmin" && statusFilter === "all"
-        ? "superadmin"
-        : roleFilter === "all" && statusFilter === "banned"
-          ? "banned"
-          : "custom";
+    namesFilter !== "all"
+      ? "custom"
+      : roleFilter === "all" && statusFilter === "all"
+        ? "all"
+        : roleFilter === "superadmin" && statusFilter === "all"
+          ? "superadmin"
+          : roleFilter === "all" && statusFilter === "banned"
+            ? "banned"
+            : "custom";
 
   const applyPreset = (value: Preset) => {
     setRoleFilter(value === "superadmin" ? "superadmin" : "all");
     setStatusFilter(value === "banned" ? "banned" : "all");
+    setNamesFilter("all");
   };
 
   // Dialogs & Sheets
@@ -152,6 +158,17 @@ export default function AdminUsersPage() {
           <DropdownMenuRadioItem value="all">{t("admin.allStatuses")}</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="active">{t("common.status.active")}</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="banned">{t("admin.banned")}</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>{t("common.labels.name")}</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={namesFilter}
+          onValueChange={(value) => setNamesFilter(value as UserNameFilter)}
+        >
+          <DropdownMenuRadioItem value="all">{t("admin.users.filterNames.all")}</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="missingLastName">
+            {t("admin.users.filterNames.missingLastName")}
+          </DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

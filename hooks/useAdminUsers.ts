@@ -7,7 +7,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { callName, cleanName } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { queryKeys } from "@/lib/query-keys";
 import type { User } from "@/lib/auth";
 import { BACKGROUND_REFETCH_INTERVAL } from "@/lib/query-client";
@@ -36,6 +38,29 @@ export interface AdminUser extends User {
   banned: boolean;
   banReason: string | null;
   banExpires: Date | null;
+  // [fork] SPEC 12.49: null while the account has no names row
+  firstName: string | null;
+  lastName: string | null;
+  nickname: string | null;
+}
+
+/** [fork] SPEC 12.49: name fields as the admin forms send them. */
+export interface UserNameInput {
+  firstName: string;
+  lastName: string;
+  nickname?: string | null;
+}
+
+/** [fork] SPEC 12.49: the API rejects invalid names with { error: "invalidNames", field }. */
+async function invalidNamesError(
+  response: Response,
+  t: ReturnType<typeof useTranslations>,
+): Promise<Error | null> {
+  if (response.status !== 400) return null;
+  const body = await response.clone().json().catch(() => null);
+  return body?.error === "invalidNames"
+    ? new Error(t(`admin.users.invalidNames.${body.field as "firstName" | "lastName" | "nickname"}`))
+    : null;
 }
 
 /**
@@ -116,7 +141,7 @@ export async function fetchAdminUserDetails(userId: string): Promise<UserDetails
  * Create user via API
  */
 async function createUserApi(
-  data: { name: string; email: string; password: string; role?: string },
+  data: UserNameInput & { email: string; password: string; role?: string },
   t: ReturnType<typeof useTranslations>,
 ): Promise<void> {
   const response = await fetch("/api/admin/users", {
@@ -128,6 +153,8 @@ async function createUserApi(
   });
 
   if (!response.ok) {
+    const invalid = await invalidNamesError(response, t);
+    if (invalid) throw invalid;
     const body = await response.json().catch(() => null);
     if (response.status === 409) {
       throw new Error(t("admin.emailAlreadyExists"));
@@ -144,7 +171,7 @@ async function createUserApi(
  */
 async function updateUserApi(
   userId: string,
-  data: { name?: string; email?: string; role?: string },
+  data: Partial<UserNameInput> & { email?: string; role?: string },
   t: ReturnType<typeof useTranslations>,
 ): Promise<void> {
   const response = await fetch(`/api/admin/users/${userId}`, {
@@ -156,6 +183,8 @@ async function updateUserApi(
   });
 
   if (!response.ok) {
+    const invalid = await invalidNamesError(response, t);
+    if (invalid) throw invalid;
     if (response.status === 403) {
       throw new Error(t("admin.accessDenied"));
     }
@@ -274,6 +303,44 @@ async function resetPasswordApi(
   }
 }
 
+/** [fork] SPEC 12.49: other users sharing the call name; debounced and keyed through queryKeys. */
+export function useSameCallName(call: string, excludeId: string | null) {
+  const [debounced, setDebounced] = useState(cleanName(call));
+  useEffect(() => {
+    const timer = setTimeout(() => setDebounced(cleanName(call)), 300);
+    return () => clearTimeout(timer);
+  }, [call]);
+
+  const { data } = useQuery({
+    queryKey: queryKeys.admin.users.sameCallName(debounced, excludeId),
+    queryFn: async (): Promise<{ id: string; name: string }[]> => {
+      const params = new URLSearchParams({ name: debounced });
+      if (excludeId) params.set("exclude", excludeId);
+      const response = await fetch(`/api/admin/users/call-names?${params}`);
+      if (!response.ok) throw new AdminRequestError(response.status);
+      return (await response.json()).users;
+    },
+    enabled: debounced.length > 0,
+  });
+  return data ?? [];
+}
+
+/** [fork] SPEC 12.49: hint text when another account is already called the same, else null. */
+export function useSameCallNameHint(
+  nickname: string,
+  firstName: string,
+  excludeId: string | null,
+): string | null {
+  const t = useTranslations();
+  const call = callName({ name: null, nickname, firstName });
+  const others = useSameCallName(call, excludeId);
+  if (!cleanName(call) || others.length === 0) return null;
+  return t("admin.users.sameCallName", {
+    name: cleanName(call),
+    people: others.map((other) => other.name).join(", "),
+  });
+}
+
 /**
  * One page of the admin user list, filtered, sorted and paginated by the API.
  * The previous page stays visible while the next one loads.
@@ -328,11 +395,22 @@ export function useAdminUserActions() {
       data,
     }: {
       userId: string;
-      data: { name?: string; email?: string; role?: string };
+      data: Partial<UserNameInput> & { email?: string; role?: string };
     }) => updateUserApi(userId, data, t),
     onMutate: async ({ userId, data }) => ({
       snapshot: await patchUsers((users) =>
-        users.map((user) => (user.id === userId ? { ...user, ...data } : user)),
+        users.map((user) =>
+          user.id === userId
+            ? {
+                ...user,
+                ...data,
+                // [fork] the list shows the derived full name
+                ...(data.firstName !== undefined && data.lastName !== undefined
+                  ? { name: cleanName(`${data.firstName} ${data.lastName}`) }
+                  : {}),
+              }
+            : user,
+        ),
       ),
     }),
     onError: (err, variables, context) => {
@@ -429,7 +507,7 @@ export function useAdminUserActions() {
   // No optimistic update: the list is server-paginated/sorted/filtered with
   // separate aggregate counts, so there's no well-defined slot to insert into
   const createMutation = useMutation({
-    mutationFn: (data: { name: string; email: string; password: string; role?: string }) =>
+    mutationFn: (data: UserNameInput & { email: string; password: string; role?: string }) =>
       createUserApi(data, t),
     onError: (err) => {
       toast.error(
@@ -466,9 +544,9 @@ export function useAdminUserActions() {
   return {
     isUpdating: updateMutation.isPending,
     isCreating: createMutation.isPending,
-    createUser: (data: { name: string; email: string; password: string; role?: string }) =>
+    createUser: (data: UserNameInput & { email: string; password: string; role?: string }) =>
       run(createMutation.mutateAsync, data),
-    updateUser: (userId: string, data: { name?: string; email?: string; role?: string }) =>
+    updateUser: (userId: string, data: Partial<UserNameInput> & { email?: string; role?: string }) =>
       run(updateMutation.mutateAsync, { userId, data }),
     banUser: (userId: string, reason: string, expiresAt?: Date) =>
       run(banMutation.mutateAsync, { userId, reason, expiresAt }),

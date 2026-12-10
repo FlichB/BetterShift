@@ -38,6 +38,7 @@ import {
 } from "@/components/admin/admin-table-controls";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { getDateLocale } from "@/lib/locales";
+import { cleanName, personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import type { UserSortField } from "@/lib/admin-list";
 import type { AdminUser } from "@/hooks/useAdminUsers";
 import { useUserPermissions } from "@/hooks/useAdminAccess";
@@ -107,6 +108,17 @@ function BannedPill({ user }: { user: AdminUser }) {
   );
 }
 
+/** [fork] SPEC 12.49: flags accounts an admin still has to give a last name. */
+function MissingLastNameBadge({ user }: { user: AdminUser }) {
+  const t = useTranslations();
+  if (cleanName(user.lastName)) return null;
+  return (
+    <span className="ml-1.5 rounded-full bg-warning-soft px-[7px] py-px text-[11px] font-semibold text-warning">
+      {t("admin.users.missingLastName")}
+    </span>
+  );
+}
+
 function UserRow({ user, ...handlers }: { user: AdminUser } & RowHandlers) {
   const t = useTranslations();
   const dates = useDateFormatters();
@@ -121,7 +133,10 @@ function UserRow({ user, ...handlers }: { user: AdminUser } & RowHandlers) {
       <div className="flex min-w-0 items-center gap-[11px]">
         <UserAvatar name={user.name || user.email} image={user.image} size={32} />
         <div className="min-w-0">
-          <div className="truncate text-[13.5px] font-semibold text-fg-strong">{user.name}</div>
+          <div className="truncate text-[13.5px] font-semibold text-fg-strong">
+            {personLabel(user)}
+            <MissingLastNameBadge user={user} />
+          </div>
           <div className="truncate text-[12px] text-fg-tertiary">{user.email}</div>
         </div>
       </div>
@@ -203,7 +218,10 @@ function UserCard({ user, onClick }: { user: AdminUser; onClick: () => void }) {
       <div className="flex items-start gap-[11px]">
         <UserAvatar name={user.name || user.email} image={user.image} size={36} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-semibold text-fg-strong">{user.name}</div>
+          <div className="truncate text-[14px] font-semibold text-fg-strong">
+            {personLabel(user)}
+            <MissingLastNameBadge user={user} />
+          </div>
           <div className="mt-px truncate text-[12.5px] text-fg-tertiary">{user.email}</div>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <RolePill role={user.role} />

@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Field, inputClass } from "@/components/form-kit";
 import { AdminFormPanel } from "@/components/admin/admin-form-panel";
 import { RoleSelect } from "@/components/admin/role-select";
-import { useAdminUserActions, type AdminUser } from "@/hooks/useAdminUsers";
+import { useAdminUserActions, useSameCallNameHint, type AdminUser } from "@/hooks/useAdminUsers";
+import { NAME_MAX, NICKNAME_MAX, cleanName, splitName, validateNames } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { useCanEditUser, useCanChangeUserRole } from "@/hooks/useAdminAccess";
 
 interface UserEditSheetProps {
@@ -22,20 +23,44 @@ export function UserEditSheet({ open, onOpenChange, user }: UserEditSheetProps) 
   const canChangeRole = useCanChangeUserRole(user);
 
   // Resets when the parent remounts this component via its key
-  const [name, setName] = useState(user.name);
+  // [fork] SPEC 12.49: accounts without a names row start from the split of their name
+  const initial = {
+    firstName: user.firstName ?? splitName(user.name).firstName,
+    lastName: user.lastName ?? splitName(user.name).lastName,
+    nickname: user.nickname ?? "",
+  };
+  const [firstName, setFirstName] = useState(initial.firstName);
+  const [lastName, setLastName] = useState(initial.lastName);
+  const [nickname, setNickname] = useState(initial.nickname);
   const [email, setEmail] = useState(user.email);
   const [role, setRole] = useState(user.role || "user");
 
-  const hasChanges = name !== user.name || email !== user.email || role !== user.role;
+  const sameCallName = useSameCallNameHint(nickname, firstName, user.id);
+  const namesValid = validateNames({ firstName, lastName, nickname }).ok;
+  const namesChanged =
+    cleanName(firstName) !== initial.firstName ||
+    cleanName(lastName) !== initial.lastName ||
+    cleanName(nickname) !== initial.nickname;
+  const hasChanges = namesChanged || email !== user.email || role !== user.role;
 
   if (!canEdit) {
     return null;
   }
 
   const handleSave = async () => {
-    const updates: { name?: string; email?: string; role?: string } = {};
+    const updates: {
+      firstName?: string;
+      lastName?: string;
+      nickname?: string | null;
+      email?: string;
+      role?: string;
+    } = {};
 
-    if (name !== user.name) updates.name = name;
+    if (namesChanged) {
+      updates.firstName = firstName;
+      updates.lastName = lastName;
+      updates.nickname = nickname || null;
+    }
     if (email !== user.email) updates.email = email;
     if (canChangeRole && role !== user.role) updates.role = role;
 
@@ -51,15 +76,40 @@ export function UserEditSheet({ open, onOpenChange, user }: UserEditSheetProps) 
       subtitle={user.name || user.email}
       onSave={handleSave}
       isSaving={isUpdating}
-      saveDisabled={!hasChanges}
+      saveDisabled={!hasChanges || (namesChanged && !namesValid)}
       hasUnsavedChanges={hasChanges}
     >
-      <Field label={t("common.labels.name")} htmlFor="admin-user-name">
+      <Field label={t("common.labels.firstName")} htmlFor="admin-user-first-name">
         <Input
-          id="admin-user-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t("admin.namePlaceholder")}
+          id="admin-user-first-name"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          maxLength={NAME_MAX}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field label={t("common.labels.lastName")} htmlFor="admin-user-last-name">
+        <Input
+          id="admin-user-last-name"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          maxLength={NAME_MAX}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field
+        label={t("common.labels.nickname")}
+        htmlFor="admin-user-nickname"
+        optional
+        hint={sameCallName}
+      >
+        <Input
+          id="admin-user-nickname"
+          value={nickname}
+          onChange={(e) => setNickname(e.target.value)}
+          maxLength={NICKNAME_MAX}
           className={inputClass}
         />
       </Field>

@@ -604,7 +604,6 @@
     "bannedUntil": "Zablokováno do {date}",
     "bannedPermanently": "Zablokováno trvale",
     "userNotFound": "Uživatel nenalezen",
-    "namePlaceholder": "Zadejte celé jméno uživatele",
     "emailPlaceholder": "uzivatel@example.com",
     "roleChangeWarning": "Změna role uživatele okamžitě ovlivní jeho oprávnění",
     "calendars": {
@@ -758,6 +757,19 @@
       "deleteConfirmationLabel": "Zadejte titulek pro potvrzení",
       "deleteConfirmationHint": "Zadejte „{name}“ pro odemčení mazání.",
       "deleteConfirm": "Trvale smazat"
+    },
+    "users": {
+      "missingLastName": "Chybí příjmení",
+      "filterNames": {
+        "all": "Všechna jména",
+        "missingLastName": "Chybí příjmení"
+      },
+      "sameCallName": "V kalendáři se „{name}“ jmenuje také {people}.",
+      "invalidNames": {
+        "firstName": "Křestní jméno chybí nebo je příliš dlouhé (max. 50 znaků).",
+        "lastName": "Příjmení chybí nebo je příliš dlouhé (max. 50 znaků).",
+        "nickname": "Přezdívka je příliš dlouhá (max. 30 znaků)."
+      }
     }
   },
   "appearance": {
