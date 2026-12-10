@@ -21,7 +21,7 @@ export async function GET(request: NextRequest) {
 
     const members: Person[] = [];
     for (const member of (await getCalendarMembers(calendarId)) ?? []) {
-      if (await canOtherUserSwap(member.id, calendarId)) members.push({ id: member.id, name: member.name });
+      if (await canOtherUserSwap(member.id, calendarId)) members.push({ id: member.id, name: member.name, nickname: member.nickname ?? null });
     }
     const response: DutiesResponse = { duties: listDuties(calendarId, user.id, new Date()), members };
     return NextResponse.json(response);

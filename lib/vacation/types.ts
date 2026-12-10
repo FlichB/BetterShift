@@ -66,7 +66,7 @@ export interface VacationChangeView {
 
 export interface VacationView {
   id: string;
-  user: { id: string; name: string };
+  user: { id: string; name: string; nickname: string | null }; // [fork] SPEC 12.49
   startDate: string;
   endDate: string;
   startTime: string | null;
@@ -85,7 +85,7 @@ export interface VacationBoard {
   team: VacationView[];
   /** Pending requests and pending change requests the caller decides. */
   requests: VacationView[];
-  people: { id: string; name: string }[];
+  people: { id: string; name: string; nickname: string | null }[]; // [fork] SPEC 12.49
   isManager: boolean;
   canRequest: boolean;
   /** Failing Outlook events of the managed people's vacations; null when there are none or the caller is no manager. */

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { user, calendars, session, calendarShares } from "@/lib/db/schema";
 import { and, asc, count, desc, eq, getTableColumns, getTableName, or, sql, type SQL } from "drizzle-orm";
+import { nicknameMatches } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { isAdmin, canCreateUser, ADMIN_ROLES } from "@/lib/auth/admin";
 import {
   getValidatedAdminUser,
@@ -89,6 +90,7 @@ export async function GET(request: NextRequest) {
       conditions.push(
         or(
           sql`lower(${user.name}) like ${pattern} escape '\\'`,
+          nicknameMatches(user.id, pattern, true), // [fork] SPEC 12.49
           sql`lower(${user.email}) like ${pattern} escape '\\'`
         )!
       );

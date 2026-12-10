@@ -17,6 +17,7 @@ import {
   type SQLiteColumn,
   type SQLiteTable,
 } from "drizzle-orm/sqlite-core";
+import { nicknameMatches } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { isAdmin } from "@/lib/auth/admin";
 import {
   getValidatedAdminUser,
@@ -116,6 +117,7 @@ export async function GET(request: NextRequest) {
         or(
           sql`lower(${calendars.name}) like ${pattern} escape '\\'`,
           sql`lower(${user.name}) like ${pattern} escape '\\'`,
+          nicknameMatches(user.id, pattern, true), // [fork] SPEC 12.49
           sql`lower(${user.email}) like ${pattern} escape '\\'`
         )!
       );

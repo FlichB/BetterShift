@@ -6,6 +6,7 @@ import { user } from "@/lib/db/schema";
 import { dayOffs } from "@/lib/dayoff/schema";
 import { reconcileRotation } from "@/lib/dayoff/service";
 import { rotations } from "@/lib/rotation/schema";
+import { setNames } from "@/lib/people/service";
 import { now, seedDuties } from "./fixtures";
 
 let s: Awaited<ReturnType<typeof seedDuties>>;
@@ -40,6 +41,14 @@ describe("listBoard", () => {
       target: null,
       note: "Urlaub",
     });
+  });
+
+  it("carries the nickname of the people (SPEC 12.49)", () => {
+    setNames(s.m0, { firstName: "Max", lastName: "Mustermann", nickname: "Maxi" });
+    offer(s.duty("2026-11-07"), s.m0);
+    const [entry] = listBoard(s.m4, [s.team.calendarId], now, false).forMe;
+    expect(entry.offeredBy).toEqual({ id: s.m0, name: "Max Mustermann", nickname: "Maxi" });
+    expect(entry.target).toBeNull();
   });
 
   it("flags a duty whose Dienstfrei stays with its holder", () => {

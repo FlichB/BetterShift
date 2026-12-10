@@ -4,6 +4,7 @@ import { and, asc, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { calendars, shiftSignups, shifts, user } from "@/lib/db/schema";
 import { formatDateToLocal } from "@/lib/date-utils";
+import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { logReconcileEventsLater } from "@/lib/dayoff/audit";
 import { enqueueDayOff } from "@/lib/dayoff/enqueue";
 import {
@@ -704,6 +705,7 @@ function toViews(rows: DayOff[]): DayOffView[] {
       .all()
       .map((u) => [u.id, u.name])
   );
+  const nicknames = loadNames(rows.map((r) => r.userId)); // [fork] SPEC 12.49
   const proposals = db
     .select()
     .from(dayOffProposals)
@@ -721,7 +723,7 @@ function toViews(rows: DayOff[]): DayOffView[] {
         rotationId: row.rotationId,
         dutyDate: row.dutyDate,
         dutyTitle: (row.shiftId && titles.get(row.shiftId)) || "",
-        holder: { id: row.userId, name: names.get(row.userId) ?? "" },
+        holder: { id: row.userId, name: names.get(row.userId) ?? "", nickname: nicknames.get(row.userId)?.nickname ?? null },
         status: row.status,
         date: row.date,
         standardDate: row.standardDate,

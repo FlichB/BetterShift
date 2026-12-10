@@ -5,6 +5,8 @@ import { hasCapability } from "@/lib/auth/permissions";
 import { or, and, ne, sql } from "drizzle-orm";
 import { user as userTable } from "@/lib/db/schema";
 import { rateLimit } from "@/lib/rate-limiter";
+import { comparePeople } from "@/lib/people/names"; // [fork] SPEC 12.49
+import { loadNames, nicknameMatches } from "@/lib/people/service"; // [fork] SPEC 12.49
 
 // `%` and `_` are LIKE wildcards, and without escaping them a query such as
 // "%%" passes the length check and turns into a match-all pattern that dumps
@@ -60,22 +62,22 @@ export async function GET(request: NextRequest) {
 
     // Search users by name or email (case-insensitive)
     const pattern = `%${escapeLikePattern(query)}%`;
-    let users = await db.query.user.findMany({
-      where: and(
-        or(
-          sql`${userTable.name} LIKE ${pattern} ESCAPE '\\'`,
-          sql`${userTable.email} LIKE ${pattern} ESCAPE '\\'`
-        ),
-        ne(userTable.id, currentUser.id) // Exclude current user
-      ),
-      columns: {
-        id: true,
-        name: true,
-        email: true,
-        image: true,
-      },
-      limit: 10,
-    });
+    // [fork] SPEC 12.49: a query builder, not the relational one, because the nickname subquery names user_names columns
+    let users = db
+      .select({ id: userTable.id, name: userTable.name, email: userTable.email, image: userTable.image })
+      .from(userTable)
+      .where(
+        and(
+          or(
+            sql`${userTable.name} LIKE ${pattern} ESCAPE '\\'`,
+            nicknameMatches(userTable.id, pattern), // [fork] SPEC 12.49
+            sql`${userTable.email} LIKE ${pattern} ESCAPE '\\'`
+          ),
+          ne(userTable.id, currentUser.id) // Exclude current user
+        )
+      )
+      .limit(10)
+      .all();
 
     // Exclude users who already have access to this calendar
     const existingShares = await db.query.calendarShares.findMany({
@@ -88,7 +90,18 @@ export async function GET(request: NextRequest) {
     const sharedUserIds = new Set(existingShares.map((s) => s.userId));
     users = users.filter((u) => !sharedUserIds.has(u.id));
 
-    return NextResponse.json(users);
+    // [fork] SPEC 12.49: nicknames for the result list, sorted by first then last name
+    const names = loadNames(users.map((u) => u.id));
+    return NextResponse.json(
+      users
+        .map((u) => ({
+          ...u,
+          firstName: names.get(u.id)?.firstName ?? null,
+          lastName: names.get(u.id)?.lastName ?? null,
+          nickname: names.get(u.id)?.nickname ?? null,
+        }))
+        .sort(comparePeople)
+    );
   } catch (error) {
     console.error("Failed to search users:", error);
     return NextResponse.json(

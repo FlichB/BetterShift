@@ -7,6 +7,7 @@ import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { formatDateToLocal } from "@/lib/date-utils"; // [fork]
 import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
 import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
+import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { transferDayOff } from "@/lib/dayoff/service"; // [fork]
 import { calendars, shiftSignups, shifts, user } from "@/lib/db/schema";
 import { enqueueSwapEvent, offerKind } from "@/lib/notify/enqueue";
@@ -536,7 +537,8 @@ function dutyInfos(shiftIds: string[]): Map<string, DutyInfo> {
 function people(userIds: string[]): Map<string, Person> {
   if (userIds.length === 0) return new Map();
   const rows = db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, userIds)).all();
-  return new Map(rows.map((r) => [r.id, r]));
+  const names = loadNames(userIds);
+  return new Map(rows.map((r) => [r.id, { ...r, nickname: names.get(r.id)?.nickname ?? null }]));
 }
 
 export function listBoard(
@@ -649,6 +651,7 @@ export function listDuties(calendarId: string, userId: string, now: Date): DutyL
     .innerJoin(user, eq(user.id, shiftSignups.userId))
     .where(inArray(shiftSignups.shiftId, shiftIds))
     .all();
+  const nicknames = loadNames(signups.map((s) => s.id)); // [fork] SPEC 12.49
   const myOpen = new Map(
     db
       .select({ id: shiftSwaps.id, shiftId: shiftSwaps.offeredShiftId })
@@ -659,7 +662,7 @@ export function listDuties(calendarId: string, userId: string, now: Date): DutyL
   );
   return rows.map((duty) => ({
     ...duty,
-    holders: signups.filter((s) => s.shiftId === duty.shiftId).map(({ id, name }) => ({ id, name })),
+    holders: signups.filter((s) => s.shiftId === duty.shiftId).map(({ id, name }) => ({ id, name, nickname: nicknames.get(id)?.nickname ?? null })),
     myOpenSwapId: myOpen.get(duty.shiftId) ?? null,
   }));
 }

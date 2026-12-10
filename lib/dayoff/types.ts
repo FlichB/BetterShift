@@ -46,7 +46,7 @@ export interface DayOffView {
   rotationId: string;
   dutyDate: string;
   dutyTitle: string;
-  holder: { id: string; name: string };
+  holder: { id: string; name: string; nickname: string | null }; // [fork] SPEC 12.49 nickname
   status: DayOffStatus;
   date: string | null;
   standardDate: string | null;

@@ -41,6 +41,7 @@ export interface DutyInfo {
 export interface Person {
   id: string;
   name: string | null;
+  nickname?: string | null; // [fork] SPEC 12.49
 }
 
 export interface BoardEntry {

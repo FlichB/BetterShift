@@ -3,6 +3,8 @@ import { and, asc, eq, gt, gte, inArray, isNotNull, lte } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { formatDateToLocal } from "@/lib/date-utils";
+import { comparePeople } from "@/lib/people/names"; // [fork] SPEC 12.49
+import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { isOutlookConfigured } from "@/lib/outlook/config";
 import { vacationKey } from "@/lib/outlook/desired";
 import { outlookEvents } from "@/lib/outlook/schema";
@@ -240,16 +242,30 @@ export async function withdrawChange(changeId: string, actorId: string, now: Dat
   return loadChange(changeId);
 }
 
+/** [fork] SPEC 12.49: managed people with their nickname, by first then last name. */
+function peopleOf(userIds: string[]): { id: string; name: string; nickname: string | null }[] {
+  const names = loadNames(userIds);
+  return db
+    .select({ id: user.id, name: user.name })
+    .from(user)
+    .where(inArray(user.id, userIds))
+    .all()
+    .map((u) => ({ ...u, nickname: names.get(u.id)?.nickname ?? null, firstName: names.get(u.id)?.firstName ?? null, lastName: names.get(u.id)?.lastName ?? null }))
+    .sort(comparePeople)
+    .map(({ id, name, nickname }) => ({ id, name, nickname }));
+}
+
 function views(rows: Vacation[]): VacationView[] {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
   const pending = db.select().from(vacationChanges).where(and(inArray(vacationChanges.vacationId, ids), eq(vacationChanges.status, "pending"))).all();
   const people = new Map(db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, [...new Set(rows.map((r) => r.userId))])).all().map((u) => [u.id, u.name]));
+  const nicknames = loadNames(rows.map((r) => r.userId)); // [fork] SPEC 12.49
   return rows.map((r) => {
     const c = pending.find((p) => p.vacationId === r.id);
     return {
       id: r.id,
-      user: { id: r.userId, name: people.get(r.userId) ?? "" },
+      user: { id: r.userId, name: people.get(r.userId) ?? "", nickname: nicknames.get(r.userId)?.nickname ?? null },
       startDate: r.startDate,
       endDate: r.endDate,
       startTime: r.startTime,
@@ -300,7 +316,7 @@ export async function listBoard(actorId: string, year: number, now: Date): Promi
         .filter((r) => r.status === "pending" || (r.status === "approved" && withChange.has(r.id)))
     : [];
   const people = isManager
-    ? db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, managed)).orderBy(asc(user.name)).all()
+    ? peopleOf(managed)
     : [];
   return {
     mine: views(mine),

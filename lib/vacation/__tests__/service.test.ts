@@ -19,6 +19,7 @@ import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { createRotation, runGeneration, RotationServiceError } from "@/lib/rotation/service";
 import { rotations } from "@/lib/rotation/schema";
 import { vacationErrorResponse } from "@/lib/vacation/http";
+import { setNames } from "@/lib/people/service";
 import { createUser } from "@/tests/helpers/seed";
 
 // No request scope in tests: the access resolver reads the token cookie.
@@ -105,6 +106,21 @@ describe("listBoard", () => {
     expect(boss.isManager).toBe(true);
     expect(boss.requests.map((r) => r.user.id)).toEqual([s.m1]);
     expect(boss.people.map((p) => p.id)).toContain(s.m1);
+  });
+});
+
+describe("listBoard people (SPEC 12.49)", () => {
+  it("carries the nickname on the vacation user and on the managed people, sorted by first name", async () => {
+    const s = await seedDuties();
+    setNames(s.m1, { firstName: "Zacharias", lastName: "Aaber", nickname: "Zac" });
+    setNames(s.m2, { firstName: "Anna", lastName: "Zeller", nickname: null });
+    await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-03", startTime: null, endTime: null, note: null }, now);
+    const boss = await listBoard(s.team.ownerId, 2026, now);
+    expect(boss.requests[0].user).toEqual({ id: s.m1, name: "Zacharias Aaber", nickname: "Zac" });
+    const ids = boss.people.map((p) => p.id);
+    expect(ids.indexOf(s.m2)).toBeLessThan(ids.indexOf(s.m1));
+    expect(boss.people.find((p) => p.id === s.m1)).toEqual({ id: s.m1, name: "Zacharias Aaber", nickname: "Zac" });
+    expect(boss.people.find((p) => p.id === s.m2)?.nickname).toBeNull();
   });
 });
 

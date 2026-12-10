@@ -14,6 +14,8 @@ import {
   validateAccessToken,
 } from "@/lib/auth/token-auth";
 import type { CalendarBundleRef, CalendarMember } from "@/lib/types";
+import { comparePeople } from "@/lib/people/names"; // [fork] SPEC 12.49
+import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
 import {
   applyGuestCeiling,
   CAPABILITIES,
@@ -636,7 +638,16 @@ export async function getCalendarMembers(
     members.set(share.user.id, share.user);
   }
 
-  return Array.from(members.values());
+  // [fork] SPEC 12.49: nicknames for lists, sorted by first then last name
+  const names = loadNames([...members.keys()]);
+  return Array.from(members.values(), (m) => ({
+    ...m,
+    firstName: names.get(m.id)?.firstName ?? null,
+    lastName: names.get(m.id)?.lastName ?? null,
+    nickname: names.get(m.id)?.nickname ?? null,
+  }))
+    .sort(comparePeople)
+    .map((m) => ({ id: m.id, name: m.name, image: m.image, firstName: m.firstName, nickname: m.nickname })); // the last name only drives the sort
 }
 
 /**
