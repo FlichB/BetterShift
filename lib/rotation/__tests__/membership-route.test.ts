@@ -3,7 +3,13 @@ import { NextRequest } from "next/server";
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
-import { auditLogs } from "@/lib/db/schema";
+import {
+  auditLogs,
+  calendarPermissionBundles,
+  calendarShares,
+  calendars,
+  userCalendarSubscriptions,
+} from "@/lib/db/schema";
 import { POST } from "@/app/api/rotations/route";
 import { PUT } from "@/app/api/rotations/[id]/route";
 import { GET as listCalendars } from "@/app/api/rotations/calendars/route";
@@ -109,6 +115,26 @@ describe("PUT /api/rotations/[id] (SPEC 12.48)", () => {
     expect((await put(rotation.id, inputFor(team, [c, a, b]))).status).toBe(200);
     expect((await put(rotation.id, inputFor(team, [c, a]))).status).toBe(200);
     expect(getRotation(rotation.id)!.memberIds).toEqual([c, a]);
+  });
+
+  it("keeps a stored Teilnehmer without owner or share when a non-admin only reorders", async () => {
+    const { team, rotation } = seedRotation();
+    const [a, b, c] = team.memberIds;
+    // a stays able to view the calendar through a public subscription, but has no owner role or share any more
+    db.delete(calendarShares).where(and(eq(calendarShares.calendarId, team.calendarId), eq(calendarShares.userId, a))).run();
+    const bundle = db
+      .select()
+      .from(calendarPermissionBundles)
+      .where(and(eq(calendarPermissionBundles.calendarId, team.calendarId), eq(calendarPermissionBundles.seedKey, "read")))
+      .get()!;
+    db.update(calendars).set({ guestBundleId: bundle.id }).where(eq(calendars.id, team.calendarId)).run();
+    db.insert(userCalendarSubscriptions)
+      .values({ userId: a, calendarId: team.calendarId, source: "guest", status: "subscribed" })
+      .run();
+    session.userId = team.ownerId;
+    const res = await put(rotation.id, inputFor(team, [c, a, b]));
+    expect(res.status).toBe(200);
+    expect(getRotation(rotation.id)!.memberIds).toEqual([c, a, b]);
   });
 
   it("refuses an added Teilnehmer without a site role, also next to a removal", async () => {
