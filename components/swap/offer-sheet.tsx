@@ -11,6 +11,7 @@ import { toastSwapError } from "@/components/swap/swap-card";
 import { useDutyFormat } from "@/components/swap/use-duty-format";
 import { ANY_DUTY, useSwapOfferForm, type Audience } from "@/components/swap/use-swap-offer-form";
 import { CalendarX } from "lucide-react";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { cn } from "@/lib/utils";
 import type { DutyInfo } from "@/lib/swap/types";
 
@@ -104,7 +105,7 @@ export function OfferSheet({
                   <SelectItem value={ANY_DUTY}>{t("swap.form.anyDuty")}</SelectItem>
                   {form.counterDuties.map((d) => (
                     <SelectItem key={d.shiftId} value={d.shiftId}>
-                      {label(d)} · {d.holders.map((h) => h.name ?? "?").join(", ")}
+                      {label(d)} · {d.holders.map((h) => personLabel(h) || "?").join(", ")}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -132,7 +133,7 @@ export function OfferSheet({
                   <SelectContent>
                     {form.targets.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
-                        {p.name ?? p.id}
+                        {personLabel(p) || p.id}
                       </SelectItem>
                     ))}
                   </SelectContent>

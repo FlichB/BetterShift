@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChoiceChips, Field, InfoNote, inputClass, textareaClass } from "@/components/form-kit";
 import { useVacationStaffing } from "@/hooks/useVacations";
 import { MAX_NOTE_LENGTH, type VacationView } from "@/lib/vacation/types";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { cn } from "@/lib/utils";
 import { todayLocal, tomorrowLocal, useVacationFormat } from "@/components/vacation/use-vacation-format";
 
@@ -137,7 +138,7 @@ export function RequestSheet({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      description={vacation && mode === "change" ? vacation.user.name : undefined}
+      description={vacation && mode === "change" ? personLabel(vacation.user) : undefined}
       showSaveButton
       saveLabel={title}
       onSave={() => onSubmit(form.values())}
@@ -155,7 +156,7 @@ export function RequestSheet({
               <SelectContent>
                 {people.map((p) => (
                   <SelectItem key={p.id} value={p.id}>
-                    {p.name}
+                    {personLabel(p)}
                   </SelectItem>
                 ))}
               </SelectContent>

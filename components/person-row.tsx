@@ -4,6 +4,7 @@ import { ReactNode } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { ListRow } from "@/components/form-kit";
 import { cn, getUserInitials } from "@/lib/utils";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 
 /** Avatar + name/email row shared by the permissions panel and the shift-signup list. */
 export function PersonRow({
@@ -14,7 +15,7 @@ export function PersonRow({
   fallback = "…",
   showEmail = true,
 }: {
-  user: { name: string | null; email?: string; image?: string | null };
+  user: { name: string | null; email?: string; image?: string | null; nickname?: string | null };
   highlight?: boolean;
   suffix?: ReactNode;
   action?: ReactNode;
@@ -38,7 +39,7 @@ export function PersonRow({
       </Avatar>
       <div className="min-w-0 flex-1">
         <div className="truncate text-[14px] font-semibold text-fg-strong">
-          {user.name || user.email || fallback}
+          {personLabel(user) || fallback}
           {suffix}
         </div>
         {showEmail && user.name && user.email && (

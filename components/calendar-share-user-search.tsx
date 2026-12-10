@@ -6,6 +6,7 @@ import { UserPlus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useCalendarShares, type SearchUser } from "@/hooks/useCalendarShares";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { getUserInitials } from "@/lib/utils";
 
 interface CalendarShareUserSearchProps {
@@ -130,7 +131,7 @@ export function CalendarShareUserSearch({
               </Avatar>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13.5px] font-semibold text-fg-strong">
-                  {user.name || user.email}
+                  {personLabel(user)}
                 </div>
                 {user.name && (
                   <div className="truncate text-[12px] text-fg-tertiary">{user.email}</div>

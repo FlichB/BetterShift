@@ -11,6 +11,7 @@ import { getDateLocale } from "@/lib/locales";
 import { VACATION_COLOR } from "@/lib/rotation/places";
 import { toDayNumber } from "@/lib/rotation/dates";
 import type { VacationView } from "@/lib/vacation/types";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { cn } from "@/lib/utils";
 import { useVacationFormat } from "@/components/vacation/use-vacation-format";
 
@@ -58,7 +59,7 @@ export function VacationCalendar({
   for (const v of team) byPerson.set(v.user.id, [...(byPerson.get(v.user.id) ?? []), v]);
   const listed = people.filter((p) => byPerson.has(p.id));
   const label = (v: VacationView) =>
-    `${v.user.name}: ${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}`;
+    `${personLabel(v.user)}: ${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}`;
 
   return (
     <>
@@ -77,7 +78,7 @@ export function VacationCalendar({
         <div className="flex flex-col">
           {people.map((p) => (
             <div key={p.id} className="flex items-center border-t border-line py-1">
-              <div className="w-28 shrink-0 truncate pr-2 text-[13px] text-fg-body">{p.name}</div>
+              <div className="w-28 shrink-0 truncate pr-2 text-[13px] text-fg-body">{personLabel(p)}</div>
               <div className="relative h-5 flex-1">
                 {months.map((m) => (
                   <span key={m.date} className="absolute inset-y-0 border-l border-line" style={{ left: `${m.left}%` }} />
@@ -128,7 +129,7 @@ export function VacationCalendar({
         ) : (
           listed.map((p) => (
             <p key={p.id} className="text-[13px] text-fg-body">
-              <span className="font-medium text-fg-strong">{p.name}:</span>{" "}
+              <span className="font-medium text-fg-strong">{personLabel(p)}:</span>{" "}
               {(byPerson.get(p.id) ?? [])
                 .map(
                   (v) =>

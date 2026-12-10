@@ -21,6 +21,7 @@ import { formatDateToLocal } from "@/lib/date-utils";
 import type { RotationDetail } from "@/lib/rotation/service";
 import type { RotationPeriod } from "@/lib/rotation/types";
 import type { DayOffTiming } from "@/lib/dayoff/types"; // [fork] SPEC 12.42
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -53,7 +54,8 @@ export function RotationForm({
   const { calendars } = useCalendars();
   const save = useSaveRotation();
   const firstMember = calendar.members.find((m) => m.id === state.memberIds[0]);
-  const previewHolder = firstMember ? { name: firstMember.name, email: null } : null;
+  const memberLabel = (id: string) => personLabel(calendar.members.find((m) => m.id === id) ?? { name: id }); // [fork] SPEC 12.49
+  const previewHolder = firstMember ? { name: firstMember.name, email: null, firstName: firstMember.firstName, nickname: firstMember.nickname } : null; // [fork] SPEC 12.49
   const [restartDate, setRestartDate] = useState(state.startDate);
   const today = formatDateToLocal(new Date());
 
@@ -326,7 +328,7 @@ export function RotationForm({
               {state.memberIds.map((id) => (
                 <li key={id} className="flex items-center gap-2 px-3 py-1.5">
                   <label htmlFor={`rotation-day-off-${id}`} className="min-w-0 flex-1 cursor-pointer truncate">
-                    {calendar.members.find((m) => m.id === id)?.name ?? id}
+                    {memberLabel(id)}
                   </label>
                   <Switch
                     id={`rotation-day-off-${id}`}
@@ -440,7 +442,7 @@ export function RotationForm({
             <SelectContent>
               {state.memberIds.map((id, index) => (
                 <SelectItem key={id} value={String(index)}>
-                  {index + 1}. {calendar.members.find((m) => m.id === id)?.name ?? id}
+                  {index + 1}. {memberLabel(id)}
                 </SelectItem>
               ))}
             </SelectContent>

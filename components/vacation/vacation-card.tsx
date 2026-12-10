@@ -7,6 +7,7 @@ import { CalendarClock, Check, Pencil, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/form-kit";
 import { SwapApiError } from "@/hooks/useSwaps";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { handleRateLimitError } from "@/lib/rate-limit-client";
 import type { VacationStatus, VacationView } from "@/lib/vacation/types";
 import { todayLocal, useVacationFormat } from "@/components/vacation/use-vacation-format";
@@ -130,7 +131,7 @@ export function VacationCard({
           <div className="text-[15px] font-semibold text-fg-strong">{fmt.formatSpan(vacation)}</div>
           {(mode !== "mine" || vacation.direct) && (
             <div className="truncate text-[13px] text-fg-secondary">
-              {mode !== "mine" && vacation.user.name}
+              {mode !== "mine" && personLabel(vacation.user)}
               {mode !== "mine" && vacation.direct && " · "}
               {vacation.direct && t("vacation.direct")}
             </div>

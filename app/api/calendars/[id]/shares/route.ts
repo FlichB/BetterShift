@@ -15,6 +15,7 @@ import {
 import { eq, and } from "drizzle-orm";
 import { canAdministerRotationMembership } from "@/lib/rotation/permissions"; // [fork] SPEC 12.48
 import { isVacationSwitchOn } from "@/lib/vacation/calendars"; // [fork] SPEC 12.48
+import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { logAuditEvent, type CalendarSharedMetadata } from "@/lib/audit-log";
 
 export async function GET(
@@ -68,7 +69,9 @@ export async function GET(
       orderBy: (shares, { desc }) => [desc(shares.createdAt)],
     });
 
-    return NextResponse.json(shares);
+    // [fork] SPEC 12.49: the nickname goes into the list label
+    const names = loadNames(shares.map((s) => s.userId));
+    return NextResponse.json(shares.map((s) => ({ ...s, user: { ...s.user, nickname: names.get(s.userId)?.nickname ?? null } })));
   } catch (error) {
     console.error("Failed to fetch calendar shares:", error);
     return NextResponse.json(

@@ -12,6 +12,7 @@ import { useSetYearDelta, useYearDeltas } from "@/hooks/useRotationYearDeltas";
 import { handleRateLimitError } from "@/lib/rate-limit-client";
 import { MAX_YEAR_DELTA } from "@/lib/rotation/yearly";
 import type { CalendarMember } from "@/lib/types";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { cn } from "@/lib/utils";
 
 // Codes the year-deltas routes answer with; anything else shows the generic error.
@@ -22,6 +23,7 @@ export function YearDeltaPanel({ rotationId, members }: { rotationId: string; me
   const { data: tables, isLoading } = useYearDeltas(rotationId);
   const setDelta = useSetYearDelta(rotationId);
   const nameOf = (id: string) => members.find((m) => m.id === id)?.name ?? id;
+  const labelOf = (id: string) => personLabel(members.find((m) => m.id === id) ?? { name: id }); // [fork] SPEC 12.49
   // Bumped after a rejected save so every input remounts with the rolled-back value.
   const [failures, setFailures] = useState(0);
   const save = (year: number, userId: string, delta: number | null) =>
@@ -64,7 +66,7 @@ export function YearDeltaPanel({ rotationId, members }: { rotationId: string; me
               {table.rows.map((row) => (
                 <tr key={row.userId} className="border-t border-line">
                   <td className="py-1.5 pr-2">
-                    <span className="block truncate">{nameOf(row.userId)}</span>
+                    <span className="block truncate">{labelOf(row.userId)}</span>
                     {!row.fullYear && (
                       <span className="block text-xs text-fg-tertiary">{t("rotation.yearly.newSince", { date: row.joinedOn })}</span>
                     )}

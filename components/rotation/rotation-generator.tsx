@@ -18,6 +18,7 @@ import {
 } from "@/hooks/useRotations";
 import { formatDateToLocal, formatLongDate, parseLocalDate } from "@/lib/date-utils";
 import { handleRateLimitError } from "@/lib/rate-limit-client";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { addDays } from "@/lib/rotation/dates";
 import { inputFromRotation } from "@/lib/rotation/input";
 import type { ClosureEntry, GenerationPlan, PlanEntry } from "@/lib/rotation/plan";
@@ -60,8 +61,11 @@ export function RotationGenerator({
   const save = useSaveRotation();
   const unlock = useRemoveSlotLock();
 
+  // [fork] SPEC 12.49: rows show the list label, the warning sentence the plain name
   const names = useMemo(() => new Map(calendar.members.map((m) => [m.id, m.name ?? m.id])), [calendar.members]);
-  const name = (id: string) => names.get(id) ?? id;
+  const labels = useMemo(() => new Map(calendar.members.map((m) => [m.id, personLabel(m) || m.id])), [calendar.members]);
+  const plainName = (id: string) => names.get(id) ?? id;
+  const name = (id: string) => labels.get(id) ?? id;
   const day = (date: string) => formatLongDate(parseLocalDate(date), locale, { year: true, month: "short" });
 
   const onError = (error: unknown) => {
@@ -173,7 +177,7 @@ export function RotationGenerator({
               <span className="flex-1">
                 {t(`rotation.generator.warning.${w.kind}`, {
                   date: day(w.date),
-                  user: w.kind === "lockedNonMember" ? name(w.userId) : "",
+                  user: w.kind === "lockedNonMember" ? plainName(w.userId) : "",
                   count: "userIds" in w ? w.userIds.length : 0,
                   filled: w.kind === "understaffed" ? w.filled : 0, // [fork] Urlaub
                   capacity: w.kind === "understaffed" ? w.capacity : 0, // [fork] Urlaub

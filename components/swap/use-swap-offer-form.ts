@@ -1,5 +1,6 @@
 "use client";
 
+import { comparePeople } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { useMemo, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useSwapDuties, type CreateSwapInput } from "@/hooks/useSwaps";
@@ -34,7 +35,7 @@ export function useSwapOfferForm(calendarIds: string[], initial?: { calendarId?:
     const pool = concrete
       ? (all.find((d) => d.shiftId === requestedShiftId)?.holders ?? [])
       : (duties.data?.members ?? []);
-    return pool.filter((p) => p.id !== user?.id);
+    return pool.filter((p) => p.id !== user?.id).sort(comparePeople); // [fork] SPEC 12.49
   }, [concrete, all, requestedShiftId, duties.data?.members, user?.id]);
 
   const selectedShiftValid = mySlots.some((d) => d.shiftId === shiftId);

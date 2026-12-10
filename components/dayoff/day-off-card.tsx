@@ -9,6 +9,7 @@ import { Pill } from "@/components/form-kit";
 import { SwapApiError } from "@/hooks/useSwaps";
 import { dayOffErrorMessage } from "@/lib/dayoff/error-message";
 import type { DayOffErrorCode, DayOffProposalView, DayOffStatus, DayOffView, ProposalStatus } from "@/lib/dayoff/types";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { handleRateLimitError } from "@/lib/rate-limit-client";
 import { useDayOffFormat } from "@/components/dayoff/use-day-off-format";
 
@@ -75,7 +76,7 @@ export function DayOffCard({
             {t("dayOff.cardTitle", { date: fmt.long(dayOff.dutyDate) })}
           </div>
           <div className="truncate text-[13px] text-fg-secondary">
-            {mode === "manage" && `${dayOff.holder.name} · `}
+            {mode === "manage" && `${personLabel(dayOff.holder)} · `}
             {dayOff.dutyTitle} · {dayOff.calendarName}
           </div>
         </div>

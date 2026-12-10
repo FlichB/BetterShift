@@ -27,6 +27,7 @@ export interface CalendarShare {
     name: string | null;
     email: string;
     image: string | null;
+    nickname?: string | null; // [fork] SPEC 12.49
   };
   sharedByUser: {
     id: string;
@@ -40,6 +41,7 @@ export interface SearchUser {
   name: string | null;
   email: string;
   image: string | null;
+  nickname?: string | null; // [fork] SPEC 12.49
 }
 
 /** Optimistic placeholder for a bundle reference — settles once the real response/refetch lands. */
