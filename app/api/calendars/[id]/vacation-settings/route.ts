@@ -9,14 +9,15 @@ import { rateLimit } from "@/lib/rate-limiter";
 import { canAdministerRotationMembership, canManageRotations } from "@/lib/rotation/permissions";
 import { calendarNameOf } from "@/lib/rotation/references";
 import type { CalendarVacationToggledMetadata } from "@/lib/vacation/audit";
-import { calendarHasRotation, isVacationCalendar, setVacationCalendar } from "@/lib/vacation/calendars";
+import { calendarHasRotation, isVacationSwitchOn, setVacationCalendar } from "@/lib/vacation/calendars";
 import { readJson } from "@/lib/vacation/http";
 import type { CalendarVacationSetting } from "@/lib/vacation/types";
 
 type Context = { params: Promise<{ id: string }> };
 
 const settingOf = async (calendarId: string, userId: string): Promise<CalendarVacationSetting> => ({
-  enabled: isVacationCalendar(calendarId),
+  // The explicit switch, not "has Urlaub": a rotation covers only its own members (SPEC 12.48).
+  enabled: isVacationSwitchOn(calendarId),
   hasRotation: calendarHasRotation(calendarId),
   canToggle: await canAdministerRotationMembership(userId, calendarId), // [fork] SPEC 12.48
 });

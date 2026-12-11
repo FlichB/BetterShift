@@ -5,8 +5,9 @@ import { describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { auditLogs } from "@/lib/db/schema";
 import { GET, PUT } from "@/app/api/calendars/[id]/vacation-settings/route";
-import { isVacationCalendar, setVacationCalendar } from "@/lib/vacation/calendars";
-import { createUser, seedTeam, setRole } from "@/tests/helpers/seed";
+import { createRotation } from "@/lib/rotation/service";
+import { decidingCalendarIds, isVacationCalendar, setVacationCalendar } from "@/lib/vacation/calendars";
+import { createUser, rotationInputFor, seedTeam, setRole } from "@/tests/helpers/seed";
 
 const session = vi.hoisted(() => ({ userId: null as string | null }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
@@ -27,6 +28,19 @@ describe("calendar vacation setting route", () => {
     expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true });
     expect(isVacationCalendar(calendarId)).toBe(true);
     expect(await (await get(calendarId)).json()).toEqual({ enabled: true, hasRotation: false, canToggle: true });
+  });
+
+  it("shows the explicit switch in a rotation calendar and lets an admin turn it on for members outside the rotation", async () => {
+    const team = seedTeam({ members: 3 });
+    setRole(team.ownerId, "admin");
+    createRotation(rotationInputFor(team, team.memberIds.slice(0, 2)), team.ownerId);
+    const outsider = team.memberIds[2];
+    session.userId = team.ownerId;
+    expect(await (await get(team.calendarId)).json()).toEqual({ enabled: false, hasRotation: true, canToggle: true });
+    expect(decidingCalendarIds(outsider)).toEqual([]);
+    const res = await put(team.calendarId, { enabled: true });
+    expect(await res.json()).toEqual({ enabled: true, hasRotation: true, canToggle: true });
+    expect(decidingCalendarIds(outsider)).toEqual([team.calendarId]);
   });
 
   it("lets a superadmin without a share switch it", async () => {

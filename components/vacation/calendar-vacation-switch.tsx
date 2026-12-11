@@ -19,15 +19,15 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
           {t("vacation.calendarSetting.title")}
         </label>
         <p className="text-xs text-fg-tertiary">
-          {hasRotation ? t("vacation.calendarSetting.forced") : t("vacation.calendarSetting.hint")}
+          {hasRotation ? t("vacation.calendarSetting.withRotation") : t("vacation.calendarSetting.hint")}
         </p>
         {/* [fork] SPEC 12.48 */}
-        {!hasRotation && !canToggle && <p className="text-xs text-fg-tertiary">{t("vacation.calendarSetting.adminOnly")}</p>}
+        {!canToggle && <p className="text-xs text-fg-tertiary">{t("vacation.calendarSetting.adminOnly")}</p>}
       </div>
       <Switch
         id="calendar-vacation"
         checked={enabled}
-        disabled={hasRotation || !canToggle || update.isPending}
+        disabled={!canToggle || update.isPending}
         onCheckedChange={(checked) => update.mutate(checked, { onError: () => toast.error(t("vacation.calendarSetting.failed")) })}
       />
     </div>

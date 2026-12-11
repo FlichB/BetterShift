@@ -2097,7 +2097,7 @@
     "calendarSetting": {
       "title": "Vacation in this calendar",
       "hint": "Members can request vacation here; approved vacation shows in the calendar.",
-      "forced": "Calendars with a rotation always have vacation.",
+      "withRotation": "Rotation members always have vacation here. The switch applies to all other members.",
       "adminOnly": "Only admins can change this switch.",
       "failed": "The setting could not be saved."
     },
