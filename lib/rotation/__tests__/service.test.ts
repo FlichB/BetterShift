@@ -601,3 +601,15 @@ describe("[fork] Urlaub in generation (SPEC 12.43)", () => {
     expect(rotationsOfMember(db, s.m3).map((r) => r.id)).toEqual([s.rotation.id]);
   });
 });
+
+describe("auto-extend settings (SPEC 12.51)", () => {
+  it("stores switch and lead, and an input without them keeps the stored values", () => {
+    const created = createRotation({ ...input, autoExtendMonths: 12 }, team.ownerId, now);
+    expect(created).toMatchObject({ autoExtendEnabled: false, autoExtendMonths: 12 });
+    expect(updateRotation(created.id, { ...input, autoExtendEnabled: true }, now)).toMatchObject({
+      autoExtendEnabled: true,
+      autoExtendMonths: 12,
+    });
+    expect(updateRotation(created.id, input, now)).toMatchObject({ autoExtendEnabled: true, autoExtendMonths: 12 });
+  });
+});

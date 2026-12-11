@@ -6,6 +6,10 @@ import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "driz
 import { calendars, shiftPresets, shifts, user } from "@/lib/db/schema";
 import type { DayOffTiming } from "@/lib/dayoff/types"; // [fork]
 import type { HorizonCadence } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
+import type { NotificationStatus } from "@/lib/notify/schema"; // [fork] SPEC 12.51
+import type { BannedMember } from "@/lib/people/bans"; // [fork] SPEC 12.51
+import type { AutoExtendErrorCode, AutoExtendMailKind } from "@/lib/rotation/auto-extend-types"; // [fork] SPEC 12.51
+import type { PlanWarning } from "@/lib/rotation/plan"; // [fork] SPEC 12.51
 import type { ReinforcedDate, RotationDutyKind, RotationPeriod, SkipDate } from "@/lib/rotation/types";
 
 export const rotations = sqliteTable(
@@ -49,6 +53,9 @@ export const rotations = sqliteTable(
     // [fork] Outlook-Horizont (SPEC 12.47): months ahead office@ sends events (null = unlimited) and when the limit moves on.
     outlookHorizonMonths: integer("outlook_horizon_months").default(3),
     outlookHorizonCadence: text("outlook_horizon_cadence").$type<HorizonCadence>().notNull().default("daily"),
+    // [fork] Automatisch fortschreiben (SPEC 12.51): off for every rotation until switched on; lead 1–24 months.
+    autoExtendEnabled: integer("auto_extend_enabled", { mode: "boolean" }).notNull().default(false),
+    autoExtendMonths: integer("auto_extend_months").notNull().default(6),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
@@ -133,5 +140,49 @@ export const rotationYearDeltas = sqliteTable(
   (table) => [primaryKey({ columns: [table.rotationId, table.year, table.userId] })]
 );
 
-export type Rotation = typeof rotations.$inferSelect;
+/** [fork] SPEC 12.51: what the last daily check of "Automatisch fortschreiben" found; one row per checked rotation. */
+export const rotationAutoExtend = sqliteTable("rotation_auto_extend", {
+  rotationId: text("rotation_id")
+    .primaryKey()
+    .references(() => rotations.id, { onDelete: "cascade" }),
+  /** Local YYYY-MM-DD of the last completed check; at most one check a day. */
+  checkedOn: text("checked_on"),
+  extendedOn: text("extended_on"),
+  /** The target the last automatic extension planned up to; days up to it count as covered. */
+  extendedTo: text("extended_to"),
+  /** Hard error of the last check; null after a success or when up to date. */
+  error: text("error").$type<AutoExtendErrorCode>(),
+  warnings: text("warnings", { mode: "json" }).$type<PlanWarning[]>().notNull().default(sql`'[]'`),
+  bannedMembers: text("banned_members", { mode: "json" }).$type<BannedMember[]>().notNull().default(sql`'[]'`),
+  holidayGapYears: text("holiday_gap_years", { mode: "json" }).$type<number[]>().notNull().default(sql`'[]'`),
+  /** Years already mailed about an empty Feiertagskalender, so each year is mailed once. */
+  holidayMailedYears: text("holiday_mailed_years", { mode: "json" }).$type<number[]>().notNull().default(sql`'[]'`),
+});
+
+/** [fork] SPEC 12.51: mails to the calendar owner; the recipient is resolved when the mail is sent. */
+export const rotationAutoOutbox = sqliteTable(
+  "rotation_auto_outbox",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    kind: text("kind").$type<AutoExtendMailKind>().notNull(),
+    rotationId: text("rotation_id")
+      .notNull()
+      .references(() => rotations.id, { onDelete: "cascade" }),
+    errorCode: text("error_code").$type<AutoExtendErrorCode>(),
+    year: integer("year"),
+    status: text("status").$type<NotificationStatus>().notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: integer("next_attempt_at", { mode: "timestamp" }),
+    lastError: text("last_error"),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    sentAt: integer("sent_at", { mode: "timestamp" }),
+  },
+  (table) => [index("rotation_auto_outbox_due_idx").on(table.status, table.nextAttemptAt)]
+);
+
+export type Rotation =typeof rotations.$inferSelect;
 export type NewRotation = typeof rotations.$inferInsert;

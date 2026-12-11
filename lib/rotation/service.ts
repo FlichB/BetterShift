@@ -291,6 +291,9 @@ function configValues(input: RotationInput) {
     dayOffTiming: input.dayOffTiming, // [fork] Dienstfrei
     yearlyFairness: input.yearlyFairness, // [fork] Jahresausgleich
     minPresent: input.minPresent, // [fork] Mindestbesetzung
+    // [fork] SPEC 12.51: left out = keep the stored value (update) or the column default (create).
+    ...(input.autoExtendEnabled !== undefined ? { autoExtendEnabled: input.autoExtendEnabled } : {}),
+    ...(input.autoExtendMonths !== undefined ? { autoExtendMonths: input.autoExtendMonths } : {}),
   };
 }
 

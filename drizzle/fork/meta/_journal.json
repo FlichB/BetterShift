@@ -155,6 +155,13 @@
       "when": 1796906120155,
       "tag": "0021_mixed_quicksilver",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1796986628016,
+      "tag": "0022_bitter_sersi",
+      "breakpoints": true
     }
   ]
 }

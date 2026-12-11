@@ -32,6 +32,21 @@ describe("validateRotationInput", () => {
     expect(result).toEqual({ ok: true, value: { ...valid, name: "Samstagsdienst" } });
   });
 
+  // [fork] SPEC 12.51
+  it("returns the auto-extend fields only when sent, and checks them", () => {
+    const plain = validateRotationInput(valid);
+    expect(plain.ok && ("autoExtendEnabled" in plain.value || "autoExtendMonths" in plain.value)).toBe(false);
+    expect(validateRotationInput({ ...valid, autoExtendEnabled: true, autoExtendMonths: 24 })).toMatchObject({
+      ok: true,
+      value: { autoExtendEnabled: true, autoExtendMonths: 24 },
+    });
+    expect(validateRotationInput({ ...valid, autoExtendMonths: 1 })).toMatchObject({ ok: true, value: { autoExtendMonths: 1 } });
+    expect(validateRotationInput({ ...valid, autoExtendEnabled: "yes" })).toEqual({ ok: false, error: "autoExtendEnabled" });
+    for (const autoExtendMonths of [0, 25, 1.5, null, "6"]) {
+      expect(validateRotationInput({ ...valid, autoExtendMonths })).toEqual({ ok: false, error: "autoExtendMonths" });
+    }
+  });
+
   it("defaults optional fields", () => {
     const { startOffset, skipDates, periodDays, closedTitle, holidayCalendarId, holidayOpenDates, ...rest } = valid;
     void startOffset; void skipDates; void periodDays; void closedTitle; void holidayCalendarId; void holidayOpenDates;

@@ -2,6 +2,7 @@ import { ENTRY_TITLE_DEFAULT, validateEntryTitle } from "@/lib/rotation/entry-ti
 import { DEFAULT_DAY_OFF_TITLE, type DayOffTiming } from "@/lib/dayoff/types"; // [fork] Dienstfrei
 import { formatDateToLocal } from "@/lib/date-utils";
 import { isValidLocalDate, toDayNumber } from "@/lib/rotation/dates";
+import { AUTO_EXTEND_MAX_MONTHS, AUTO_EXTEND_MIN_MONTHS } from "@/lib/rotation/auto-extend-types"; // [fork] SPEC 12.51
 import { MAX_YEAR_DELTA } from "@/lib/rotation/yearly"; // [fork] Jahresausgleich
 import { ROTATION_PERIODS, type ReinforcedDate, type RotationPeriod, type SkipDate } from "@/lib/rotation/types";
 
@@ -31,6 +32,9 @@ export interface RotationInput {
   /** [fork] Jahresausgleich (SPEC 12.41). */
   yearlyFairness: boolean;
   minPresent: number | null; // [fork] Mindestbesetzung
+  /** [fork] SPEC 12.51: present only when sent; left out, a PUT keeps the stored value and a POST the column default. */
+  autoExtendEnabled?: boolean;
+  autoExtendMonths?: number;
 }
 
 export type RotationValidationError =
@@ -56,6 +60,8 @@ export type RotationValidationError =
   | "dayOffExcluded"
   | "yearlyFairness"
   | "minPresent"
+  | "autoExtendEnabled" // [fork] SPEC 12.51
+  | "autoExtendMonths" // [fork] SPEC 12.51
   | "yearDelta"
   | "range";
 
@@ -159,6 +165,16 @@ export function validateRotationInput(body: unknown, today: string = formatDateT
   // [fork] Mindestbesetzung: off unless set; at least one Teilnehmer must be able to be away.
   const minPresent = b.minPresent ?? null;
   if (minPresent !== null && (!isInt(minPresent) || minPresent < 1 || minPresent > memberIds.length - 1)) return fail("minPresent");
+  // [fork] SPEC 12.51: Automatisch fortschreiben; only checked and returned when sent.
+  const autoExtendEnabled = b.autoExtendEnabled;
+  if (autoExtendEnabled !== undefined && typeof autoExtendEnabled !== "boolean") return fail("autoExtendEnabled");
+  const autoExtendMonths = b.autoExtendMonths;
+  if (
+    autoExtendMonths !== undefined &&
+    (!isInt(autoExtendMonths) || autoExtendMonths < AUTO_EXTEND_MIN_MONTHS || autoExtendMonths > AUTO_EXTEND_MAX_MONTHS)
+  ) {
+    return fail("autoExtendMonths");
+  }
 
   // Past entries are kept untouched: the plan is counted from startDate, so dropping one would
   // shift the future Besetzung. Only future entries must fit the current rotation.
@@ -199,6 +215,8 @@ export function validateRotationInput(body: unknown, today: string = formatDateT
       dayOffExcludedIds: [...new Set(dayOffExcludedIds as string[])], // [fork] Dienstfrei
       yearlyFairness, // [fork] Jahresausgleich
       minPresent, // [fork] Mindestbesetzung
+      ...(autoExtendEnabled !== undefined ? { autoExtendEnabled } : {}), // [fork] SPEC 12.51
+      ...(autoExtendMonths !== undefined ? { autoExtendMonths } : {}), // [fork] SPEC 12.51
     },
   };
 }
