@@ -16,6 +16,7 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
   const update = useSetCalendarVacation(calendarId);
   const updateTeam = useSetCalendarVacationTeamOutlook(calendarId); // [fork] SPEC 12.52
   const [confirm, setConfirm] = useState<TeamPreview | null>(null); // [fork] SPEC 12.53
+  const [shown, setShown] = useState<TeamPreview | null>(null); // [fork] SPEC 12.53: keep the texts during the close animation
   const [checking, setChecking] = useState(false);
   if (!setting.data) return null;
   const { enabled, hasRotation, canToggle, teamOutlook, outlookConfigured } = setting.data;
@@ -26,7 +27,10 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
     setChecking(true);
     try {
       const preview = await fetchTeamPreview(calendarId);
-      if (preview.events > 0) setConfirm(preview);
+      if (preview.events > 0) {
+        setConfirm(preview);
+        setShown(preview); // [fork] SPEC 12.53: keep the texts during the close animation
+      }
       else updateTeam.mutate(true, { onError: failed });
     } catch {
       failed();
@@ -74,7 +78,7 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
         open={confirm !== null}
         onOpenChange={(open) => !open && setConfirm(null)}
         title={t("vacation.calendarSetting.teamConfirmTitle")}
-        description={confirm ? t("vacation.calendarSetting.teamConfirm", { events: confirm.events, people: confirm.people, invitations: confirm.invitations }) : undefined}
+        description={shown ? t("vacation.calendarSetting.teamConfirm", { events: shown.events, people: shown.people, invitations: shown.invitations }) : undefined} // [fork] SPEC 12.53: keep the texts during the close animation
         confirmText={t("vacation.calendarSetting.teamConfirmAction")}
         onConfirm={() => {
           updateTeam.mutate(true, { onError: failed });
