@@ -1,21 +1,39 @@
 "use client";
 
 // [fork] SPEC 12.45: the Urlaub switch in the calendar's general settings; saves at once.
-// SPEC 12.52: below it, "Urlaub in Outlook ans Team schicken".
+// SPEC 12.52/12.53: below it, "Termine in Outlook ans Team schicken", confirmed with a preview when office@ really sends.
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { Switch } from "@/components/ui/switch";
-import { useCalendarVacationSetting, useSetCalendarVacation, useSetCalendarVacationTeamOutlook } from "@/hooks/useVacations";
+import { fetchTeamPreview, useCalendarVacationSetting, useSetCalendarVacation, useSetCalendarVacationTeamOutlook } from "@/hooks/useVacations";
+import type { TeamPreview } from "@/lib/vacation/types";
 
 export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
   const t = useTranslations();
   const setting = useCalendarVacationSetting(calendarId);
   const update = useSetCalendarVacation(calendarId);
   const updateTeam = useSetCalendarVacationTeamOutlook(calendarId); // [fork] SPEC 12.52
+  const [confirm, setConfirm] = useState<TeamPreview | null>(null); // [fork] SPEC 12.53
+  const [checking, setChecking] = useState(false);
   if (!setting.data) return null;
-  const { enabled, hasRotation, canToggle, teamOutlook } = setting.data;
+  const { enabled, hasRotation, canToggle, teamOutlook, outlookConfigured } = setting.data;
   const noEffect = !enabled && !hasRotation; // the team switch does nothing in a calendar without Urlaub
   const failed = () => toast.error(t("vacation.calendarSetting.failed"));
+  const switchTeam = async (checked: boolean) => {
+    if (!checked || !outlookConfigured) return updateTeam.mutate(checked, { onError: failed });
+    setChecking(true);
+    try {
+      const preview = await fetchTeamPreview(calendarId);
+      if (preview.events > 0) setConfirm(preview);
+      else updateTeam.mutate(true, { onError: failed });
+    } catch {
+      failed();
+    } finally {
+      setChecking(false);
+    }
+  };
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-4">
@@ -48,10 +66,21 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
         <Switch
           id="calendar-vacation-team-outlook"
           checked={teamOutlook}
-          disabled={!canToggle || updateTeam.isPending || (noEffect && !teamOutlook)}
-          onCheckedChange={(checked) => updateTeam.mutate(checked, { onError: failed })}
+          disabled={!canToggle || updateTeam.isPending || checking || (noEffect && !teamOutlook)}
+          onCheckedChange={(checked) => void switchTeam(checked)}
         />
       </div>
+      <ConfirmationDialog
+        open={confirm !== null}
+        onOpenChange={(open) => !open && setConfirm(null)}
+        title={t("vacation.calendarSetting.teamConfirmTitle")}
+        description={confirm ? t("vacation.calendarSetting.teamConfirm", { events: confirm.events, people: confirm.people }) : undefined}
+        confirmText={t("vacation.calendarSetting.teamConfirmAction")}
+        onConfirm={() => {
+          updateTeam.mutate(true, { onError: failed });
+          setConfirm(null);
+        }}
+      />
     </div>
   );
 }

@@ -1717,8 +1717,8 @@
       "myVacationsHint": "Entscheidungen und Änderungen zu meinem Urlaub",
       "vacationRequests": "Urlaubsanträge",
       "vacationRequestsHint": "Neue Anträge und Änderungswünsche der Teilnehmer, die ich verwalte",
-      "othersVacations": "Urlaub der anderen in Outlook",
-      "othersVacationsHint": "Termine „'{Nickname}' frei“ von office@ für Urlaube in deinen Teamkalendern"
+      "othersVacations": "Termine der anderen in Outlook",
+      "othersVacationsHint": "Einladungen von office@ zu Diensten, Dienstfrei, Schließtagen und Urlauben der anderen in deinen Kalendern"
     },
     "title": "Tauschbörse",
     "subtitle": "Dienste tauschen",
@@ -2106,9 +2106,12 @@
       "withRotation": "Teilnehmer der Rotation haben hier immer Urlaub. Der Schalter gilt für alle anderen Mitglieder.",
       "adminOnly": "Nur Admins können diesen Schalter ändern.",
       "failed": "Die Einstellung konnte nicht gespeichert werden.",
-      "teamTitle": "Urlaub in Outlook ans Team schicken",
-      "teamHint": "office@ lädt alle mit Zuweisung zu einem Termin „'{Nickname}' frei“ ein. Wirkt nur mit eingerichtetem Outlook.",
-      "teamNeedsVacation": "Wirkt erst, wenn „Urlaub in diesem Kalender“ eingeschaltet ist."
+      "teamTitle": "Termine in Outlook ans Team schicken",
+      "teamHint": "office@ lädt Besitzer und alle mit Zuweisung zu Diensten, Dienstfrei, Schließtagen und Urlauben dieses Kalenders ein (Status Frei, ohne Erinnerung). Dienste, Dienstfrei und Schließtage nur, wenn die Rotation „In Outlook (office@) eintragen“ an hat. Wirkt nur mit eingerichtetem Outlook.",
+      "teamNeedsVacation": "Wirkt erst mit einer Rotation in diesem Kalender oder wenn „Urlaub in diesem Kalender“ eingeschaltet ist.",
+      "teamConfirmTitle": "Termine ans Team schicken?",
+      "teamConfirm": "office@ verschickt damit {events} Termine an {people} Personen. Jede spätere Änderung geht ebenfalls an alle.",
+      "teamConfirmAction": "Einschalten"
     },
     "errors": {
       "notFound": "Urlaub nicht gefunden.",

@@ -12,7 +12,8 @@ export const DEFAULT_PREFERENCES: NotificationPreferences = {
   dayOffRequests: true,
   myVacations: true,
   vacationRequests: true,
-  othersVacations: true, // [fork] SPEC 12.52
+  // [fork] SPEC 12.53: covers all team events ("Termine der anderen in Outlook"); the name stays from 12.52.
+  othersVacations: true,
 };
 
 export function preferenceFor(kind: NotificationKind): keyof NotificationPreferences {

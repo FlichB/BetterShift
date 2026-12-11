@@ -1717,8 +1717,8 @@
       "myVacationsHint": "Décisions et changements concernant mes congés",
       "vacationRequests": "Demandes de congé",
       "vacationRequestsHint": "Nouvelles demandes et demandes de changement des participants que je gère",
-      "othersVacations": "Congés des autres dans Outlook",
-      "othersVacationsHint": "Rendez-vous « '{Nickname}' en repos » d'office@ pour les congés dans tes calendriers d'équipe"
+      "othersVacations": "Rendez-vous des autres dans Outlook",
+      "othersVacationsHint": "Invitations d'office@ aux services, repos, jours de fermeture et congés des autres dans tes calendriers"
     },
     "title": "Bourse d'échange",
     "subtitle": "Échanger des services",
@@ -2106,9 +2106,12 @@
       "withRotation": "Les participants de la rotation ont toujours les congés ici. L'interrupteur s'applique aux autres membres.",
       "adminOnly": "Seuls les administrateurs peuvent modifier ce réglage.",
       "failed": "Le réglage n'a pas pu être enregistré.",
-      "teamTitle": "Envoyer les congés à l'équipe dans Outlook",
-      "teamHint": "office@ invite toutes les personnes ayant une attribution à un rendez-vous « '{Nickname}' en repos ». Ne fonctionne qu'avec Outlook configuré.",
-      "teamNeedsVacation": "Ne prend effet que lorsque « Congés dans ce calendrier » est activé."
+      "teamTitle": "Envoyer les rendez-vous à l'équipe dans Outlook",
+      "teamHint": "office@ invite le propriétaire et toutes les personnes ayant accès aux services, repos, jours de fermeture et congés de ce calendrier (statut libre, sans rappel). Services, repos et jours de fermeture seulement si la rotation a activé « Ajouter à Outlook (office@) ». Ne fonctionne qu'avec Outlook configuré.",
+      "teamNeedsVacation": "Ne prend effet qu'avec une rotation dans ce calendrier ou lorsque « Congés dans ce calendrier » est activé.",
+      "teamConfirmTitle": "Envoyer les rendez-vous à l'équipe ?",
+      "teamConfirm": "office@ enverra {events} rendez-vous à {people} personnes. Chaque modification ultérieure sera aussi envoyée à tous.",
+      "teamConfirmAction": "Activer"
     },
     "errors": {
       "notFound": "Congé introuvable.",

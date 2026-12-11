@@ -1717,8 +1717,8 @@
       "myVacationsHint": "Rozhodnutí a změny k mé dovolené",
       "vacationRequests": "Žádosti o dovolenou",
       "vacationRequestsHint": "Nové žádosti a žádosti o změnu od účastníků, které spravuji",
-      "othersVacations": "Dovolené ostatních v Outlooku",
-      "othersVacationsHint": "Události „'{Nickname}' volno“ od office@ pro dovolené ve tvých týmových kalendářích"
+      "othersVacations": "Události ostatních v Outlooku",
+      "othersVacationsHint": "Pozvánky od office@ ke službám, volnu, zavíracím dnům a dovoleným ostatních ve tvých kalendářích"
     },
     "title": "Burza výměn",
     "subtitle": "Výměna služeb",
@@ -2106,9 +2106,12 @@
       "withRotation": "Účastníci rotace tu mají dovolenou vždy. Přepínač platí pro všechny ostatní členy.",
       "adminOnly": "Tento přepínač mohou měnit jen administrátoři.",
       "failed": "Nastavení se nepodařilo uložit.",
-      "teamTitle": "Posílat dovolené týmu v Outlooku",
-      "teamHint": "office@ pozve všechny s přiřazením na událost „'{Nickname}' volno“. Funguje jen s nastaveným Outlookem.",
-      "teamNeedsVacation": "Platí, až když je zapnuto „Dovolená v tomto kalendáři“."
+      "teamTitle": "Posílat události týmu v Outlooku",
+      "teamHint": "office@ zve vlastníka a všechny s přístupem ke službám, volnu, zavíracím dnům a dovoleným tohoto kalendáře (stav volno, bez připomenutí). Služby, volno a zavírací dny jen tehdy, když má rotace zapnuto „Zapsat do Outlooku (office@)“. Funguje jen s nastaveným Outlookem.",
+      "teamNeedsVacation": "Platí jen s rotací v tomto kalendáři, nebo když je zapnuto „Dovolená v tomto kalendáři“.",
+      "teamConfirmTitle": "Posílat události týmu?",
+      "teamConfirm": "office@ tím pošle {events} událostí {people} lidem. Každá pozdější změna půjde také všem.",
+      "teamConfirmAction": "Zapnout"
     },
     "errors": {
       "notFound": "Dovolená nebyla nalezena.",

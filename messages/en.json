@@ -1717,8 +1717,8 @@
       "myVacationsHint": "Decisions and changes to my vacation",
       "vacationRequests": "Vacation requests",
       "vacationRequestsHint": "New requests and change requests from the participants I manage",
-      "othersVacations": "Others' vacations in Outlook",
-      "othersVacationsHint": "Events \"'{Nickname}' off\" from office@ for vacations in your team calendars"
+      "othersVacations": "Others' events in Outlook",
+      "othersVacationsHint": "Invitations from office@ to the others' duties, days off, closed days and vacations in your calendars"
     },
     "title": "Swap board",
     "subtitle": "Swap duties",
@@ -2106,9 +2106,12 @@
       "withRotation": "Rotation members always have vacation here. The switch applies to all other members.",
       "adminOnly": "Only admins can change this switch.",
       "failed": "The setting could not be saved.",
-      "teamTitle": "Send vacations to the team in Outlook",
-      "teamHint": "office@ invites everyone with an assignment to an event \"'{Nickname}' off\". Only works when Outlook is set up.",
-      "teamNeedsVacation": "Only takes effect once “Vacation in this calendar” is on."
+      "teamTitle": "Send events to the team in Outlook",
+      "teamHint": "office@ invites the owner and everyone with access to this calendar's duties, days off, closed days and vacations (shown as free, no reminder). Duties, days off and closed days only if the rotation has “Add to Outlook (office@)” on. Only works with Outlook set up.",
+      "teamNeedsVacation": "Only takes effect with a rotation in this calendar or once “Vacation in this calendar” is on.",
+      "teamConfirmTitle": "Send events to the team?",
+      "teamConfirm": "office@ will send {events} events to {people} people. Every later change goes to everyone as well.",
+      "teamConfirmAction": "Switch on"
     },
     "errors": {
       "notFound": "Vacation not found.",
