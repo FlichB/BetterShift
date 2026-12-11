@@ -24,10 +24,20 @@ describe("notification preferences route", () => {
     expect(getPreferences(userId).othersVacations).toBe(false);
   });
 
-  it("rejects a body without the new switch", async () => {
-    session.userId = createUser("Alt");
-    const old: Record<string, boolean> = { ...DEFAULT_PREFERENCES };
+  it("accepts a body without the new switch from an older client and keeps the stored value", async () => {
+    const userId = createUser("Alt");
+    session.userId = userId;
+    await put({ ...DEFAULT_PREFERENCES, othersVacations: false });
+    const old: Record<string, boolean> = { ...DEFAULT_PREFERENCES, myOffers: false };
     delete old.othersVacations;
-    expect((await put(old)).status).toBe(400);
+    const res = await put(old);
+    expect(res.status).toBe(200);
+    expect((await res.json()).preferences).toEqual({ ...DEFAULT_PREFERENCES, myOffers: false, othersVacations: false });
+    expect(getPreferences(userId)).toEqual({ ...DEFAULT_PREFERENCES, myOffers: false, othersVacations: false });
+  });
+
+  it("still rejects a non-boolean new switch", async () => {
+    session.userId = createUser("Falsch");
+    expect((await put({ ...DEFAULT_PREFERENCES, othersVacations: "no" })).status).toBe(400);
   });
 });

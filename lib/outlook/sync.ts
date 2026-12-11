@@ -2,7 +2,7 @@
 // Local fingerprints decide what changed, so Graph is only called for real differences —
 // including holder changes made through upstream signup routes, which fork code never sees.
 // One event per Platz (spec 12.32); a swap is one cancel plus one create.
-import { and, eq, gte, inArray } from "drizzle-orm"; // [fork] gte
+import { and, eq, gt, gte, inArray } from "drizzle-orm"; // [fork] gt, gte
 import { db } from "@/lib/db";
 import { calendarShares, calendars, shiftSignups, shifts, user } from "@/lib/db/schema"; // [fork] SPEC 12.52 calendars, calendarShares
 import { formatDateToLocal } from "@/lib/date-utils";
@@ -38,6 +38,8 @@ export interface SyncOptions {
   cancelComment: string;
   /** [fork] SPEC 12.47: text for an event that only left the Outlook horizon; falls back to cancelComment. */
   horizonCancelComment?: (months: number) => string;
+  /** [fork] SPEC 12.52: text for a cancelled vacation event (own or team); falls back to cancelComment. */
+  vacationCancelComment?: string;
   rotationId?: string;
   limit?: number;
 }
@@ -196,7 +198,8 @@ export function loadDesiredVacationTeamEvents(now: Date, rotationId?: string): P
     .from(vacations)
     .innerJoin(user, eq(user.id, vacations.userId))
     .leftJoin(userNames, eq(userNames.userId, user.id))
-    .where(and(eq(vacations.status, "approved"), gte(vacations.endDate, today)))
+    // Strictly after today: from the last day on the team event is left untouched (no patch, no cancel).
+    .where(and(eq(vacations.status, "approved"), gt(vacations.endDate, today)))
     .all()
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   if (rows.length === 0) return [];
@@ -264,6 +267,8 @@ export function loadDesiredPlaces(now: Date, rotationId?: string, skipped?: Hori
 
 /** [fork] SPEC 12.47: an event that only left the horizon says when it comes back. */
 function cancelCommentFor(job: CancelJob, options: SyncOptions): string {
+  // [fork] SPEC 12.52: vacation events (own and team) never have a horizon and get their own text.
+  if (options.vacationCancelComment && /^vacation(-team)?:/.test(job.row.eventKey)) return options.vacationCancelComment;
   return job.horizonMonths !== null && options.horizonCancelComment ? options.horizonCancelComment(job.horizonMonths) : options.cancelComment;
 }
 

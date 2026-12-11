@@ -55,11 +55,16 @@ export function setPreferences(userId: string, prefs: NotificationPreferences): 
   return prefs;
 }
 
-/** Exactly the eight boolean switches; anything else is rejected. */
-export function validatePreferences(body: unknown): NotificationPreferences | null {
+/** A request body: like NotificationPreferences, but an older client may omit othersVacations (SPEC 12.52). */
+export type NotificationPreferencesInput = Omit<NotificationPreferences, "othersVacations"> & { othersVacations?: boolean };
+
+/** The seven classic boolean switches plus an optional eighth; anything else is rejected. */
+export function validatePreferences(body: unknown): NotificationPreferencesInput | null {
   if (typeof body !== "object" || body === null) return null;
   const { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations } = body as Record<string, unknown>;
-  const flags = [offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations];
+  const flags = [offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests];
   if (!flags.every((flag) => typeof flag === "boolean")) return null;
-  return { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations } as NotificationPreferences;
+  if (othersVacations === undefined) return { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests } as NotificationPreferencesInput;
+  if (typeof othersVacations !== "boolean") return null;
+  return { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations } as NotificationPreferencesInput;
 }

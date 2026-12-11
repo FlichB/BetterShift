@@ -68,10 +68,11 @@ async function logFailures(failures: SyncFailure[]): Promise<void> {
 }
 
 /** Event body and cancel texts in the mail locale; an event beyond the horizon says when it comes back (SPEC 12.47). */
-export function syncTexts(t: MailTranslator, appUrl: string): Pick<SyncOptions, "renderBody" | "cancelComment" | "horizonCancelComment"> {
+export function syncTexts(t: MailTranslator, appUrl: string): Pick<SyncOptions, "renderBody" | "cancelComment" | "horizonCancelComment" | "vacationCancelComment"> {
   return {
     renderBody: (event) => renderEventBody(t, appUrl, event.details),
     cancelComment: t("outlook.cancelComment"),
+    vacationCancelComment: t("outlook.vacationCancelComment"), // [fork] SPEC 12.52
     horizonCancelComment: (months) => t("outlook.horizonCancelComment", { months }),
   };
 }

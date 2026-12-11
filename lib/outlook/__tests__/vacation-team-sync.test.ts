@@ -127,6 +127,48 @@ describe("team events in the sync", () => {
     expect(rowOf(vacationKey(v.id))).toMatchObject({ state: "active" }); // the person's own event stays
   });
 
+  it("passes the vacation cancel text for vacation and team events, the duty text for duties", async () => {
+    const t = seedTeam({ members: 2 });
+    teamOn(t.calendarId);
+    const v = approve(t.memberIds[0]);
+    await syncOutlook(graph, now, { ...options, vacationCancelComment: "urlaub-entfaellt" });
+    const teamId = rowOf(vacationTeamKey(v.id))!.eventId!;
+    const ownId = rowOf(vacationKey(v.id))!.eventId!;
+    db.update(vacations).set({ status: "cancelled" }).where(eq(vacations.id, v.id)).run();
+    await syncOutlook(graph, now, { ...options, vacationCancelComment: "urlaub-entfaellt" });
+    expect(graph.cancelComments.get(teamId)).toBe("urlaub-entfaellt");
+    expect(graph.cancelComments.get(ownId)).toBe("urlaub-entfaellt");
+    // Without the option the vacation events fall back to cancelComment.
+    const w = approve(t.memberIds[0], { startDate: "2026-12-14", endDate: "2026-12-18" });
+    await syncOutlook(graph, now, options);
+    const fallbackId = rowOf(vacationTeamKey(w.id))!.eventId!;
+    db.update(vacations).set({ status: "cancelled" }).where(eq(vacations.id, w.id)).run();
+    await syncOutlook(graph, now, options);
+    expect(graph.cancelComments.get(fallbackId)).toBe("entfällt");
+  });
+
+  it("touches the team event no more on the last vacation day", async () => {
+    const t = seedTeam({ members: 2 });
+    const [holder, colleague] = t.memberIds;
+    teamOn(t.calendarId);
+    const earlier = new Date(2026, 9, 20, 12, 0);
+    const v = approve(holder, { startDate: "2026-10-19", endDate: "2026-10-22" }); // ends on `now`
+    await syncOutlook(graph, earlier, options);
+    const eventId = rowOf(vacationTeamKey(v.id))!.eventId!;
+    expect(rowOf(vacationTeamKey(v.id))).toMatchObject({ state: "active" });
+
+    const touched = (before: number) => graph.calls.slice(before).filter((c) => c.endsWith(`:${eventId}`));
+    optOut(colleague); // a changed invitee list is not patched any more …
+    let before = graph.calls.length;
+    await syncOutlook(graph, now, options);
+    expect(touched(before)).toEqual([]);
+    setVacationTeamOutlook(t.calendarId, false); // … and a switched-off team is not cancelled
+    before = graph.calls.length;
+    await syncOutlook(graph, now, options);
+    expect(touched(before)).toEqual([]);
+    expect(rowOf(vacationTeamKey(v.id))).toMatchObject({ state: "active" });
+  });
+
   it("cancels the team event when the vacation is cancelled", async () => {
     const t = seedTeam({ members: 1 });
     teamOn(t.calendarId);

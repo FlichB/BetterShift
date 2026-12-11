@@ -14,7 +14,8 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
   const updateTeam = useSetCalendarVacationTeamOutlook(calendarId); // [fork] SPEC 12.52
   if (!setting.data) return null;
   const { enabled, hasRotation, canToggle, teamOutlook } = setting.data;
-  const failed = () => toast.error(t("vacation.calendarSetting.failed"));
+  const noEffect = !enabled && !hasRotation; // the team switch does nothing in a calendar without Urlaub
+  const failed =() => toast.error(t("vacation.calendarSetting.failed"));
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-4">
@@ -42,11 +43,12 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
             {t("vacation.calendarSetting.teamTitle")}
           </label>
           <p className="text-xs text-fg-tertiary">{t("vacation.calendarSetting.teamHint")}</p>
+          {noEffect && <p className="text-xs text-fg-tertiary">{t("vacation.calendarSetting.teamNeedsVacation")}</p>}
         </div>
         <Switch
           id="calendar-vacation-team-outlook"
           checked={teamOutlook}
-          disabled={!canToggle || updateTeam.isPending}
+          disabled={!canToggle || updateTeam.isPending || (noEffect && !teamOutlook)}
           onCheckedChange={(checked) => updateTeam.mutate(checked, { onError: failed })}
         />
       </div>

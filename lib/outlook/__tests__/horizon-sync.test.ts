@@ -23,6 +23,7 @@ const run = (at: Date = now) =>
     renderBody: () => "<p>b</p>",
     cancelComment: "entfällt",
     horizonCancelComment: (months) => `horizont:${months}`,
+    vacationCancelComment: "urlaub", // duties must keep cancelComment (SPEC 12.52)
     rotationId: s.rotation.id,
     limit: 500,
   });

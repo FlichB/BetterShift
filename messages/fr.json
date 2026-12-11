@@ -2081,6 +2081,7 @@
     "eventTime": "Horaire du service : {time}",
     "eventPartners": "Avec : {names}",
     "cancelComment": "Ce rendez-vous ne te concerne plus : la place a été échangée, réattribuée ou le service a été supprimé.",
+    "vacationCancelComment": "Ce rendez-vous est annulé : les congés ont été modifiés ou annulés, ou tu ne reçois plus ces rendez-vous de congés.",
     "horizonCancelComment": "Ce rendez-vous te sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}. D'ici là, tu le trouveras dans le calendrier BetterShift et dans le flux de calendrier."
   },
   "personalFeed": {
@@ -2105,7 +2106,8 @@
       "adminOnly": "Seuls les administrateurs peuvent modifier ce réglage.",
       "failed": "Le réglage n'a pas pu être enregistré.",
       "teamTitle": "Envoyer les congés à l'équipe dans Outlook",
-      "teamHint": "office@ invite toutes les personnes ayant une attribution à un rendez-vous « '{Nickname}' en repos ». Ne fonctionne qu'avec Outlook configuré."
+      "teamHint": "office@ invite toutes les personnes ayant une attribution à un rendez-vous « '{Nickname}' en repos ». Ne fonctionne qu'avec Outlook configuré.",
+      "teamNeedsVacation": "Ne prend effet que lorsque « Congés dans ce calendrier » est activé."
     },
     "errors": {
       "notFound": "Congé introuvable.",

@@ -20,9 +20,12 @@ describe("notification preferences", () => {
     expect(preferenceFor("offer_declined")).toBe("myOffers");
   });
 
-  it("accepts exactly eight booleans", () => {
+  it("accepts seven or eight booleans (an older client omits othersVacations)", () => {
     const all = { offersToAll: true, offersToMe: false, myOffers: true, myDayOffs: false, dayOffRequests: true, myVacations: true, vacationRequests: true, othersVacations: false };
     expect(validatePreferences(all)).toEqual(all);
+    const older: Record<string, boolean> = { ...all };
+    delete older.othersVacations;
+    expect(validatePreferences(older)).toEqual(older);
     expect(validatePreferences({ ...all, othersVacations: "no" })).toBeNull();
     expect(validatePreferences({ offersToAll: true, offersToMe: false, myOffers: true })).toBeNull();
     expect(validatePreferences({ ...all, offersToAll: "yes" })).toBeNull();

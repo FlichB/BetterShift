@@ -2081,6 +2081,7 @@
     "eventTime": "Orario del turno: {time}",
     "eventPartners": "Con: {names}",
     "cancelComment": "Questo appuntamento per te non è più valido: il posto è stato scambiato, riassegnato o il turno è stato eliminato.",
+    "vacationCancelComment": "Questo appuntamento è annullato: le ferie sono state modificate o annullate, oppure non ricevi più questi appuntamenti di ferie.",
     "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario."
   },
   "personalFeed": {
@@ -2105,7 +2106,8 @@
       "adminOnly": "Solo gli amministratori possono modificare questa impostazione.",
       "failed": "Impossibile salvare l'impostazione.",
       "teamTitle": "Inviare le ferie al team in Outlook",
-      "teamHint": "office@ invita tutte le persone con un'assegnazione a un appuntamento «'{Nickname}' libero». Funziona solo con Outlook configurato."
+      "teamHint": "office@ invita tutte le persone con un'assegnazione a un appuntamento «'{Nickname}' libero». Funziona solo con Outlook configurato.",
+      "teamNeedsVacation": "Ha effetto solo quando «Ferie in questo calendario» è attivo."
     },
     "errors": {
       "notFound": "Ferie non trovate.",

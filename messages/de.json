@@ -2081,6 +2081,7 @@
     "eventTime": "Dienstzeit: {time}",
     "eventPartners": "Mit: {names}",
     "cancelComment": "Dieser Termin entfällt für dich – der Platz wurde getauscht, umbesetzt oder der Dienst gestrichen.",
+    "vacationCancelComment": "Dieser Termin entfällt – der Urlaub wurde geändert oder storniert, oder du bekommst diese Urlaubstermine nicht mehr.",
     "horizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist. Bis dahin findest du ihn im BetterShift-Kalender und im Kalender-Feed."
   },
   "personalFeed": {
@@ -2105,7 +2106,8 @@
       "adminOnly": "Nur Admins können diesen Schalter ändern.",
       "failed": "Die Einstellung konnte nicht gespeichert werden.",
       "teamTitle": "Urlaub in Outlook ans Team schicken",
-      "teamHint": "office@ lädt alle mit Zuweisung zu einem Termin „'{Nickname}' frei“ ein. Wirkt nur mit eingerichtetem Outlook."
+      "teamHint": "office@ lädt alle mit Zuweisung zu einem Termin „'{Nickname}' frei“ ein. Wirkt nur mit eingerichtetem Outlook.",
+      "teamNeedsVacation": "Wirkt erst, wenn „Urlaub in diesem Kalender“ eingeschaltet ist."
     },
     "errors": {
       "notFound": "Urlaub nicht gefunden.",

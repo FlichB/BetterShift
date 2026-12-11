@@ -2081,6 +2081,7 @@
     "eventTime": "Duty time: {time}",
     "eventPartners": "With: {names}",
     "cancelComment": "This appointment no longer applies to you – the spot was swapped, reassigned or the duty was cancelled.",
+    "vacationCancelComment": "This event is cancelled – the vacation was changed or cancelled, or you no longer receive these vacation events.",
     "horizonCancelComment": "You will be invited to this appointment again automatically once it is less than {months, plural, one {# month} other {# months}} away. Until then you will find it in the BetterShift calendar and in your calendar feed."
   },
   "personalFeed": {
@@ -2105,7 +2106,8 @@
       "adminOnly": "Only admins can change this switch.",
       "failed": "The setting could not be saved.",
       "teamTitle": "Send vacations to the team in Outlook",
-      "teamHint": "office@ invites everyone with an assignment to an event \"'{Nickname}' off\". Only works when Outlook is set up."
+      "teamHint": "office@ invites everyone with an assignment to an event \"'{Nickname}' off\". Only works when Outlook is set up.",
+      "teamNeedsVacation": "Only takes effect once “Vacation in this calendar” is on."
     },
     "errors": {
       "notFound": "Vacation not found.",
