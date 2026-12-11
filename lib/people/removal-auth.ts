@@ -35,8 +35,9 @@ export const accountRemovalPlugin = () => {
             const userId = (ctx.body as { userId?: unknown } | undefined)?.userId;
             if (userId == null) return; // better-auth rejects the missing field itself
             const session = await getSessionFromCtx(ctx);
+            if (!session) return; // unauthenticated: better-auth answers 401, no 403 that would reveal the id exists
             const target = db.select().from(user).where(eq(user.id, String(userId))).get();
-            if (target && !canDeleteUser(session?.user as AdminUser, target as AdminUser)) {
+            if (target && !canDeleteUser(session.user as AdminUser, target as AdminUser)) {
               throw new APIError("FORBIDDEN", { message: "Only superadmins can delete users" });
             }
             assertAccountRemovable(String(userId));

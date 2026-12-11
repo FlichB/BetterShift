@@ -160,10 +160,14 @@ describe("DELETE /api/auth/delete-account", () => {
   it("deletes a plain account and keeps the Plätze it set up for others", async () => {
     const me = await signUp("plain");
     const { team, shiftId } = authoredSignup(me.id);
+    const ownShiftId = insertShift(team.calendarId, "2026-11-08");
+    db.update(shifts).set({ createdBy: me.id }).where(eq(shifts.id, ownShiftId)).run();
     const res = await deleteAccount(me.headers);
     expect(res.status).toBe(200);
     expect(exists(me.id)).toBe(false);
     expect(signedUpByOf(shiftId)).toEqual([team.ownerId]);
+    const kept = db.select({ createdBy: shifts.createdBy }).from(shifts).where(eq(shifts.id, ownShiftId)).get();
+    expect(kept).toEqual({ createdBy: null }); // creator mark cleared, shift kept
   });
 });
 
@@ -214,5 +218,11 @@ describe("better-auth delete endpoints", () => {
     await expect(auth.api.removeUser({ headers: admin.headers, body: { userId: participant } })).rejects.toMatchObject({
       statusCode: 403,
     });
+  });
+
+  it("/admin/remove-user without a session is left to better-auth (401, not 403)", async () => {
+    const victim = createUser("Opfer");
+    await expect(auth.api.removeUser({ body: { userId: victim } })).rejects.toMatchObject({ statusCode: 401 });
+    expect(exists(victim)).toBe(true);
   });
 });
