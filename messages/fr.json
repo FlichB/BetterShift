@@ -1229,6 +1229,7 @@
       "telemetryAutoSendFailed": "Échec de l'envoi automatique de la télémétrie",
       "dayOffNotificationFailed": "Impossible d'envoyer l'e-mail du jour de repos ({kind})",
       "rotationYearDeltaSet": "Rotation « {name} » : delta {year} modifié",
+      "rotationAutoExtended": "Rotation « {name} » : services {from} – {to} générés automatiquement",
       "calendarVacationEnabled": "Congés activés dans le calendrier « {calendar} »",
       "calendarVacationDisabled": "Congés désactivés dans le calendrier « {calendar} »",
       "vacationRequested": "Congé {from}–{to} demandé",
@@ -1624,6 +1625,16 @@
         "generic": "Cela n'a pas fonctionné. Réessaie."
       }
     },
+    "autoExtend": {
+      "errors": {
+        "noPlan": "La rotation n'a plus de services générés. Générez une fois via « Générer des services ».",
+        "noOwner": "L'agenda n'a pas de propriétaire pour attribuer les nouvelles places.",
+        "noMembers": "La rotation n'a aucun participant.",
+        "presetMissing": "Le modèle de la rotation n'existe plus.",
+        "presetArchived": "Le modèle de la rotation est archivé.",
+        "signupsDisabled": "Les inscriptions sont désactivées dans l'agenda."
+      }
+    },
     "errors": {
       "name": "Indique un nom (100 caractères max.).",
       "calendarId": "Agenda non valide.",
@@ -1983,7 +1994,9 @@
         "vacationChangeRejected": "Modification de congés refusée",
         "vacationEntered": "Congés enregistrés",
         "vacationChanged": "Congés modifiés",
-        "vacationCancelled": "Congés annulés"
+        "vacationCancelled": "Congés annulés",
+        "autoExtendFailed": "La rotation « {rotation} » n'a pas été prolongée automatiquement",
+        "autoExtendHolidaysMissing": "Jours fériés {year} manquants : rotation « {rotation} »"
       },
       "lead": {
         "offerToAll": "{name} propose le service du {duty}.",
@@ -2019,7 +2032,9 @@
         "vacationChangeRejectedTimed": "Ta modification des congés du {from} a été refusée.",
         "vacationEnteredTimed": "Des congés le {from} ont été enregistrés pour toi.",
         "vacationChangedTimed": "Tes congés ont été modifiés : désormais le {from} (avant : {previous}).",
-        "vacationCancelledTimed": "Tes congés du {from} ont été annulés."
+        "vacationCancelledTimed": "Tes congés du {from} ont été annulés.",
+        "autoExtendFailed": "La rotation « {rotation} » de l'agenda « {calendar} » n'a pas pu être prolongée automatiquement. Motif :",
+        "autoExtendHolidaysMissing": "Le calendrier des jours fériés de la rotation « {rotation} » de l'agenda « {calendar} » n'a aucune entrée pour {year}. La rotation a quand même été prolongée ; les jours fériés de {year} n'y sont pas fermés."
       },
       "kind": {
         "give": "Cession – celui qui accepte reprend le service.",
@@ -2034,7 +2049,10 @@
       "button": "Ouvrir le tableau d'échanges",
       "footer": "Modifier les notifications",
       "someone": "Quelqu'un",
-      "vacationRange": "du {from} au {to}"
+      "vacationRange": "du {from} au {to}",
+      "autoExtendFailedHint": "Rien n'a été modifié. Dès que le problème est corrigé, l'exécution quotidienne prolonge la rotation d'elle-même.",
+      "autoExtendHolidaysHint": "Complétez le calendrier des jours fériés pour {year}, puis lancez « Générer des services » dans la rotation.",
+      "rotationsButton": "Ouvrir les rotations"
     }
   },
   "outlook": {

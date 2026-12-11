@@ -1,5 +1,7 @@
 // [fork] Typed audit metadata for rotation events. Passed as the generic of
 // logUserAction<T>() so lib/audit-log.ts's union stays untouched.
+import type { AutoExtendMailKind } from "@/lib/rotation/auto-extend-types"; // [fork] SPEC 12.51
+
 export interface RotationAuditBase {
   rotationName: string;
   calendarId: string;
@@ -27,3 +29,11 @@ export type RotationYearDeltaSetMetadata = RotationAuditBase & { year: number; u
 
 // [fork] SPEC 12.51: an automatic extension (action "rotation.auto_extended"), same fields as a manual generation.
 export type RotationAutoExtendedMetadata = RotationGeneratedMetadata;
+
+// [fork] SPEC 12.51: a mail of the automatic extension gave up after the last retry.
+export interface RotationAutoExtendMailFailedMetadata {
+  kind: AutoExtendMailKind;
+  rotationId: string;
+  attempts: number;
+  message: string;
+}

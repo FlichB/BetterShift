@@ -4,6 +4,7 @@ import { logSystemEvent } from "@/lib/audit-log";
 import { formatDateToLocal } from "@/lib/date-utils";
 import { dispatchDayOffNotifications } from "@/lib/dayoff/dispatch"; // [fork]
 import { dispatchVacationNotifications } from "@/lib/vacation/dispatch"; // [fork] Urlaub
+import { dispatchAutoExtendNotifications } from "@/lib/rotation/auto-extend-mail"; // [fork] SPEC 12.51
 import { dispatchNotifications } from "@/lib/notify/dispatch";
 import { renderEventBody } from "@/lib/notify/render";
 import { getMailTranslator, type MailTranslator } from "@/lib/notify/translator";
@@ -106,6 +107,12 @@ async function runOnce(): Promise<void> {
     return null;
   }); // [fork] Urlaub
   if (vacationMails?.authError) return pause(vacationMails.authError);
+  // [fork] SPEC 12.51: mails of the automatic extension to the calendar owner.
+  const autoExtendMails = await dispatchAutoExtendNotifications(client, config, now).catch((error) => {
+    console.error("[Outlook] Rotation auto-extend mail dispatch failed:", error);
+    return null;
+  });
+  if (autoExtendMails?.authError) return pause(autoExtendMails.authError);
   if (sync.remaining > 0) state.rerun = true;
 }
 

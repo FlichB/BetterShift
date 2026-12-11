@@ -1229,6 +1229,7 @@
       "telemetryAutoSendFailed": "Error al enviar la telemetría automáticamente",
       "dayOffNotificationFailed": "No se pudo enviar el correo del día libre ({kind})",
       "rotationYearDeltaSet": "Rotación «{name}»: delta de {year} modificado",
+      "rotationAutoExtended": "Rotación “{name}”: turnos {from} – {to} generados automáticamente",
       "calendarVacationEnabled": "Vacaciones activadas en el calendario «{calendar}»",
       "calendarVacationDisabled": "Vacaciones desactivadas en el calendario «{calendar}»",
       "vacationRequested": "Vacaciones {from}–{to} solicitadas",
@@ -1624,6 +1625,16 @@
         "generic": "No ha funcionado. Inténtalo de nuevo."
       }
     },
+    "autoExtend": {
+      "errors": {
+        "noPlan": "La rotación ya no tiene turnos generados. Genera una vez con “Generar turnos”.",
+        "noOwner": "El calendario no tiene propietario que pueda asignar las nuevas plazas.",
+        "noMembers": "La rotación no tiene participantes.",
+        "presetMissing": "El preajuste de la rotación ya no existe.",
+        "presetArchived": "El preajuste de la rotación está archivado.",
+        "signupsDisabled": "Las inscripciones están desactivadas en el calendario."
+      }
+    },
     "errors": {
       "name": "Indica un nombre (máx. 100 caracteres).",
       "calendarId": "Calendario no válido.",
@@ -1983,7 +1994,9 @@
         "vacationChangeRejected": "Cambio de vacaciones rechazado",
         "vacationEntered": "Vacaciones registradas",
         "vacationChanged": "Vacaciones modificadas",
-        "vacationCancelled": "Vacaciones canceladas"
+        "vacationCancelled": "Vacaciones canceladas",
+        "autoExtendFailed": "La rotación “{rotation}” no se amplió automáticamente",
+        "autoExtendHolidaysMissing": "Faltan los festivos de {year}: rotación “{rotation}”"
       },
       "lead": {
         "offerToAll": "{name} ofrece el turno del {duty}.",
@@ -2019,7 +2032,9 @@
         "vacationChangeRejectedTimed": "Tu cambio de las vacaciones del {from} fue rechazado.",
         "vacationEnteredTimed": "Se han registrado para ti vacaciones el {from}.",
         "vacationChangedTimed": "Tus vacaciones se han modificado: ahora el {from} (antes {previous}).",
-        "vacationCancelledTimed": "Tus vacaciones del {from} fueron canceladas."
+        "vacationCancelledTimed": "Tus vacaciones del {from} fueron canceladas.",
+        "autoExtendFailed": "La rotación “{rotation}” del calendario “{calendar}” no se pudo ampliar automáticamente. Motivo:",
+        "autoExtendHolidaysMissing": "El calendario de festivos de la rotación “{rotation}” del calendario “{calendar}” no tiene entradas para {year}. La rotación se amplió de todos modos; los festivos de {year} no están cerrados en ella."
       },
       "kind": {
         "give": "Cesión – quien acepta se queda con el turno.",
@@ -2034,7 +2049,10 @@
       "button": "Abrir el tablón de intercambios",
       "footer": "Cambiar notificaciones",
       "someone": "Alguien",
-      "vacationRange": "del {from} al {to}"
+      "vacationRange": "del {from} al {to}",
+      "autoExtendFailedHint": "No se ha cambiado nada. En cuanto se corrija el problema, la ejecución diaria ampliará la rotación por sí sola.",
+      "autoExtendHolidaysHint": "Completa el calendario de festivos para {year} y después ejecuta “Generar turnos” en la rotación.",
+      "rotationsButton": "Abrir rotaciones"
     }
   },
   "outlook": {

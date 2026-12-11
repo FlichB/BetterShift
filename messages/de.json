@@ -1159,6 +1159,7 @@
       "rotationGenerated": "Rotation „{name}“: Dienste {from} – {to} erzeugt",
       "rotationLockRemoved": "Rotation „{name}“: Sperre eines Platzes aufgehoben",
       "rotationYearDeltaSet": "Rotation „{name}“: Delta für {year} geändert",
+      "rotationAutoExtended": "Rotation „{name}“: Dienste {from} – {to} automatisch erzeugt",
       "swapOffered": "Dienst am {date} in „{calendar}“ angeboten",
       "swapAccepted": "Dienst am {date} in „{calendar}“ übernommen",
       "swapExchanged": "Dienste am {date} und {other} in „{calendar}“ getauscht",
@@ -1624,6 +1625,16 @@
         "generic": "Das hat nicht geklappt. Bitte erneut versuchen."
       }
     },
+    "autoExtend": {
+      "errors": {
+        "noPlan": "Die Rotation hat keine generierten Dienste mehr. Einmal über „Dienste erzeugen“ generieren.",
+        "noOwner": "Der Kalender hat keinen Besitzer, der die neuen Plätze eintragen könnte.",
+        "noMembers": "Die Rotation hat keine Teilnehmer.",
+        "presetMissing": "Das Preset der Rotation existiert nicht mehr.",
+        "presetArchived": "Das Preset der Rotation ist archiviert.",
+        "signupsDisabled": "Anmeldungen sind im Kalender ausgeschaltet."
+      }
+    },
     "errors": {
       "name": "Bitte einen Namen (max. 100 Zeichen) angeben.",
       "calendarId": "Kalender ungültig.",
@@ -1983,7 +1994,9 @@
         "vacationChangeRejected": "Urlaubsänderung abgelehnt",
         "vacationEntered": "Urlaub eingetragen",
         "vacationChanged": "Urlaub geändert",
-        "vacationCancelled": "Urlaub storniert"
+        "vacationCancelled": "Urlaub storniert",
+        "autoExtendFailed": "Rotation „{rotation}“ nicht automatisch verlängert",
+        "autoExtendHolidaysMissing": "Feiertage {year} fehlen: Rotation „{rotation}“"
       },
       "lead": {
         "offerToAll": "{name} bietet den Dienst am {duty} an.",
@@ -2019,7 +2032,9 @@
         "vacationChangeRejectedTimed": "Deine Änderung zum Urlaub am {from} wurde abgelehnt.",
         "vacationEnteredTimed": "Für dich wurde Urlaub am {from} eingetragen.",
         "vacationChangedTimed": "Dein Urlaub wurde geändert: jetzt am {from} (vorher {previous}).",
-        "vacationCancelledTimed": "Dein Urlaub am {from} wurde storniert."
+        "vacationCancelledTimed": "Dein Urlaub am {from} wurde storniert.",
+        "autoExtendFailed": "Die Rotation „{rotation}“ im Kalender „{calendar}“ konnte nicht automatisch verlängert werden. Grund:",
+        "autoExtendHolidaysMissing": "Der Feiertagskalender der Rotation „{rotation}“ im Kalender „{calendar}“ hat für {year} keine Einträge. Die Rotation wurde trotzdem verlängert; Feiertage {year} sind darin nicht geschlossen."
       },
       "kind": {
         "give": "Abgabe – wer annimmt, übernimmt den Dienst.",
@@ -2034,7 +2049,10 @@
       "button": "Zur Tauschbörse",
       "footer": "Benachrichtigungen ändern",
       "someone": "Jemand",
-      "vacationRange": "{from} bis {to}"
+      "vacationRange": "{from} bis {to}",
+      "autoExtendFailedHint": "Es wurde nichts geändert. Sobald der Fehler behoben ist, verlängert der tägliche Lauf die Rotation von selbst.",
+      "autoExtendHolidaysHint": "Bitte den Feiertagskalender für {year} ergänzen und danach in der Rotation „Dienste erzeugen“ ausführen.",
+      "rotationsButton": "Zu den Rotationen"
     }
   },
   "outlook": {

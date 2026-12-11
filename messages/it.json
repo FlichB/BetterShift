@@ -1229,6 +1229,7 @@
       "telemetryAutoSendFailed": "Invio automatico della telemetria non riuscito",
       "dayOffNotificationFailed": "Impossibile inviare l'e-mail del giorno libero ({kind})",
       "rotationYearDeltaSet": "Rotazione «{name}»: delta {year} modificato",
+      "rotationAutoExtended": "Rotazione “{name}”: turni {from} – {to} generati automaticamente",
       "calendarVacationEnabled": "Ferie attivate nel calendario «{calendar}»",
       "calendarVacationDisabled": "Ferie disattivate nel calendario «{calendar}»",
       "vacationRequested": "Ferie {from}–{to} richieste",
@@ -1624,6 +1625,16 @@
         "generic": "Non ha funzionato. Riprova."
       }
     },
+    "autoExtend": {
+      "errors": {
+        "noPlan": "La rotazione non ha più turni generati. Genera una volta con “Genera turni”.",
+        "noOwner": "Il calendario non ha un proprietario che possa assegnare i nuovi posti.",
+        "noMembers": "La rotazione non ha partecipanti.",
+        "presetMissing": "Il preset della rotazione non esiste più.",
+        "presetArchived": "Il preset della rotazione è archiviato.",
+        "signupsDisabled": "Le iscrizioni sono disattivate nel calendario."
+      }
+    },
     "errors": {
       "name": "Indica un nome (max. 100 caratteri).",
       "calendarId": "Calendario non valido.",
@@ -1983,7 +1994,9 @@
         "vacationChangeRejected": "Modifica delle ferie rifiutata",
         "vacationEntered": "Ferie registrate",
         "vacationChanged": "Ferie modificate",
-        "vacationCancelled": "Ferie annullate"
+        "vacationCancelled": "Ferie annullate",
+        "autoExtendFailed": "La rotazione “{rotation}” non è stata prolungata automaticamente",
+        "autoExtendHolidaysMissing": "Mancano le festività {year}: rotazione “{rotation}”"
       },
       "lead": {
         "offerToAll": "{name} offre il turno del {duty}.",
@@ -2019,7 +2032,9 @@
         "vacationChangeRejectedTimed": "La tua modifica delle ferie del {from} è stata rifiutata.",
         "vacationEnteredTimed": "Sono state registrate per te ferie il {from}.",
         "vacationChangedTimed": "Le tue ferie sono state modificate: ora il {from} (prima: {previous}).",
-        "vacationCancelledTimed": "Le tue ferie del {from} sono state annullate."
+        "vacationCancelledTimed": "Le tue ferie del {from} sono state annullate.",
+        "autoExtendFailed": "La rotazione “{rotation}” nel calendario “{calendar}” non è stata prolungata automaticamente. Motivo:",
+        "autoExtendHolidaysMissing": "Il calendario delle festività della rotazione “{rotation}” nel calendario “{calendar}” non ha voci per il {year}. La rotazione è stata prolungata comunque; le festività del {year} non vi risultano chiuse."
       },
       "kind": {
         "give": "Cessione – chi accetta prende il turno.",
@@ -2034,7 +2049,10 @@
       "button": "Apri la bacheca degli scambi",
       "footer": "Modifica le notifiche",
       "someone": "Qualcuno",
-      "vacationRange": "dal {from} al {to}"
+      "vacationRange": "dal {from} al {to}",
+      "autoExtendFailedHint": "Non è stato modificato nulla. Appena il problema è risolto, l'esecuzione giornaliera prolunga la rotazione da sola.",
+      "autoExtendHolidaysHint": "Completa il calendario delle festività per il {year} e poi esegui “Genera turni” nella rotazione.",
+      "rotationsButton": "Apri le rotazioni"
     }
   },
   "outlook": {

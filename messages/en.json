@@ -1229,6 +1229,7 @@
       "telemetryAutoSendFailed": "Sending telemetry automatically failed",
       "dayOffNotificationFailed": "Day-off mail could not be sent ({kind})",
       "rotationYearDeltaSet": "Rotation “{name}”: delta for {year} changed",
+      "rotationAutoExtended": "Rotation \"{name}\": duties {from} – {to} generated automatically",
       "calendarVacationEnabled": "Vacation switched on in calendar \"{calendar}\"",
       "calendarVacationDisabled": "Vacation switched off in calendar \"{calendar}\"",
       "vacationRequested": "Vacation {from}–{to} requested",
@@ -1624,6 +1625,16 @@
         "generic": "That did not work. Please try again."
       }
     },
+    "autoExtend": {
+      "errors": {
+        "noPlan": "The rotation has no generated duties any more. Generate once via \"Generate duties\".",
+        "noOwner": "The calendar has no owner to assign the new slots.",
+        "noMembers": "The rotation has no participants.",
+        "presetMissing": "The rotation's preset no longer exists.",
+        "presetArchived": "The rotation's preset is archived.",
+        "signupsDisabled": "Sign-ups are turned off in the calendar."
+      }
+    },
     "errors": {
       "name": "Please enter a name (max. 100 characters).",
       "calendarId": "Invalid calendar.",
@@ -1983,7 +1994,9 @@
         "vacationChangeRejected": "Vacation change declined",
         "vacationEntered": "Vacation entered",
         "vacationChanged": "Vacation changed",
-        "vacationCancelled": "Vacation cancelled"
+        "vacationCancelled": "Vacation cancelled",
+        "autoExtendFailed": "Rotation \"{rotation}\" was not extended automatically",
+        "autoExtendHolidaysMissing": "Holidays {year} missing: rotation \"{rotation}\""
       },
       "lead": {
         "offerToAll": "{name} is offering the duty on {duty}.",
@@ -2019,7 +2032,9 @@
         "vacationChangeRejectedTimed": "Your change to the vacation on {from} was declined.",
         "vacationEnteredTimed": "Vacation on {from} was entered for you.",
         "vacationChangedTimed": "Your vacation was changed: now on {from} (before {previous}).",
-        "vacationCancelledTimed": "Your vacation on {from} was cancelled."
+        "vacationCancelledTimed": "Your vacation on {from} was cancelled.",
+        "autoExtendFailed": "The rotation \"{rotation}\" in the calendar \"{calendar}\" could not be extended automatically. Reason:",
+        "autoExtendHolidaysMissing": "The holiday calendar of the rotation \"{rotation}\" in the calendar \"{calendar}\" has no entries for {year}. The rotation was extended anyway; holidays in {year} are not closed in it."
       },
       "kind": {
         "give": "Hand-over – whoever accepts takes the duty.",
@@ -2034,7 +2049,10 @@
       "button": "Open swap board",
       "footer": "Change notifications",
       "someone": "Someone",
-      "vacationRange": "{from} to {to}"
+      "vacationRange": "{from} to {to}",
+      "autoExtendFailedHint": "Nothing was changed. As soon as the problem is fixed, the daily run extends the rotation by itself.",
+      "autoExtendHolidaysHint": "Please add {year} to the holiday calendar and then run \"Generate duties\" for the rotation.",
+      "rotationsButton": "Open rotations"
     }
   },
   "outlook": {

@@ -1229,6 +1229,7 @@
       "telemetryAutoSendFailed": "Automatické odeslání telemetrie se nezdařilo",
       "dayOffNotificationFailed": "E-mail o volnu se nepodařilo odeslat ({kind})",
       "rotationYearDeltaSet": "Rotace „{name}“: delta pro {year} změněna",
+      "rotationAutoExtended": "Rotace „{name}“: služby {from} – {to} automaticky vygenerovány",
       "calendarVacationEnabled": "Dovolená zapnuta v kalendáři „{calendar}“",
       "calendarVacationDisabled": "Dovolená vypnuta v kalendáři „{calendar}“",
       "vacationRequested": "Dovolená {from}–{to} požádána",
@@ -1624,6 +1625,16 @@
         "generic": "To se nepovedlo. Zkus to prosím znovu."
       }
     },
+    "autoExtend": {
+      "errors": {
+        "noPlan": "Rotace už nemá žádné vygenerované služby. Jednou vygenerujte přes „Vygenerovat služby“.",
+        "noOwner": "Kalendář nemá vlastníka, který by zapsal nová místa.",
+        "noMembers": "Rotace nemá žádné účastníky.",
+        "presetMissing": "Předvolba rotace už neexistuje.",
+        "presetArchived": "Předvolba rotace je archivována.",
+        "signupsDisabled": "V kalendáři jsou přihlášky vypnuté."
+      }
+    },
     "errors": {
       "name": "Zadej název (max. 100 znaků).",
       "calendarId": "Neplatný kalendář.",
@@ -1983,7 +1994,9 @@
         "vacationChangeRejected": "Změna dovolené zamítnuta",
         "vacationEntered": "Dovolená zapsána",
         "vacationChanged": "Dovolená změněna",
-        "vacationCancelled": "Dovolená zrušena"
+        "vacationCancelled": "Dovolená zrušena",
+        "autoExtendFailed": "Rotace „{rotation}“ nebyla automaticky prodloužena",
+        "autoExtendHolidaysMissing": "Chybí svátky {year}: rotace „{rotation}“"
       },
       "lead": {
         "offerToAll": "{name} nabízí službu dne {duty}.",
@@ -2019,7 +2032,9 @@
         "vacationChangeRejectedTimed": "Tvoje změna dovolené dne {from} byla zamítnuta.",
         "vacationEnteredTimed": "Byla pro tebe zapsána dovolená dne {from}.",
         "vacationChangedTimed": "Tvoje dovolená byla změněna: nyní dne {from} (dříve {previous}).",
-        "vacationCancelledTimed": "Tvoje dovolená dne {from} byla zrušena."
+        "vacationCancelledTimed": "Tvoje dovolená dne {from} byla zrušena.",
+        "autoExtendFailed": "Rotaci „{rotation}“ v kalendáři „{calendar}“ se nepodařilo automaticky prodloužit. Důvod:",
+        "autoExtendHolidaysMissing": "Kalendář svátků rotace „{rotation}“ v kalendáři „{calendar}“ nemá pro rok {year} žádné záznamy. Rotace byla přesto prodloužena; svátky roku {year} v ní nejsou zavřené."
       },
       "kind": {
         "give": "Předání – kdo přijme, převezme službu.",
@@ -2034,7 +2049,10 @@
       "button": "Otevřít burzu výměn",
       "footer": "Změnit upozornění",
       "someone": "Někdo",
-      "vacationRange": "od {from} do {to}"
+      "vacationRange": "od {from} do {to}",
+      "autoExtendFailedHint": "Nic se nezměnilo. Jakmile bude chyba odstraněna, denní běh rotaci prodlouží sám.",
+      "autoExtendHolidaysHint": "Doplňte kalendář svátků pro rok {year} a pak v rotaci spusťte „Vygenerovat služby“.",
+      "rotationsButton": "Otevřít rotace"
     }
   },
   "outlook": {

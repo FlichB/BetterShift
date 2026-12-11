@@ -191,6 +191,10 @@ export function useAuditDescription() {
           return t("adminAudit.describe.rotationLockRemoved", { name: text(m, "rotationName") });
         case "rotation.year_delta_set":
           return t("adminAudit.describe.rotationYearDeltaSet", { name: text(m, "rotationName"), year: text(m, "year") });
+        case "rotation.auto_extended": // [fork] SPEC 12.51
+          return t("adminAudit.describe.rotationAutoExtended", { name: text(m, "rotationName"), from: text(m, "from"), to: text(m, "to") });
+        case "rotation.auto_extend_notification_failed": // [fork] SPEC 12.51
+          return t("adminAudit.describe.notificationFailed", { message: text(m, "message") });
         // [fork] Swap events
         case "swap.offered":
           return t("adminAudit.describe.swapOffered", { date: text(m, "offeredDate"), calendar });
