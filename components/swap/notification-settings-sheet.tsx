@@ -104,6 +104,14 @@ export function NotificationSettingsSheet({
             checked={data.preferences.vacationRequests}
             onCheckedChange={change("vacationRequests")}
           />
+          {/* [fork] SPEC 12.52: Outlook events, no mail; also for people who only have Urlaub */}
+          <ToggleRow
+            id="notify-others-vacations"
+            title={t("swap.notifications.othersVacations")}
+            description={t("swap.notifications.othersVacationsHint")}
+            checked={data.preferences.othersVacations}
+            onCheckedChange={change("othersVacations")}
+          />
         </div>
       )}
     </BaseSheet>

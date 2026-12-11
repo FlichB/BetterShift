@@ -1232,6 +1232,8 @@
       "rotationAutoExtended": "Rotation « {name} » : services {from} – {to} générés automatiquement",
       "calendarVacationEnabled": "Congés activés dans le calendrier « {calendar} »",
       "calendarVacationDisabled": "Congés désactivés dans le calendrier « {calendar} »",
+      "calendarVacationTeamOutlookEnabled": "Congés à l'équipe dans Outlook activés dans le calendrier « {calendar} »",
+      "calendarVacationTeamOutlookDisabled": "Congés à l'équipe dans Outlook désactivés dans le calendrier « {calendar} »",
       "vacationRequested": "Congé {from}–{to} demandé",
       "vacationApproved": "Congé {from}–{to} approuvé",
       "vacationRejected": "Congé {from}–{to} refusé",
@@ -1714,7 +1716,9 @@
       "myVacations": "Mes congés",
       "myVacationsHint": "Décisions et changements concernant mes congés",
       "vacationRequests": "Demandes de congé",
-      "vacationRequestsHint": "Nouvelles demandes et demandes de changement des participants que je gère"
+      "vacationRequestsHint": "Nouvelles demandes et demandes de changement des participants que je gère",
+      "othersVacations": "Congés des autres dans Outlook",
+      "othersVacationsHint": "Rendez-vous « '{Nickname}' en repos » d'office@ pour les congés dans tes calendriers d'équipe"
     },
     "title": "Bourse d'échange",
     "subtitle": "Échanger des services",
@@ -2077,6 +2081,7 @@
     "eventTime": "Horaire du service : {time}",
     "eventPartners": "Avec : {names}",
     "cancelComment": "Ce rendez-vous ne te concerne plus : la place a été échangée, réattribuée ou le service a été supprimé.",
+    "vacationCancelComment": "Ce rendez-vous est annulé : les congés ont été modifiés ou annulés, ou tu ne reçois plus ces rendez-vous de congés.",
     "horizonCancelComment": "Ce rendez-vous te sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}. D'ici là, tu le trouveras dans le calendrier BetterShift et dans le flux de calendrier."
   },
   "personalFeed": {
@@ -2099,7 +2104,10 @@
       "hint": "Les membres peuvent demander des congés ici ; les congés approuvés apparaissent dans le calendrier.",
       "withRotation": "Les participants de la rotation ont toujours les congés ici. L'interrupteur s'applique aux autres membres.",
       "adminOnly": "Seuls les administrateurs peuvent modifier ce réglage.",
-      "failed": "Le réglage n'a pas pu être enregistré."
+      "failed": "Le réglage n'a pas pu être enregistré.",
+      "teamTitle": "Envoyer les congés à l'équipe dans Outlook",
+      "teamHint": "office@ invite toutes les personnes ayant une attribution à un rendez-vous « '{Nickname}' en repos ». Ne fonctionne qu'avec Outlook configuré.",
+      "teamNeedsVacation": "Ne prend effet que lorsque « Congés dans ce calendrier » est activé."
     },
     "errors": {
       "notFound": "Congé introuvable.",

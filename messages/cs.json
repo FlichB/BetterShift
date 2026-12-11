@@ -1232,6 +1232,8 @@
       "rotationAutoExtended": "Rotace „{name}“: služby {from} – {to} automaticky vygenerovány",
       "calendarVacationEnabled": "Dovolená zapnuta v kalendáři „{calendar}“",
       "calendarVacationDisabled": "Dovolená vypnuta v kalendáři „{calendar}“",
+      "calendarVacationTeamOutlookEnabled": "Dovolené týmu v Outlooku zapnuty v kalendáři „{calendar}“",
+      "calendarVacationTeamOutlookDisabled": "Dovolené týmu v Outlooku vypnuty v kalendáři „{calendar}“",
       "vacationRequested": "Dovolená {from}–{to} požádána",
       "vacationApproved": "Dovolená {from}–{to} schválena",
       "vacationRejected": "Dovolená {from}–{to} zamítnuta",
@@ -1714,7 +1716,9 @@
       "myVacations": "Moje dovolené",
       "myVacationsHint": "Rozhodnutí a změny k mé dovolené",
       "vacationRequests": "Žádosti o dovolenou",
-      "vacationRequestsHint": "Nové žádosti a žádosti o změnu od účastníků, které spravuji"
+      "vacationRequestsHint": "Nové žádosti a žádosti o změnu od účastníků, které spravuji",
+      "othersVacations": "Dovolené ostatních v Outlooku",
+      "othersVacationsHint": "Události „'{Nickname}' volno“ od office@ pro dovolené ve tvých týmových kalendářích"
     },
     "title": "Burza výměn",
     "subtitle": "Výměna služeb",
@@ -2077,6 +2081,7 @@
     "eventTime": "Čas služby: {time}",
     "eventPartners": "S: {names}",
     "cancelComment": "Tento termín pro tebe odpadá – místo bylo vyměněno, přeobsazeno nebo byla služba zrušena.",
+    "vacationCancelComment": "Tato událost odpadá – dovolená byla změněna nebo zrušena, nebo už tyto události dovolené nedostáváš.",
     "horizonCancelComment": "Tento termín ti bude automaticky znovu zaslán, jakmile bude vzdálen méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}. Do té doby ho najdeš v kalendáři BetterShift a v kalendářovém feedu."
   },
   "personalFeed": {
@@ -2099,7 +2104,10 @@
       "hint": "Členové zde mohou žádat o dovolenou; schválená dovolená se zobrazí v kalendáři.",
       "withRotation": "Účastníci rotace tu mají dovolenou vždy. Přepínač platí pro všechny ostatní členy.",
       "adminOnly": "Tento přepínač mohou měnit jen administrátoři.",
-      "failed": "Nastavení se nepodařilo uložit."
+      "failed": "Nastavení se nepodařilo uložit.",
+      "teamTitle": "Posílat dovolené týmu v Outlooku",
+      "teamHint": "office@ pozve všechny s přiřazením na událost „'{Nickname}' volno“. Funguje jen s nastaveným Outlookem.",
+      "teamNeedsVacation": "Platí, až když je zapnuto „Dovolená v tomto kalendáři“."
     },
     "errors": {
       "notFound": "Dovolená nebyla nalezena.",

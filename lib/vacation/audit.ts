@@ -17,6 +17,13 @@ export interface CalendarVacationToggledMetadata {
   enabled: boolean;
 }
 
+/** [fork] SPEC 12.52: "Urlaub in Outlook ans Team schicken" of a calendar (action "calendar.vacation_team_outlook_toggled"). */
+export interface CalendarVacationTeamOutlookToggledMetadata {
+  calendarId: string;
+  calendarName: string;
+  enabled: boolean;
+}
+
 export type VacationAuditAction =
   | "vacation.requested"
   | "vacation.approved"

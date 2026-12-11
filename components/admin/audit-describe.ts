@@ -282,6 +282,10 @@ export function useAuditDescription() {
           return field(m, "enabled") === true
             ? t("adminAudit.describe.calendarVacationEnabled", { calendar })
             : t("adminAudit.describe.calendarVacationDisabled", { calendar });
+        case "calendar.vacation_team_outlook_toggled": // [fork] SPEC 12.52
+          return field(m, "enabled") === true
+            ? t("adminAudit.describe.calendarVacationTeamOutlookEnabled", { calendar })
+            : t("adminAudit.describe.calendarVacationTeamOutlookDisabled", { calendar });
         case "vacation.requested":
           return t("adminAudit.describe.vacationRequested", { from: text(m, "startDate"), to: text(m, "endDate") });
         case "vacation.approved":

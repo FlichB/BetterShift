@@ -1232,6 +1232,8 @@
       "rotationAutoExtended": "Rotation \"{name}\": duties {from} – {to} generated automatically",
       "calendarVacationEnabled": "Vacation switched on in calendar \"{calendar}\"",
       "calendarVacationDisabled": "Vacation switched off in calendar \"{calendar}\"",
+      "calendarVacationTeamOutlookEnabled": "Vacations to the team in Outlook switched on in calendar \"{calendar}\"",
+      "calendarVacationTeamOutlookDisabled": "Vacations to the team in Outlook switched off in calendar \"{calendar}\"",
       "vacationRequested": "Vacation {from}–{to} requested",
       "vacationApproved": "Vacation {from}–{to} approved",
       "vacationRejected": "Vacation {from}–{to} rejected",
@@ -1714,7 +1716,9 @@
       "myVacations": "My vacations",
       "myVacationsHint": "Decisions and changes to my vacation",
       "vacationRequests": "Vacation requests",
-      "vacationRequestsHint": "New requests and change requests from the participants I manage"
+      "vacationRequestsHint": "New requests and change requests from the participants I manage",
+      "othersVacations": "Others' vacations in Outlook",
+      "othersVacationsHint": "Events \"'{Nickname}' off\" from office@ for vacations in your team calendars"
     },
     "title": "Swap board",
     "subtitle": "Swap duties",
@@ -2077,6 +2081,7 @@
     "eventTime": "Duty time: {time}",
     "eventPartners": "With: {names}",
     "cancelComment": "This appointment no longer applies to you – the spot was swapped, reassigned or the duty was cancelled.",
+    "vacationCancelComment": "This event is cancelled – the vacation was changed or cancelled, or you no longer receive these vacation events.",
     "horizonCancelComment": "You will be invited to this appointment again automatically once it is less than {months, plural, one {# month} other {# months}} away. Until then you will find it in the BetterShift calendar and in your calendar feed."
   },
   "personalFeed": {
@@ -2099,7 +2104,10 @@
       "hint": "Members can request vacation here; approved vacation shows in the calendar.",
       "withRotation": "Rotation members always have vacation here. The switch applies to all other members.",
       "adminOnly": "Only admins can change this switch.",
-      "failed": "The setting could not be saved."
+      "failed": "The setting could not be saved.",
+      "teamTitle": "Send vacations to the team in Outlook",
+      "teamHint": "office@ invites everyone with an assignment to an event \"'{Nickname}' off\". Only works when Outlook is set up.",
+      "teamNeedsVacation": "Only takes effect once “Vacation in this calendar” is on."
     },
     "errors": {
       "notFound": "Vacation not found.",

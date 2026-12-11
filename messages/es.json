@@ -1232,6 +1232,8 @@
       "rotationAutoExtended": "Rotación “{name}”: turnos {from} – {to} generados automáticamente",
       "calendarVacationEnabled": "Vacaciones activadas en el calendario «{calendar}»",
       "calendarVacationDisabled": "Vacaciones desactivadas en el calendario «{calendar}»",
+      "calendarVacationTeamOutlookEnabled": "Vacaciones al equipo en Outlook activadas en el calendario «{calendar}»",
+      "calendarVacationTeamOutlookDisabled": "Vacaciones al equipo en Outlook desactivadas en el calendario «{calendar}»",
       "vacationRequested": "Vacaciones {from}–{to} solicitadas",
       "vacationApproved": "Vacaciones {from}–{to} aprobadas",
       "vacationRejected": "Vacaciones {from}–{to} rechazadas",
@@ -1714,7 +1716,9 @@
       "myVacations": "Mis vacaciones",
       "myVacationsHint": "Decisiones y cambios sobre mis vacaciones",
       "vacationRequests": "Solicitudes de vacaciones",
-      "vacationRequestsHint": "Nuevas solicitudes y peticiones de cambio de los participantes que gestiono"
+      "vacationRequestsHint": "Nuevas solicitudes y peticiones de cambio de los participantes que gestiono",
+      "othersVacations": "Vacaciones de los demás en Outlook",
+      "othersVacationsHint": "Eventos «'{Nickname}' libre» de office@ para las vacaciones en tus calendarios de equipo"
     },
     "title": "Bolsa de cambios",
     "subtitle": "Intercambiar turnos",
@@ -2077,6 +2081,7 @@
     "eventTime": "Horario del turno: {time}",
     "eventPartners": "Con: {names}",
     "cancelComment": "Esta cita ya no es para ti: el puesto se ha intercambiado, reasignado o el turno se ha cancelado.",
+    "vacationCancelComment": "Este evento se cancela: las vacaciones se modificaron o cancelaron, o ya no recibes estos eventos de vacaciones.",
     "horizonCancelComment": "Se te volverá a invitar a esta cita automáticamente cuando falte menos de {months, plural, one {# mes} other {# meses}}. Hasta entonces la encontrarás en el calendario de BetterShift y en el feed de calendario."
   },
   "personalFeed": {
@@ -2099,7 +2104,10 @@
       "hint": "Los miembros pueden solicitar vacaciones aquí; las vacaciones aprobadas aparecen en el calendario.",
       "withRotation": "Los participantes de la rotación siempre tienen vacaciones aquí. El interruptor se aplica a los demás miembros.",
       "adminOnly": "Solo los administradores pueden cambiar este interruptor.",
-      "failed": "No se pudo guardar el ajuste."
+      "failed": "No se pudo guardar el ajuste.",
+      "teamTitle": "Enviar las vacaciones al equipo en Outlook",
+      "teamHint": "office@ invita a todas las personas con asignación a un evento «'{Nickname}' libre». Solo funciona con Outlook configurado.",
+      "teamNeedsVacation": "Solo tiene efecto cuando «Vacaciones en este calendario» está activado."
     },
     "errors": {
       "notFound": "Vacaciones no encontradas.",

@@ -51,6 +51,7 @@ export interface DesiredEvent {
   end: GraphDateTime;
   isAllDay: boolean;
   showAs: "free" | "busy" | "oof"; // [fork] oof = Dienstfrei, Urlaub
+  reminder: boolean; // [fork] SPEC 12.52: false only for the team event of a vacation; not part of the fingerprint
   attendees: Attendee[];
   details: EventDetails;
 }
@@ -75,11 +76,11 @@ const plainCompare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // 
 function closureEvent(duty: DutyForSync): DesiredEvent {
   const details: EventDetails = { time: null, partners: [] };
   if (duty.isAllDay) {
-    return { subject: duty.title, start: at(duty.date, "00:00"), end: at(addDays(duty.date, 1), "00:00"), isAllDay: true, showAs: "busy", attendees: [], details };
+    return { subject: duty.title, start: at(duty.date, "00:00"), end: at(addDays(duty.date, 1), "00:00"), isAllDay: true, showAs: "busy", reminder: true, attendees: [], details };
   }
   // Spec 12.3: an end at or before the start means the entry runs past midnight.
   const endDate = duty.endTime <= duty.startTime ? addDays(duty.date, 1) : duty.date;
-  return { subject: duty.title, start: at(duty.date, duty.startTime), end: at(endDate, duty.endTime), isAllDay: false, showAs: "busy", attendees: [], details };
+  return { subject: duty.title, start: at(duty.date, duty.startTime), end: at(endDate, duty.endTime), isAllDay: false, showAs: "busy", reminder: true, attendees: [], details };
 }
 
 /** Spec 12.32: one all-day, free event per Platz with only its holder invited; a Schließeintrag stays one event. */
@@ -109,6 +110,7 @@ export function desiredEvents(duty: DutyForSync): PlaceEvent[] {
         end: at(addDays(duty.date, 1), "00:00"),
         isAllDay: true,
         showAs: "free",
+        reminder: true,
         attendees: [{ address, name: holder.name }],
         details: { time, partners },
       },
@@ -146,6 +148,7 @@ export function desiredDayOffEvent(d: DayOffForSync): PlaceEvent {
       end: at(addDays(d.date, 1), "00:00"),
       isAllDay: true,
       showAs: "oof",
+      reminder: true,
       attendees: [{ address, name: d.holder.name }],
       details: { time: null, partners: [] },
     },
@@ -185,9 +188,33 @@ export function desiredVacationEvent(v: VacationForSync): PlaceEvent {
       end: timed ? at(v.startDate, v.endTime!) : at(addDays(v.endDate, 1), "00:00"),
       isAllDay: !timed,
       showAs: "oof",
+      reminder: true,
       attendees: [{ address, name: v.holder.name }],
       // details.time is labelled "Dienstzeit" in the body; an absence is no duty, so the time stays in start/end only.
       details: { time: null, partners: [] },
+    },
+  };
+}
+
+/** [fork] SPEC 12.52: key of the team's event of a vacation, beside the person's own `vacation:<id>`. */
+export const vacationTeamKey = (id: string): string => `vacation-team:${id}`;
+
+/**
+ * [fork] SPEC 12.52: the team's event of an approved vacation or timed absence – same span and "begun" rule as the
+ * person's own event, but free, without reminder, titled "{Nickname} frei" and with the colleagues invited.
+ * Attendees are sorted so the fingerprint does not depend on the order they were collected in.
+ */
+export function desiredVacationTeamEvent(v: VacationForSync, attendees: Attendee[], title: string): PlaceEvent {
+  const own = desiredVacationEvent(v);
+  return {
+    ...own,
+    key: vacationTeamKey(v.id),
+    event: {
+      ...own.event,
+      subject: title,
+      showAs: "free",
+      reminder: false,
+      attendees: [...attendees].sort((a, b) => plainCompare(a.address, b.address)),
     },
   };
 }

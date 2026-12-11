@@ -143,3 +143,22 @@ export function useSetCalendarVacation(calendarId: string) {
       ]),
   });
 }
+
+/** [fork] SPEC 12.52: "Urlaub in Outlook ans Team schicken" of a calendar; optimistic like useSetCalendarVacation. */
+export function useSetCalendarVacationTeamOutlook(calendarId: string) {
+  const queryClient = useQueryClient();
+  const key = vacationQueryKeys.calendarSetting(calendarId);
+  return useMutation<CalendarVacationSetting, SwapApiError, boolean, { previous?: CalendarVacationSetting }>({
+    mutationFn: (teamOutlook) => request<CalendarVacationSetting>(`/api/calendars/${calendarId}/vacation-settings`, send("PUT", { teamOutlook })),
+    onMutate: async (teamOutlook) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<CalendarVacationSetting>(key);
+      if (previous) queryClient.setQueryData<CalendarVacationSetting>(key, { ...previous, teamOutlook });
+      return { previous };
+    },
+    onError: (_error, _teamOutlook, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  });
+}

@@ -1,0 +1,2 @@
+ALTER TABLE `notification_preferences` ADD `others_vacations` integer DEFAULT true NOT NULL;--> statement-breakpoint
+ALTER TABLE `calendar_vacation_settings` ADD `team_outlook` integer DEFAULT false NOT NULL;

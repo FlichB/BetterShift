@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { auditLogs } from "@/lib/db/schema";
 import { GET, PUT } from "@/app/api/calendars/[id]/vacation-settings/route";
 import { createRotation } from "@/lib/rotation/service";
-import { decidingCalendarIds, isVacationCalendar, setVacationCalendar } from "@/lib/vacation/calendars";
+import { decidingCalendarIds, isVacationCalendar, isVacationTeamOutlookOn, setVacationCalendar } from "@/lib/vacation/calendars";
 import { createUser, rotationInputFor, seedTeam, setRole } from "@/tests/helpers/seed";
 
 const session = vi.hoisted(() => ({ userId: null as string | null }));
@@ -25,9 +25,9 @@ describe("calendar vacation setting route", () => {
     session.userId = ownerId;
     const res = await put(calendarId, { enabled: true });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true });
+    expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: false });
     expect(isVacationCalendar(calendarId)).toBe(true);
-    expect(await (await get(calendarId)).json()).toEqual({ enabled: true, hasRotation: false, canToggle: true });
+    expect(await (await get(calendarId)).json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: false });
   });
 
   it("shows the explicit switch in a rotation calendar and lets an admin turn it on for members outside the rotation", async () => {
@@ -36,10 +36,10 @@ describe("calendar vacation setting route", () => {
     createRotation(rotationInputFor(team, team.memberIds.slice(0, 2)), team.ownerId);
     const outsider = team.memberIds[2];
     session.userId = team.ownerId;
-    expect(await (await get(team.calendarId)).json()).toEqual({ enabled: false, hasRotation: true, canToggle: true });
+    expect(await (await get(team.calendarId)).json()).toEqual({ enabled: false, hasRotation: true, canToggle: true, teamOutlook: false });
     expect(decidingCalendarIds(outsider)).toEqual([]);
     const res = await put(team.calendarId, { enabled: true });
-    expect(await res.json()).toEqual({ enabled: true, hasRotation: true, canToggle: true });
+    expect(await res.json()).toEqual({ enabled: true, hasRotation: true, canToggle: true, teamOutlook: false });
     expect(decidingCalendarIds(outsider)).toEqual([team.calendarId]);
   });
 
@@ -61,7 +61,7 @@ describe("calendar vacation setting route", () => {
     expect(isVacationCalendar(calendarId)).toBe(true);
     const read = await get(calendarId);
     expect(read.status).toBe(200);
-    expect(await read.json()).toEqual({ enabled: true, hasRotation: false, canToggle: false });
+    expect(await read.json()).toEqual({ enabled: true, hasRotation: false, canToggle: false, teamOutlook: false });
   });
 
   it("refuses a member without calendar settings rights and rejects a bad body", async () => {
@@ -95,5 +95,47 @@ describe("calendar vacation setting route", () => {
       { userId: ownerId, resourceType: "calendar", calendarId, calendarName: "Team", enabled: true },
       { userId: ownerId, resourceType: "calendar", calendarId, calendarName: "Team", enabled: false },
     ]);
+  });
+});
+
+describe("team Outlook switch (SPEC 12.52)", () => {
+  it("lets an admin switch it on, keeps it apart from the Urlaub switch and writes an audit entry", async () => {
+    const { calendarId, ownerId } = seedTeam({ members: 0 });
+    setRole(ownerId, "admin");
+    session.userId = ownerId;
+    await put(calendarId, { enabled: true });
+    const res = await put(calendarId, { teamOutlook: true });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: true });
+    expect(isVacationTeamOutlookOn(calendarId)).toBe(true);
+    expect(await (await put(calendarId, { enabled: false })).json()).toEqual({ enabled: false, hasRotation: false, canToggle: true, teamOutlook: true });
+    expect(await (await get(calendarId)).json()).toEqual({ enabled: false, hasRotation: false, canToggle: true, teamOutlook: true });
+    const logs = db
+      .select()
+      .from(auditLogs)
+      .where(and(eq(auditLogs.resourceId, calendarId), eq(auditLogs.action, "calendar.vacation_team_outlook_toggled")))
+      .all();
+    expect(logs.map((l) => ({ userId: l.userId, resourceType: l.resourceType, ...JSON.parse(l.metadata!) }))).toEqual([
+      { userId: ownerId, resourceType: "calendar", calendarId, calendarName: "Team", enabled: true },
+    ]);
+  });
+
+  it("refuses an owner without a site role", async () => {
+    const { calendarId, ownerId } = seedTeam({ members: 0 });
+    session.userId = ownerId;
+    const res = await put(calendarId, { teamOutlook: true });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "adminOnly" });
+    expect(isVacationTeamOutlookOn(calendarId)).toBe(false);
+  });
+
+  it("needs exactly one boolean switch in the body", async () => {
+    const { calendarId, ownerId } = seedTeam({ members: 0 });
+    setRole(ownerId, "admin");
+    session.userId = ownerId;
+    expect((await put(calendarId, { enabled: true, teamOutlook: true })).status).toBe(400);
+    expect((await put(calendarId, {})).status).toBe(400);
+    expect((await put(calendarId, { teamOutlook: "yes" })).status).toBe(400);
+    expect(isVacationTeamOutlookOn(calendarId)).toBe(false);
   });
 });

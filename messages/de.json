@@ -1232,6 +1232,8 @@
       "dayOffNotificationFailed": "Dienstfrei-Mail konnte nicht gesendet werden ({kind})",
       "calendarVacationEnabled": "Urlaub im Kalender „{calendar}“ eingeschaltet",
       "calendarVacationDisabled": "Urlaub im Kalender „{calendar}“ ausgeschaltet",
+      "calendarVacationTeamOutlookEnabled": "Urlaub in Outlook ans Team im Kalender „{calendar}“ eingeschaltet",
+      "calendarVacationTeamOutlookDisabled": "Urlaub in Outlook ans Team im Kalender „{calendar}“ ausgeschaltet",
       "vacationRequested": "Urlaub {from}–{to} beantragt",
       "vacationApproved": "Urlaub {from}–{to} genehmigt",
       "vacationRejected": "Urlaub {from}–{to} abgelehnt",
@@ -1714,7 +1716,9 @@
       "myVacations": "Meine Urlaube",
       "myVacationsHint": "Entscheidungen und Änderungen zu meinem Urlaub",
       "vacationRequests": "Urlaubsanträge",
-      "vacationRequestsHint": "Neue Anträge und Änderungswünsche der Teilnehmer, die ich verwalte"
+      "vacationRequestsHint": "Neue Anträge und Änderungswünsche der Teilnehmer, die ich verwalte",
+      "othersVacations": "Urlaub der anderen in Outlook",
+      "othersVacationsHint": "Termine „'{Nickname}' frei“ von office@ für Urlaube in deinen Teamkalendern"
     },
     "title": "Tauschbörse",
     "subtitle": "Dienste tauschen",
@@ -2077,6 +2081,7 @@
     "eventTime": "Dienstzeit: {time}",
     "eventPartners": "Mit: {names}",
     "cancelComment": "Dieser Termin entfällt für dich – der Platz wurde getauscht, umbesetzt oder der Dienst gestrichen.",
+    "vacationCancelComment": "Dieser Termin entfällt – der Urlaub wurde geändert oder storniert, oder du bekommst diese Urlaubstermine nicht mehr.",
     "horizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist. Bis dahin findest du ihn im BetterShift-Kalender und im Kalender-Feed."
   },
   "personalFeed": {
@@ -2099,7 +2104,10 @@
       "hint": "Mitglieder können hier Urlaub beantragen; genehmigter Urlaub erscheint im Kalender.",
       "withRotation": "Teilnehmer der Rotation haben hier immer Urlaub. Der Schalter gilt für alle anderen Mitglieder.",
       "adminOnly": "Nur Admins können diesen Schalter ändern.",
-      "failed": "Die Einstellung konnte nicht gespeichert werden."
+      "failed": "Die Einstellung konnte nicht gespeichert werden.",
+      "teamTitle": "Urlaub in Outlook ans Team schicken",
+      "teamHint": "office@ lädt alle mit Zuweisung zu einem Termin „'{Nickname}' frei“ ein. Wirkt nur mit eingerichtetem Outlook.",
+      "teamNeedsVacation": "Wirkt erst, wenn „Urlaub in diesem Kalender“ eingeschaltet ist."
     },
     "errors": {
       "notFound": "Urlaub nicht gefunden.",

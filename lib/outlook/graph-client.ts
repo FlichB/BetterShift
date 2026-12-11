@@ -68,7 +68,7 @@ function eventBody(input: EventInput) {
     isAllDay: input.isAllDay,
     attendees: input.attendees.map((a) => ({ emailAddress: { address: a.address, name: a.name ?? a.address }, type: "required" })),
     showAs: input.showAs,
-    isReminderOn: true,
+    isReminderOn: input.reminder, // [fork] SPEC 12.52: off for the team event of a vacation
     responseRequested: false,
     allowNewTimeProposals: false,
   };
