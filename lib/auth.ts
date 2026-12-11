@@ -7,6 +7,7 @@ import * as schema from "@/lib/db/schema";
 import { auditLogPlugin } from "@/lib/auth/audit-plugin";
 import { handleFirstUserPromotion } from "@/lib/auth/first-user";
 import { ac, roles } from "@/lib/auth/access-control";
+import { adminGuardPlugin } from "@/lib/auth/admin-guard-plugin";
 // [fork] SPEC 12.49: split names on account creation, no name changes via better-auth
 import {
   changesName,
@@ -95,12 +96,15 @@ export const auth = betterAuth({
     admin({
       defaultRole: "user",
       // Custom access control to support "admin" and "superadmin" roles
-      // Both roles get all Better Auth admin permissions
-      // Fine-grained permission control (e.g., only superadmin can ban/delete)
-      // is handled by our custom checks in lib/auth/admin.ts
+      // Both roles get the same Better Auth admin permissions; fine-grained rules
+      // (e.g., only superadmin can ban/delete) live in lib/auth/admin.ts and are
+      // applied to the plugin's own endpoints by adminGuardPlugin below
       ac,
       roles,
     }),
+
+    // [fork] Applies lib/auth/admin.ts to /api/auth/admin/* (the plugin checks roles only)
+    adminGuardPlugin(),
 
     // Custom OIDC
     genericOAuth({
