@@ -2082,6 +2082,7 @@
     "eventPartners": "Con: {names}",
     "cancelComment": "Esta cita ya no es para ti: el puesto se ha intercambiado, reasignado o el turno se ha cancelado.",
     "vacationCancelComment": "Este evento se cancela: las vacaciones se modificaron o cancelaron, o ya no recibes estos eventos de vacaciones.",
+    "teamCancelComment": "Este evento se cancela: la entrada se modificó, intercambió o eliminó, o ya no recibes los eventos del equipo.",
     "horizonCancelComment": "Se te volverá a invitar a esta cita automáticamente cuando falte menos de {months, plural, one {# mes} other {# meses}}. Hasta entonces la encontrarás en el calendario de BetterShift y en el feed de calendario."
   },
   "personalFeed": {

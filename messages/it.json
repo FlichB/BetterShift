@@ -2082,6 +2082,7 @@
     "eventPartners": "Con: {names}",
     "cancelComment": "Questo appuntamento per te non è più valido: il posto è stato scambiato, riassegnato o il turno è stato eliminato.",
     "vacationCancelComment": "Questo appuntamento è annullato: le ferie sono state modificate o annullate, oppure non ricevi più questi appuntamenti di ferie.",
+    "teamCancelComment": "Questo appuntamento è annullato: la voce è stata modificata, scambiata o eliminata, oppure non ricevi più gli appuntamenti del team.",
     "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario."
   },
   "personalFeed": {

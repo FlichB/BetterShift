@@ -10,7 +10,7 @@ import type { OutlookSyncFailedMetadata } from "@/lib/outlook/audit";
 import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
 import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
-import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, desiredVacationTeamEvent, dutyStartsAt, fingerprint, teamKeyOf, type Attendee, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
+import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, desiredVacationTeamEvent, dutyStartsAt, fingerprint, isTeamKey, teamKeyOf, type Attendee, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
 import { isWithinHorizon } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
 import { GraphError, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
 import { outlookEvents, type OutlookEvent } from "@/lib/outlook/schema";
@@ -39,6 +39,8 @@ export interface SyncOptions {
   horizonCancelComment?: (months: number) => string;
   /** [fork] SPEC 12.52: text for a cancelled vacation event (own or team); falls back to cancelComment. */
   vacationCancelComment?: string;
+  /** [fork] SPEC 12.53: text for a cancelled team copy of a duty, Dienstfrei or Schlieﬂtag; falls back to cancelComment. */
+  teamCancelComment?: string;
   rotationId?: string;
   limit?: number;
 }
@@ -249,7 +251,9 @@ export function loadDesiredPlaces(now: Date, rotationId?: string, skipped?: Hori
 function cancelCommentFor(job: CancelJob, options: SyncOptions): string {
   // [fork] SPEC 12.52: vacation events (own and team) never have a horizon and get their own text.
   if (options.vacationCancelComment && /^vacation(-team)?:/.test(job.row.eventKey)) return options.vacationCancelComment;
-  return job.horizonMonths !== null && options.horizonCancelComment ? options.horizonCancelComment(job.horizonMonths) : options.cancelComment;
+  if (job.horizonMonths !== null && options.horizonCancelComment) return options.horizonCancelComment(job.horizonMonths);
+  if (options.teamCancelComment && isTeamKey(job.row.eventKey)) return options.teamCancelComment; // [fork] SPEC 12.53
+  return options.cancelComment;
 }
 
 function markSynced(key: string, values: Partial<OutlookEvent>, now: Date): void {

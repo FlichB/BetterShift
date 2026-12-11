@@ -6,6 +6,7 @@ import { user } from "@/lib/db/schema";
 import { reconcileRotation } from "@/lib/dayoff/service";
 import { getPreferences, setPreferences } from "@/lib/notify/preferences";
 import { isTeamKey } from "@/lib/outlook/desired";
+import { horizonCancelCount, outlookStatus } from "@/lib/outlook/rotation";
 import { outlookEvents } from "@/lib/outlook/schema";
 import { loadDesiredPlaces, syncOutlook } from "@/lib/outlook/sync";
 import { rotations } from "@/lib/rotation/schema";
@@ -72,5 +73,32 @@ describe("loadDesiredPlaces with team copies", () => {
     setVacationTeamOutlook(s.team.calendarId, false);
     await syncOutlook(graph, now, options);
     expect(rows().every((r) => r.state === "cancelled")).toBe(true);
+  });
+});
+
+describe("cancelling and counting team copies", () => {
+  it("says the team text when a team copy is cancelled, the duty text for the holder's own event", async () => {
+    const s = await setup();
+    const graph = new FakeGraph();
+    const options = { renderBody: () => "<p>b</p>", cancelComment: "Platz", teamCancelComment: "Team", rotationId: s.rotation.id, limit: 1000 };
+    setVacationTeamOutlook(s.team.calendarId, true);
+    await syncOutlook(graph, now, options);
+    const team = db.select().from(outlookEvents).where(eq(outlookEvents.rotationId, s.rotation.id)).all().find((r) => r.eventKey.startsWith("duty-team:"))!;
+    setVacationTeamOutlook(s.team.calendarId, false);
+    await syncOutlook(graph, now, options);
+    expect(graph.cancelComments.get(team.eventId!)).toBe("Team");
+  });
+
+  it("counts team copies, Schließtag copies included, for a smaller horizon but keeps the status on the holder events", async () => {
+    const s = await setup();
+    const graph = new FakeGraph();
+    const options = { renderBody: () => "<p>b</p>", cancelComment: "x", rotationId: s.rotation.id, limit: 1000 };
+    await syncOutlook(graph, now, options);
+    const before = outlookStatus(s.rotation.id, true, now);
+    const ownCount = horizonCancelCount(s.rotation.id, { months: 1, cadence: "monthly" }, now);
+    setVacationTeamOutlook(s.team.calendarId, true);
+    await syncOutlook(graph, now, options);
+    expect(outlookStatus(s.rotation.id, true, now).total).toBe(before.total);
+    expect(horizonCancelCount(s.rotation.id, { months: 1, cadence: "monthly" }, now)).toBeGreaterThan(ownCount);
   });
 });

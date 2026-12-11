@@ -2082,6 +2082,7 @@
     "eventPartners": "S: {names}",
     "cancelComment": "Tento termín pro tebe odpadá – místo bylo vyměněno, přeobsazeno nebo byla služba zrušena.",
     "vacationCancelComment": "Tato událost odpadá – dovolená byla změněna nebo zrušena, nebo už tyto události dovolené nedostáváš.",
+    "teamCancelComment": "Tato událost odpadá – záznam byl změněn, vyměněn nebo zrušen, nebo už nedostáváš události týmu.",
     "horizonCancelComment": "Tento termín ti bude automaticky znovu zaslán, jakmile bude vzdálen méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}. Do té doby ho najdeš v kalendáři BetterShift a v kalendářovém feedu."
   },
   "personalFeed": {

@@ -2082,6 +2082,7 @@
     "eventPartners": "Avec : {names}",
     "cancelComment": "Ce rendez-vous ne te concerne plus : la place a été échangée, réattribuée ou le service a été supprimé.",
     "vacationCancelComment": "Ce rendez-vous est annulé : les congés ont été modifiés ou annulés, ou tu ne reçois plus ces rendez-vous de congés.",
+    "teamCancelComment": "Ce rendez-vous est annulé : l'entrée a été modifiée, échangée ou supprimée, ou tu ne reçois plus les rendez-vous de l'équipe.",
     "horizonCancelComment": "Ce rendez-vous te sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}. D'ici là, tu le trouveras dans le calendrier BetterShift et dans le flux de calendrier."
   },
   "personalFeed": {
