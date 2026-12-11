@@ -1232,6 +1232,8 @@
       "rotationAutoExtended": "Rotace „{name}“: služby {from} – {to} automaticky vygenerovány",
       "calendarVacationEnabled": "Dovolená zapnuta v kalendáři „{calendar}“",
       "calendarVacationDisabled": "Dovolená vypnuta v kalendáři „{calendar}“",
+      "calendarVacationTeamOutlookEnabled": "Dovolené týmu v Outlooku zapnuty v kalendáři „{calendar}“",
+      "calendarVacationTeamOutlookDisabled": "Dovolené týmu v Outlooku vypnuty v kalendáři „{calendar}“",
       "vacationRequested": "Dovolená {from}–{to} požádána",
       "vacationApproved": "Dovolená {from}–{to} schválena",
       "vacationRejected": "Dovolená {from}–{to} zamítnuta",
@@ -2099,7 +2101,9 @@
       "hint": "Členové zde mohou žádat o dovolenou; schválená dovolená se zobrazí v kalendáři.",
       "withRotation": "Účastníci rotace tu mají dovolenou vždy. Přepínač platí pro všechny ostatní členy.",
       "adminOnly": "Tento přepínač mohou měnit jen administrátoři.",
-      "failed": "Nastavení se nepodařilo uložit."
+      "failed": "Nastavení se nepodařilo uložit.",
+      "teamTitle": "Posílat dovolené týmu v Outlooku",
+      "teamHint": "office@ pozve všechny s přiřazením na událost „'{Nickname}' volno“. Funguje jen s nastaveným Outlookem."
     },
     "errors": {
       "notFound": "Dovolená nebyla nalezena.",

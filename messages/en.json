@@ -1232,6 +1232,8 @@
       "rotationAutoExtended": "Rotation \"{name}\": duties {from} – {to} generated automatically",
       "calendarVacationEnabled": "Vacation switched on in calendar \"{calendar}\"",
       "calendarVacationDisabled": "Vacation switched off in calendar \"{calendar}\"",
+      "calendarVacationTeamOutlookEnabled": "Vacations to the team in Outlook switched on in calendar \"{calendar}\"",
+      "calendarVacationTeamOutlookDisabled": "Vacations to the team in Outlook switched off in calendar \"{calendar}\"",
       "vacationRequested": "Vacation {from}–{to} requested",
       "vacationApproved": "Vacation {from}–{to} approved",
       "vacationRejected": "Vacation {from}–{to} rejected",
@@ -2099,7 +2101,9 @@
       "hint": "Members can request vacation here; approved vacation shows in the calendar.",
       "withRotation": "Rotation members always have vacation here. The switch applies to all other members.",
       "adminOnly": "Only admins can change this switch.",
-      "failed": "The setting could not be saved."
+      "failed": "The setting could not be saved.",
+      "teamTitle": "Send vacations to the team in Outlook",
+      "teamHint": "office@ invites everyone with an assignment to an event \"'{Nickname}' off\". Only works when Outlook is set up."
     },
     "errors": {
       "notFound": "Vacation not found.",

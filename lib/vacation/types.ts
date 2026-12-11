@@ -113,4 +113,6 @@ export interface CalendarVacationSetting {
   hasRotation: boolean;
   /** [fork] SPEC 12.48: only admins with canManageRotations switch Urlaub on or off. */
   canToggle: boolean;
+  /** [fork] SPEC 12.52: "Urlaub in Outlook ans Team schicken". */
+  teamOutlook: boolean;
 }

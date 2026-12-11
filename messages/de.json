@@ -1232,6 +1232,8 @@
       "dayOffNotificationFailed": "Dienstfrei-Mail konnte nicht gesendet werden ({kind})",
       "calendarVacationEnabled": "Urlaub im Kalender „{calendar}“ eingeschaltet",
       "calendarVacationDisabled": "Urlaub im Kalender „{calendar}“ ausgeschaltet",
+      "calendarVacationTeamOutlookEnabled": "Urlaub in Outlook ans Team im Kalender „{calendar}“ eingeschaltet",
+      "calendarVacationTeamOutlookDisabled": "Urlaub in Outlook ans Team im Kalender „{calendar}“ ausgeschaltet",
       "vacationRequested": "Urlaub {from}–{to} beantragt",
       "vacationApproved": "Urlaub {from}–{to} genehmigt",
       "vacationRejected": "Urlaub {from}–{to} abgelehnt",
@@ -2099,7 +2101,9 @@
       "hint": "Mitglieder können hier Urlaub beantragen; genehmigter Urlaub erscheint im Kalender.",
       "withRotation": "Teilnehmer der Rotation haben hier immer Urlaub. Der Schalter gilt für alle anderen Mitglieder.",
       "adminOnly": "Nur Admins können diesen Schalter ändern.",
-      "failed": "Die Einstellung konnte nicht gespeichert werden."
+      "failed": "Die Einstellung konnte nicht gespeichert werden.",
+      "teamTitle": "Urlaub in Outlook ans Team schicken",
+      "teamHint": "office@ lädt alle mit Zuweisung zu einem Termin „'{Nickname}' frei“ ein. Wirkt nur mit eingerichtetem Outlook."
     },
     "errors": {
       "notFound": "Urlaub nicht gefunden.",

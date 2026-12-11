@@ -1232,6 +1232,8 @@
       "rotationAutoExtended": "Rotation « {name} » : services {from} – {to} générés automatiquement",
       "calendarVacationEnabled": "Congés activés dans le calendrier « {calendar} »",
       "calendarVacationDisabled": "Congés désactivés dans le calendrier « {calendar} »",
+      "calendarVacationTeamOutlookEnabled": "Congés à l'équipe dans Outlook activés dans le calendrier « {calendar} »",
+      "calendarVacationTeamOutlookDisabled": "Congés à l'équipe dans Outlook désactivés dans le calendrier « {calendar} »",
       "vacationRequested": "Congé {from}–{to} demandé",
       "vacationApproved": "Congé {from}–{to} approuvé",
       "vacationRejected": "Congé {from}–{to} refusé",
@@ -2099,7 +2101,9 @@
       "hint": "Les membres peuvent demander des congés ici ; les congés approuvés apparaissent dans le calendrier.",
       "withRotation": "Les participants de la rotation ont toujours les congés ici. L'interrupteur s'applique aux autres membres.",
       "adminOnly": "Seuls les administrateurs peuvent modifier ce réglage.",
-      "failed": "Le réglage n'a pas pu être enregistré."
+      "failed": "Le réglage n'a pas pu être enregistré.",
+      "teamTitle": "Envoyer les congés à l'équipe dans Outlook",
+      "teamHint": "office@ invite toutes les personnes ayant une attribution à un rendez-vous « '{Nickname}' en repos ». Ne fonctionne qu'avec Outlook configuré."
     },
     "errors": {
       "notFound": "Congé introuvable.",

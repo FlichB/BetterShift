@@ -1232,6 +1232,8 @@
       "rotationAutoExtended": "Rotazione “{name}”: turni {from} – {to} generati automaticamente",
       "calendarVacationEnabled": "Ferie attivate nel calendario «{calendar}»",
       "calendarVacationDisabled": "Ferie disattivate nel calendario «{calendar}»",
+      "calendarVacationTeamOutlookEnabled": "Ferie al team in Outlook attivate nel calendario «{calendar}»",
+      "calendarVacationTeamOutlookDisabled": "Ferie al team in Outlook disattivate nel calendario «{calendar}»",
       "vacationRequested": "Ferie {from}–{to} richieste",
       "vacationApproved": "Ferie {from}–{to} approvate",
       "vacationRejected": "Ferie {from}–{to} rifiutate",
@@ -2099,7 +2101,9 @@
       "hint": "I membri possono richiedere ferie qui; le ferie approvate compaiono nel calendario.",
       "withRotation": "I partecipanti della rotazione hanno sempre le ferie qui. L'interruttore vale per tutti gli altri membri.",
       "adminOnly": "Solo gli amministratori possono modificare questa impostazione.",
-      "failed": "Impossibile salvare l'impostazione."
+      "failed": "Impossibile salvare l'impostazione.",
+      "teamTitle": "Inviare le ferie al team in Outlook",
+      "teamHint": "office@ invita tutte le persone con un'assegnazione a un appuntamento «'{Nickname}' libero». Funziona solo con Outlook configurato."
     },
     "errors": {
       "notFound": "Ferie non trovate.",
