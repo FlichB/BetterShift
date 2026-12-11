@@ -89,6 +89,26 @@ describe("cancelling and counting team copies", () => {
     expect(graph.cancelComments.get(team.eventId!)).toBe("Team");
   });
 
+  it("gives a team copy cancelled only by the horizon the team horizon text", async () => {
+    const s = await setup();
+    const graph = new FakeGraph();
+    const options = { renderBody: () => "<p>b</p>", cancelComment: "Platz", teamCancelComment: "Team", horizonCancelComment: (m: number) => `own:${m}`, teamHorizonCancelComment: (m: number) => `team:${m}`, rotationId: s.rotation.id, limit: 1000 };
+    setVacationTeamOutlook(s.team.calendarId, true);
+    await syncOutlook(graph, now, options);
+    const teamRows = () => db.select().from(outlookEvents).where(eq(outlookEvents.rotationId, s.rotation.id)).all().filter((r) => r.eventKey.startsWith("duty-team:"));
+    const ownRows = () => db.select().from(outlookEvents).where(eq(outlookEvents.rotationId, s.rotation.id)).all().filter((r) => !isTeamKey(r.eventKey));
+    const before = [...teamRows(), ...ownRows()].map((r) => r.eventId!);
+    db.update(rotations).set({ outlookHorizonMonths: 1, outlookHorizonCadence: "daily" }).where(eq(rotations.id, s.rotation.id)).run();
+    await syncOutlook(graph, now, options);
+    const cancelledTeam = teamRows().filter((r) => r.state === "cancelled");
+    const cancelledOwn = ownRows().filter((r) => r.state === "cancelled");
+    expect(cancelledTeam.length).toBeGreaterThan(0);
+    expect(cancelledOwn.length).toBeGreaterThan(0);
+    for (const r of cancelledTeam) expect(graph.cancelComments.get(r.eventId!)).toBe("team:1");
+    for (const r of cancelledOwn) expect(graph.cancelComments.get(r.eventId!)).toBe("own:1");
+    expect(before.length).toBeGreaterThan(0);
+  });
+
   it("counts team copies, Schließtag copies included, for a smaller horizon but keeps the status on the holder events", async () => {
     const s = await setup();
     const graph = new FakeGraph();

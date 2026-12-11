@@ -10,10 +10,20 @@ import { seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { FakeGraph } from "@/tests/helpers/fake-graph";
 
 // The worker builds its client through graphClientFor; hand it the shared FakeGraph instead.
-const hoisted = vi.hoisted(() => ({ graph: null as unknown }));
+const hoisted = vi.hoisted(() => ({ graph: null as unknown, syncRuns: 0 }));
 vi.mock("@/lib/outlook/graph-client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/outlook/graph-client")>()),
   graphClientFor: () => hoisted.graph,
+}));
+
+// Every run reports that the call limit cut it short; the worker must not answer with an immediate rerun.
+vi.mock("@/lib/outlook/sync", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/outlook/sync")>()),
+  syncOutlook: async (...args: Parameters<typeof import("@/lib/outlook/sync").syncOutlook>) => {
+    hoisted.syncRuns += 1;
+    const result = await (await importOriginal<typeof import("@/lib/outlook/sync")>()).syncOutlook(...args);
+    return { ...result, remaining: 5 };
+  },
 }));
 
 describe("isFullRunDue", () => {
@@ -64,6 +74,34 @@ describe("outlookWorker", () => {
     expect(graph.calls).toEqual(callsBefore);
     expect(authRows()).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(1); // the kick timer fired; only the interval is left
+  });
+});
+
+describe("outlookWorker pacing", () => {
+  afterEach(() => {
+    outlookWorker.stop();
+    vi.useRealTimers();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("leaves what a limited run did not reach to the next interval tick", async () => {
+    hoisted.graph = new FakeGraph();
+    hoisted.syncRuns = 0;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.stubEnv("OUTLOOK_ORGANIZER", "office@firma.at");
+    vi.stubEnv("OUTLOOK_DRY_RUN", "true");
+    vi.stubEnv("OUTLOOK_SYNC_INTERVAL_SECONDS", "60");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    // The pause of the previous test lives in the shared worker state.
+    (globalThis as { __bettershiftOutlookWorker?: { pausedUntil: number } }).__bettershiftOutlookWorker!.pausedUntil = 0;
+
+    outlookWorker.start();
+    await vi.waitFor(() => expect(hoisted.syncRuns).toBe(1));
+    await vi.advanceTimersByTimeAsync(50_000); // far beyond the kick debounce, still inside the interval
+    expect(hoisted.syncRuns).toBe(1);
+    await vi.advanceTimersByTimeAsync(10_000); // the tick at 60 s
+    await vi.waitFor(() => expect(hoisted.syncRuns).toBe(2));
   });
 });
 

@@ -2083,7 +2083,8 @@
     "cancelComment": "Esta cita ya no es para ti: el puesto se ha intercambiado, reasignado o el turno se ha cancelado.",
     "vacationCancelComment": "Este evento se cancela: las vacaciones se modificaron o cancelaron, o ya no recibes estos eventos de vacaciones.",
     "teamCancelComment": "Este evento se cancela: la entrada se modificó, intercambió o eliminó, o ya no recibes los eventos del equipo.",
-    "horizonCancelComment": "Se te volverá a invitar a esta cita automáticamente cuando falte menos de {months, plural, one {# mes} other {# meses}}. Hasta entonces la encontrarás en el calendario de BetterShift y en el feed de calendario."
+    "horizonCancelComment": "Se te volverá a invitar a esta cita automáticamente cuando falte menos de {months, plural, one {# mes} other {# meses}}. Hasta entonces la encontrarás en el calendario de BetterShift y en el feed de calendario.",
+    "teamHorizonCancelComment": "Este evento se enviará de nuevo automáticamente cuando falte menos de {months, plural, one {# mes} other {# meses}}."
   },
   "personalFeed": {
     "calendarName": "Mis turnos",
@@ -2110,7 +2111,7 @@
       "teamHint": "office@ invita al propietario y a todos con acceso a los turnos, días libres, días de cierre y vacaciones de este calendario (estado libre, sin recordatorio). Turnos, días libres y días de cierre solo si la rotación tiene activado «Añadir a Outlook (office@)». Solo funciona con Outlook configurado.",
       "teamNeedsVacation": "Solo tiene efecto con una rotación en este calendario o cuando «Vacaciones en este calendario» está activado.",
       "teamConfirmTitle": "¿Enviar los eventos al equipo?",
-      "teamConfirm": "office@ enviará {events} eventos a {people} personas. Cada cambio posterior también llegará a todos.",
+      "teamConfirm": "office@ enviará {events, plural, one {# evento} other {# eventos}} a {people, plural, one {# persona} other {# personas}} ({invitations, plural, one {# invitación} other {# invitaciones}}). Cada cambio posterior también llegará a todos.",
       "teamConfirmAction": "Activar"
     },
     "errors": {

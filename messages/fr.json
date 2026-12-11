@@ -2083,7 +2083,8 @@
     "cancelComment": "Ce rendez-vous ne te concerne plus : la place a été échangée, réattribuée ou le service a été supprimé.",
     "vacationCancelComment": "Ce rendez-vous est annulé : les congés ont été modifiés ou annulés, ou tu ne reçois plus ces rendez-vous de congés.",
     "teamCancelComment": "Ce rendez-vous est annulé : l'entrée a été modifiée, échangée ou supprimée, ou tu ne reçois plus les rendez-vous de l'équipe.",
-    "horizonCancelComment": "Ce rendez-vous te sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}. D'ici là, tu le trouveras dans le calendrier BetterShift et dans le flux de calendrier."
+    "horizonCancelComment": "Ce rendez-vous te sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}. D'ici là, tu le trouveras dans le calendrier BetterShift et dans le flux de calendrier.",
+    "teamHorizonCancelComment": "Ce rendez-vous sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}."
   },
   "personalFeed": {
     "calendarName": "Mes services",
@@ -2110,7 +2111,7 @@
       "teamHint": "office@ invite le propriétaire et toutes les personnes ayant accès aux services, repos, jours de fermeture et congés de ce calendrier (statut libre, sans rappel). Services, repos et jours de fermeture seulement si la rotation a activé « Ajouter à Outlook (office@) ». Ne fonctionne qu'avec Outlook configuré.",
       "teamNeedsVacation": "Ne prend effet qu'avec une rotation dans ce calendrier ou lorsque « Congés dans ce calendrier » est activé.",
       "teamConfirmTitle": "Envoyer les rendez-vous à l'équipe ?",
-      "teamConfirm": "office@ enverra {events} rendez-vous à {people} personnes. Chaque modification ultérieure sera aussi envoyée à tous.",
+      "teamConfirm": "office@ enverra {events, plural, one {# rendez-vous} other {# rendez-vous}} à {people, plural, one {# personne} other {# personnes}} ({invitations, plural, one {# invitation} other {# invitations}}). Chaque modification ultérieure sera aussi envoyée à tous.",
       "teamConfirmAction": "Activer"
     },
     "errors": {

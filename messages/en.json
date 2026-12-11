@@ -2083,7 +2083,8 @@
     "cancelComment": "This appointment no longer applies to you – the spot was swapped, reassigned or the duty was cancelled.",
     "vacationCancelComment": "This event is cancelled – the vacation was changed or cancelled, or you no longer receive these vacation events.",
     "teamCancelComment": "This event is cancelled – the entry was changed, swapped or removed, or you no longer receive the team's events.",
-    "horizonCancelComment": "You will be invited to this appointment again automatically once it is less than {months, plural, one {# month} other {# months}} away. Until then you will find it in the BetterShift calendar and in your calendar feed."
+    "horizonCancelComment": "You will be invited to this appointment again automatically once it is less than {months, plural, one {# month} other {# months}} away. Until then you will find it in the BetterShift calendar and in your calendar feed.",
+    "teamHorizonCancelComment": "This event will be sent again automatically once it is less than {months, plural, one {# month} other {# months}} away."
   },
   "personalFeed": {
     "calendarName": "My duties",
@@ -2110,7 +2111,7 @@
       "teamHint": "office@ invites the owner and everyone with access to this calendar's duties, days off, closed days and vacations (shown as free, no reminder). Duties, days off and closed days only if the rotation has “Add to Outlook (office@)” on. Only works with Outlook set up.",
       "teamNeedsVacation": "Only takes effect with a rotation in this calendar or once “Vacation in this calendar” is on.",
       "teamConfirmTitle": "Send events to the team?",
-      "teamConfirm": "office@ will send {events} events to {people} people. Every later change goes to everyone as well.",
+      "teamConfirm": "office@ will send {events, plural, one {# event} other {# events}} to {people, plural, one {# person} other {# people}} ({invitations, plural, one {# invitation} other {# invitations}}). Every later change goes to everyone as well.",
       "teamConfirmAction": "Switch on"
     },
     "errors": {

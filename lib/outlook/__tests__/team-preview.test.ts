@@ -15,10 +15,13 @@ describe("teamPreview", () => {
     expect(isVacationTeamOutlookOn(s.team.calendarId)).toBe(false);
     expect(preview.events).toBeGreaterThan(0);
     expect(preview.people).toBe(s.team.memberIds.length + 1); // members and owner
+    expect(preview.invitations).toBeGreaterThanOrEqual(preview.events);
+    expect(preview.invitations).toBeGreaterThanOrEqual(preview.people);
+    expect(preview.invitations).toBeLessThanOrEqual(preview.events * preview.people); // never to the holder
   });
 
   it("is empty for a rotation without Outlook", async () => {
     const s = await seedDuties();
-    expect(teamPreview(s.team.calendarId, now)).toEqual({ events: 0, people: 0 });
+    expect(teamPreview(s.team.calendarId, now)).toEqual({ events: 0, people: 0, invitations: 0 });
   });
 });

@@ -2083,7 +2083,8 @@
     "cancelComment": "Tento termín pro tebe odpadá – místo bylo vyměněno, přeobsazeno nebo byla služba zrušena.",
     "vacationCancelComment": "Tato událost odpadá – dovolená byla změněna nebo zrušena, nebo už tyto události dovolené nedostáváš.",
     "teamCancelComment": "Tato událost odpadá – záznam byl změněn, vyměněn nebo zrušen, nebo už nedostáváš události týmu.",
-    "horizonCancelComment": "Tento termín ti bude automaticky znovu zaslán, jakmile bude vzdálen méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}. Do té doby ho najdeš v kalendáři BetterShift a v kalendářovém feedu."
+    "horizonCancelComment": "Tento termín ti bude automaticky znovu zaslán, jakmile bude vzdálen méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}. Do té doby ho najdeš v kalendáři BetterShift a v kalendářovém feedu.",
+    "teamHorizonCancelComment": "Tato událost bude automaticky znovu zaslána, jakmile bude vzdálena méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}."
   },
   "personalFeed": {
     "calendarName": "Moje služby",
@@ -2110,7 +2111,7 @@
       "teamHint": "office@ zve vlastníka a všechny s přístupem ke službám, volnu, zavíracím dnům a dovoleným tohoto kalendáře (stav volno, bez připomenutí). Služby, volno a zavírací dny jen tehdy, když má rotace zapnuto „Zapsat do Outlooku (office@)“. Funguje jen s nastaveným Outlookem.",
       "teamNeedsVacation": "Platí jen s rotací v tomto kalendáři, nebo když je zapnuto „Dovolená v tomto kalendáři“.",
       "teamConfirmTitle": "Posílat události týmu?",
-      "teamConfirm": "office@ tím pošle {events} událostí {people} lidem. Každá pozdější změna půjde také všem.",
+      "teamConfirm": "office@ tím pošle {events, plural, one {# událost} few {# události} other {# událostí}} {people, plural, one {# člověku} few {# lidem} other {# lidem}} ({invitations, plural, one {# pozvánka} few {# pozvánky} other {# pozvánek}}). Každá pozdější změna půjde také všem.",
       "teamConfirmAction": "Zapnout"
     },
     "errors": {

@@ -9,5 +9,6 @@ export function teamPreview(calendarId: string, now: Date): TeamPreview {
     ...loadDesiredVacationTeamEvents(now, undefined, [calendarId]),
   ];
   const people = new Set(events.flatMap((e) => e.event.attendees.map((a) => a.address)));
-  return { events: events.length, people: people.size };
+  const invitations = events.reduce((sum, e) => sum + e.event.attendees.length, 0);
+  return { events: events.length, people: people.size, invitations };
 }

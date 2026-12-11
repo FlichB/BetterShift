@@ -21,7 +21,8 @@ import { absenceTitle, teamFreeTitle, vacationTitle } from "@/lib/vacation/title
 import { teamOutlookCalendarIds, vacationCalendarIds } from "@/lib/vacation/calendars"; // [fork] SPEC 12.52
 import { loadDesiredRotationTeamEvents, loadTeamAudience } from "@/lib/outlook/team"; // [fork] SPEC 12.52/12.53
 
-export const MAX_CALLS_PER_RUN = 50;
+// [fork] SPEC 12.53: Exchange Online allows about 30 messages per minute per mailbox; one run per interval tick.
+export const MAX_CALLS_PER_RUN = 30;
 const BACKOFF_MINUTES = [1, 5, 15, 60];
 const MINUTE_MS = 60_000;
 
@@ -41,6 +42,8 @@ export interface SyncOptions {
   vacationCancelComment?: string;
   /** [fork] SPEC 12.53: text for a cancelled team copy of a duty, Dienstfrei or Schließtag; falls back to cancelComment. */
   teamCancelComment?: string;
+  /** [fork] SPEC 12.53: text for a team copy that only left the Outlook horizon; falls back to horizonCancelComment. */
+  teamHorizonCancelComment?: (months: number) => string;
   rotationId?: string;
   limit?: number;
 }
@@ -251,6 +254,8 @@ export function loadDesiredPlaces(now: Date, rotationId?: string, skipped?: Hori
 function cancelCommentFor(job: CancelJob, options: SyncOptions): string {
   // [fork] SPEC 12.52: vacation events (own and team) never have a horizon and get their own text.
   if (options.vacationCancelComment && /^vacation(-team)?:/.test(job.row.eventKey)) return options.vacationCancelComment;
+  // [fork] SPEC 12.53: the feed does not show others' entries, so a team copy gets its own horizon text.
+  if (job.horizonMonths !== null && options.teamHorizonCancelComment && isTeamKey(job.row.eventKey)) return options.teamHorizonCancelComment(job.horizonMonths);
   if (job.horizonMonths !== null && options.horizonCancelComment) return options.horizonCancelComment(job.horizonMonths);
   if (options.teamCancelComment && isTeamKey(job.row.eventKey)) return options.teamCancelComment; // [fork] SPEC 12.53
   return options.cancelComment;

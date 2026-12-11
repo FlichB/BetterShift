@@ -74,7 +74,7 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
         open={confirm !== null}
         onOpenChange={(open) => !open && setConfirm(null)}
         title={t("vacation.calendarSetting.teamConfirmTitle")}
-        description={confirm ? t("vacation.calendarSetting.teamConfirm", { events: confirm.events, people: confirm.people }) : undefined}
+        description={confirm ? t("vacation.calendarSetting.teamConfirm", { events: confirm.events, people: confirm.people, invitations: confirm.invitations }) : undefined}
         confirmText={t("vacation.calendarSetting.teamConfirmAction")}
         onConfirm={() => {
           updateTeam.mutate(true, { onError: failed });

@@ -2083,7 +2083,8 @@
     "cancelComment": "Questo appuntamento per te non è più valido: il posto è stato scambiato, riassegnato o il turno è stato eliminato.",
     "vacationCancelComment": "Questo appuntamento è annullato: le ferie sono state modificate o annullate, oppure non ricevi più questi appuntamenti di ferie.",
     "teamCancelComment": "Questo appuntamento è annullato: la voce è stata modificata, scambiata o eliminata, oppure non ricevi più gli appuntamenti del team.",
-    "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario."
+    "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario.",
+    "teamHorizonCancelComment": "Questo appuntamento verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}."
   },
   "personalFeed": {
     "calendarName": "I miei turni",
@@ -2110,7 +2111,7 @@
       "teamHint": "office@ invita il proprietario e tutti con accesso a turni, giorni liberi, giorni di chiusura e ferie di questo calendario (stato libero, senza promemoria). Turni, giorni liberi e giorni di chiusura solo se la rotazione ha attivo «Inserisci in Outlook (office@)». Funziona solo con Outlook configurato.",
       "teamNeedsVacation": "Ha effetto solo con una rotazione in questo calendario o quando «Ferie in questo calendario» è attivo.",
       "teamConfirmTitle": "Inviare gli appuntamenti al team?",
-      "teamConfirm": "office@ invierà {events} appuntamenti a {people} persone. Ogni modifica successiva arriverà anch'essa a tutti.",
+      "teamConfirm": "office@ invierà {events, plural, one {# appuntamento} other {# appuntamenti}} a {people, plural, one {# persona} other {# persone}} ({invitations, plural, one {# invito} other {# inviti}}). Ogni modifica successiva arriverà anch'essa a tutti.",
       "teamConfirmAction": "Attiva"
     },
     "errors": {

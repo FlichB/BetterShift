@@ -104,7 +104,7 @@ describe("team Outlook switch (SPEC 12.52)", () => {
     setRole(ownerId, "admin");
     session.userId = ownerId;
     await put(calendarId, { enabled: true });
-    const res = await put(calendarId, { teamOutlook: true, outlookConfigured: false });
+    const res = await put(calendarId, { teamOutlook: true });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: true, outlookConfigured: false });
     expect(isVacationTeamOutlookOn(calendarId)).toBe(true);
@@ -123,7 +123,7 @@ describe("team Outlook switch (SPEC 12.52)", () => {
   it("refuses an owner without a site role", async () => {
     const { calendarId, ownerId } = seedTeam({ members: 0 });
     session.userId = ownerId;
-    const res = await put(calendarId, { teamOutlook: true, outlookConfigured: false });
+    const res = await put(calendarId, { teamOutlook: true });
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "adminOnly" });
     expect(isVacationTeamOutlookOn(calendarId)).toBe(false);

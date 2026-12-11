@@ -55,6 +55,8 @@ export async function GET(request: NextRequest, { params }: Context) {
   // [fork] SPEC 12.53: preview for the confirmation before switching the team switch on; admins only like the switch.
   if (request.nextUrl.searchParams.get("preview") === "team") {
     if (!(await canAdministerRotationMembership(auth.userId, id))) return NextResponse.json({ error: "adminOnly" }, { status: 403 });
+    const limited = rateLimit(request, auth.userId, "bundle-mutations", id);
+    if (limited) return limited;
     return NextResponse.json(teamPreview(id, new Date()));
   }
   return NextResponse.json(await settingOf(id, auth.userId));

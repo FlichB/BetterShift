@@ -123,4 +123,6 @@ export interface CalendarVacationSetting {
 export interface TeamPreview {
   events: number;
   people: number;
+  /** Sum of attendees over all events. */
+  invitations: number;
 }
