@@ -85,8 +85,8 @@ export function releaseAuthoredRows(
                   and calendars.owner_id is not null and calendars.owner_id <> ${userId})`);
   // Migration 0022 added created_by on these tables without ON DELETE (NO ACTION), although schema.ts says "set null".
   // Null means "no known creator", so clear it here or the user row cannot be deleted.
-  for (const table of ["shifts", "shift_presets", "calendar_notes"]) {
-    writer.run(sql.raw(`update ${table} set created_by = null where created_by = '${userId.replace(/'/g, "''")}'`));
-  }
+  writer.run(sql`update shifts set created_by = null where created_by = ${userId}`);
+  writer.run(sql`update shift_presets set created_by = null where created_by = ${userId}`);
+  writer.run(sql`update calendar_notes set created_by = null where created_by = ${userId}`);
   return { signups: signups.changes, shares: shares.changes, links: links.changes };
 }
