@@ -8,7 +8,7 @@ import {
   calendarShares as calendarSharesTable,
   userCalendarSubscriptions as userCalendarSubscriptionsTable,
 } from "@/lib/db/schema";
-import { eq, or, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   requireAdmin,
   requireSuperAdmin,
@@ -16,7 +16,9 @@ import {
   canDeleteUser,
   canChangeUserRole,
 } from "@/lib/auth/admin";
-import { logAuditEvent } from "@/lib/audit-log";
+import { logAuditEvent, type AdminUserDeleteMetadata } from "@/lib/audit-log";
+import { accountRemovalBlockers, releaseAuthoredRows } from "@/lib/people/removal"; // [fork] SPEC 12.50
+import { ACCOUNT_IN_USE, hasRemovalBlockers } from "@/lib/people/removal-types"; // [fork] SPEC 12.50
 import { rateLimit } from "@/lib/rate-limiter";
 import { auth } from "@/lib/auth";
 import { changeNamesAsAdmin, changedNameFields, namesBefore } from "@/lib/people/admin"; // [fork] SPEC 12.49
@@ -40,7 +42,8 @@ import {
  * - Admin: Can update regular users only (no role change)
  *
  * DELETE /api/admin/users/[id]
- * Deletes user and all associated data.
+ * Deletes the user. [fork] SPEC 12.50: 409 while they are a rotation Teilnehmer or own calendars;
+ * Plätze and shares they set up for others go to the calendar owner first.
  * - Superadmin only
  * - Cannot delete self
  *
@@ -328,43 +331,33 @@ export async function DELETE(
       );
     }
 
-    // Count calendars before deletion (for audit log)
-    const [calendarCount] = await db
-      .select({
-        count: sql<number>`COUNT(*)`,
-      })
-      .from(calendarsTable)
-      .where(eq(calendarsTable.ownerId, targetUserId));
+    // [fork] SPEC 12.50: never while the person is a Teilnehmer or owns calendars
+    const blockers = accountRemovalBlockers(targetUserId);
+    if (hasRemovalBlockers(blockers)) {
+      return NextResponse.json({ error: ACCOUNT_IN_USE, ...blockers }, { status: 409 });
+    }
 
-    const calendarsDeleted = Number(calendarCount?.count || 0);
+    // [fork] SPEC 12.50: Plätze and shares this account set up for others go to the calendar owners
+    const released = db.transaction((tx) => releaseAuthoredRows(tx, targetUserId));
 
-    await db
-      .delete(calendarSharesTable)
-      .where(
-        or(
-          eq(calendarSharesTable.userId, targetUserId),
-          eq(calendarSharesTable.sharedBy, targetUserId)
-        )
-      );
-
+    // Own shares and subscriptions; owned calendars cannot exist past the check above
+    await db.delete(calendarSharesTable).where(eq(calendarSharesTable.userId, targetUserId));
     await db
       .delete(userCalendarSubscriptionsTable)
       .where(eq(userCalendarSubscriptionsTable.userId, targetUserId));
 
-    await db
-      .delete(calendarsTable)
-      .where(eq(calendarsTable.ownerId, targetUserId));
-
     // Audit log BEFORE deleting user
-    await logAuditEvent({
+    await logAuditEvent<AdminUserDeleteMetadata>({
       action: "admin.user.delete",
       userId: currentUser.id,
       resourceType: "user",
       resourceId: targetUserId,
       metadata: {
         deletedUser: targetUser.email,
-        calendarsDeleted,
         deletedBy: currentUser.email,
+        signupsReassigned: released.signups,
+        sharesReassigned: released.shares,
+        linksReassigned: released.links,
       },
       request,
       severity: "critical",
@@ -381,7 +374,6 @@ export async function DELETE(
     return NextResponse.json({
       success: true,
       message: "User deleted successfully",
-      calendarsDeleted,
     });
   } catch (error) {
     console.error("Failed to delete user:", error);

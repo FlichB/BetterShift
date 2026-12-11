@@ -18,6 +18,9 @@ import {
 } from "@/lib/people/auth-hooks";
 import { fullName } from "@/lib/people/names";
 import { ensureNames, setNames } from "@/lib/people/service";
+// [fork] SPEC 12.50: no account is deleted while it is a Teilnehmer or owns calendars; authored rows go to the owner
+import { accountRemovalPlugin, assertAccountRemovable } from "@/lib/people/removal-auth";
+import { releaseAuthoredRows } from "@/lib/people/removal";
 import {
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
@@ -90,6 +93,9 @@ export const auth = betterAuth({
   plugins: [
     // Audit logging plugin
     auditLogPlugin(),
+
+    // [fork] SPEC 12.50: /admin/remove-user only for superadmins, never for Teilnehmer and calendar owners
+    accountRemovalPlugin(),
 
     // Admin plugin for user management
     admin({
@@ -166,6 +172,10 @@ export const auth = betterAuth({
     },
     deleteUser: {
       enabled: true,
+      // [fork] SPEC 12.50: /delete-user and /delete-user/callback check before anything is deleted
+      beforeDelete: async (user) => {
+        assertAccountRemovable(user.id);
+      },
     },
     additionalFields: {
       // Set on admin-created accounts (see POST /api/admin/users); input: false
@@ -244,6 +254,15 @@ export const auth = betterAuth({
           if (changesName(data as Record<string, unknown>)) {
             throw new APIError("FORBIDDEN", { message: "Names are changed by an administrator" });
           }
+        },
+      },
+      // [fork] SPEC 12.50: every better-auth deletion (/delete-user, /admin/remove-user) passes here right before
+      // the user row goes. Accounts and sessions are already deleted at this point, so this hook never blocks
+      // (beforeDelete and accountRemovalPlugin do); it only hands Plätze and shares of others to the calendar owner.
+      // No db.transaction here: the hook may run while the adapter is mid-operation.
+      delete: {
+        before: async (user) => {
+          releaseAuthoredRows(db, user.id);
         },
       },
     },
