@@ -1716,7 +1716,9 @@
       "myVacations": "Moje dovolené",
       "myVacationsHint": "Rozhodnutí a změny k mé dovolené",
       "vacationRequests": "Žádosti o dovolenou",
-      "vacationRequestsHint": "Nové žádosti a žádosti o změnu od účastníků, které spravuji"
+      "vacationRequestsHint": "Nové žádosti a žádosti o změnu od účastníků, které spravuji",
+      "othersVacations": "Dovolené ostatních v Outlooku",
+      "othersVacationsHint": "Události „'{Nickname}' volno“ od office@ pro dovolené ve tvých týmových kalendářích"
     },
     "title": "Burza výměn",
     "subtitle": "Výměna služeb",

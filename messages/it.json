@@ -1716,7 +1716,9 @@
       "myVacations": "Le mie ferie",
       "myVacationsHint": "Decisioni e modifiche sulle mie ferie",
       "vacationRequests": "Richieste di ferie",
-      "vacationRequestsHint": "Nuove richieste e richieste di modifica dei partecipanti che gestisco"
+      "vacationRequestsHint": "Nuove richieste e richieste di modifica dei partecipanti che gestisco",
+      "othersVacations": "Ferie degli altri in Outlook",
+      "othersVacationsHint": "Appuntamenti «'{Nickname}' libero» da office@ per le ferie nei tuoi calendari del team"
     },
     "title": "Bacheca scambi",
     "subtitle": "Scambia i turni",

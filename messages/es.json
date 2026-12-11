@@ -1716,7 +1716,9 @@
       "myVacations": "Mis vacaciones",
       "myVacationsHint": "Decisiones y cambios sobre mis vacaciones",
       "vacationRequests": "Solicitudes de vacaciones",
-      "vacationRequestsHint": "Nuevas solicitudes y peticiones de cambio de los participantes que gestiono"
+      "vacationRequestsHint": "Nuevas solicitudes y peticiones de cambio de los participantes que gestiono",
+      "othersVacations": "Vacaciones de los demás en Outlook",
+      "othersVacationsHint": "Eventos «'{Nickname}' libre» de office@ para las vacaciones en tus calendarios de equipo"
     },
     "title": "Bolsa de cambios",
     "subtitle": "Intercambiar turnos",

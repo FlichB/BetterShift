@@ -1716,7 +1716,9 @@
       "myVacations": "My vacations",
       "myVacationsHint": "Decisions and changes to my vacation",
       "vacationRequests": "Vacation requests",
-      "vacationRequestsHint": "New requests and change requests from the participants I manage"
+      "vacationRequestsHint": "New requests and change requests from the participants I manage",
+      "othersVacations": "Others' vacations in Outlook",
+      "othersVacationsHint": "Events \"'{Nickname}' off\" from office@ for vacations in your team calendars"
     },
     "title": "Swap board",
     "subtitle": "Swap duties",

@@ -1716,7 +1716,9 @@
       "myVacations": "Mes congés",
       "myVacationsHint": "Décisions et changements concernant mes congés",
       "vacationRequests": "Demandes de congé",
-      "vacationRequestsHint": "Nouvelles demandes et demandes de changement des participants que je gère"
+      "vacationRequestsHint": "Nouvelles demandes et demandes de changement des participants que je gère",
+      "othersVacations": "Congés des autres dans Outlook",
+      "othersVacationsHint": "Rendez-vous « '{Nickname}' en repos » d'office@ pour les congés dans tes calendriers d'équipe"
     },
     "title": "Bourse d'échange",
     "subtitle": "Échanger des services",

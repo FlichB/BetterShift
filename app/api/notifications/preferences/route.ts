@@ -6,6 +6,7 @@ import { rateLimit } from "@/lib/rate-limiter";
 import { getPreferences, setPreferences, validatePreferences } from "@/lib/notify/preferences";
 import type { NotificationSettings } from "@/lib/notify/types";
 import { isOutlookConfigured } from "@/lib/outlook/config";
+import { outlookWorker } from "@/lib/outlook/worker"; // [fork] SPEC 12.52
 import { readJson } from "@/lib/rotation/http";
 
 const notFound = () => NextResponse.json({ error: "notFound" }, { status: 404 });
@@ -28,5 +29,6 @@ export async function PUT(request: NextRequest) {
   const preferences = validatePreferences(await readJson(request));
   if (!preferences) return NextResponse.json({ error: "invalid" }, { status: 400 });
   const body: NotificationSettings = { configured: isOutlookConfigured(), preferences: setPreferences(user.id, preferences) };
+  outlookWorker.kick(); // [fork] SPEC 12.52: "othersVacations" changes the invitees of team events
   return NextResponse.json(body);
 }
