@@ -7,6 +7,7 @@ export interface NotificationPreferences {
   dayOffRequests: boolean;
   myVacations: boolean; // [fork] Urlaub
   vacationRequests: boolean; // [fork] Urlaub
+  othersVacations: boolean; // [fork] SPEC 12.52: team events of others' vacations in Outlook
 }
 
 export interface NotificationSettings {

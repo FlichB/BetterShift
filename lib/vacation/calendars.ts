@@ -29,6 +29,30 @@ export function setVacationCalendar(calendarId: string, enabled: boolean): void 
     .run();
 }
 
+/** [fork] SPEC 12.52: whether office@ sends the team events of vacations to this calendar's owner and shares. */
+export function isVacationTeamOutlookOn(calendarId: string): boolean {
+  const row = db.select().from(calendarVacationSettings).where(eq(calendarVacationSettings.calendarId, calendarId)).get();
+  return Boolean(row?.teamOutlook);
+}
+
+/** [fork] SPEC 12.52: creates the settings row if needed and changes only the team switch. */
+export function setVacationTeamOutlook(calendarId: string, teamOutlook: boolean): void {
+  db.insert(calendarVacationSettings)
+    .values({ calendarId, teamOutlook })
+    .onConflictDoUpdate({ target: calendarVacationSettings.calendarId, set: { teamOutlook } })
+    .run();
+}
+
+/** [fork] SPEC 12.52: every calendar with the team switch on. */
+export function teamOutlookCalendarIds(): string[] {
+  return db
+    .select({ id: calendarVacationSettings.calendarId })
+    .from(calendarVacationSettings)
+    .where(eq(calendarVacationSettings.teamOutlook, true))
+    .all()
+    .map((r) => r.id);
+}
+
 /** The candidates that are Urlaubskalender. */
 function vacationCalendarSet(candidates: string[]): Set<string> {
   if (candidates.length === 0) return new Set();

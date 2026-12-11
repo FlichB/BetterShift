@@ -102,6 +102,8 @@ export const calendarVacationSettings = sqliteTable("calendar_vacation_settings"
     .primaryKey()
     .references(() => calendars.id, { onDelete: "cascade" }),
   enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+  // [fork] SPEC 12.52: office@ also invites the calendar's owner and shares to a team event of each approved vacation.
+  teamOutlook: integer("team_outlook", { mode: "boolean" }).notNull().default(false),
 });
 
 export type Vacation = typeof vacations.$inferSelect;

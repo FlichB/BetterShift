@@ -12,6 +12,7 @@ export const DEFAULT_PREFERENCES: NotificationPreferences = {
   dayOffRequests: true,
   myVacations: true,
   vacationRequests: true,
+  othersVacations: true, // [fork] SPEC 12.52
 };
 
 export function preferenceFor(kind: NotificationKind): keyof NotificationPreferences {
@@ -41,6 +42,7 @@ export function getPreferences(userId: string): NotificationPreferences {
         dayOffRequests: row.dayOffRequests,
         myVacations: row.myVacations,
         vacationRequests: row.vacationRequests,
+        othersVacations: row.othersVacations, // [fork] SPEC 12.52
       }
     : { ...DEFAULT_PREFERENCES };
 }
@@ -53,11 +55,11 @@ export function setPreferences(userId: string, prefs: NotificationPreferences): 
   return prefs;
 }
 
-/** Exactly the seven boolean switches; anything else is rejected. */
+/** Exactly the eight boolean switches; anything else is rejected. */
 export function validatePreferences(body: unknown): NotificationPreferences | null {
   if (typeof body !== "object" || body === null) return null;
-  const { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests } = body as Record<string, unknown>;
-  const flags = [offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests];
+  const { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations } = body as Record<string, unknown>;
+  const flags = [offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations];
   if (!flags.every((flag) => typeof flag === "boolean")) return null;
-  return { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests } as NotificationPreferences;
+  return { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations } as NotificationPreferences;
 }

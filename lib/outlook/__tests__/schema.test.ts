@@ -82,6 +82,7 @@ describe("phase 3 schema", () => {
       dayOffRequests: true,
       myVacations: true,
       vacationRequests: true,
+      othersVacations: true, // [fork] SPEC 12.52
     });
   });
 });
