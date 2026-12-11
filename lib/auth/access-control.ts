@@ -18,7 +18,7 @@ import { createAccessControl } from "better-auth/plugins/access";
 /**
  * Access control configuration for Better Auth
  *
- * Both "admin" and "superadmin" get ALL Better Auth admin permissions.
+ * Lists every Better Auth admin statement; the roles below grant a subset.
  * Fine-grained permission control (e.g., only superadmin can ban) is handled
  * by our custom permission functions in lib/auth/admin.ts
  */
@@ -39,33 +39,24 @@ export const ac = createAccessControl({
  * Define custom roles with their permissions
  *
  * Strategy:
- * - Give both "admin" and "superadmin" ALL Better Auth permissions
- * - Use lib/auth/admin.ts functions to restrict actions (e.g., only superadmin can ban)
- * - This allows both roles to call Better Auth APIs, but we control what they can do
+ * - Give "admin" and "superadmin" the same Better Auth permissions
+ * - lib/auth/admin.ts decides what each role may actually do; adminGuardPlugin
+ *   (lib/auth/admin-guard-plugin.ts) enforces those rules on /api/auth/admin/* too
+ * - [fork] No "impersonate" and no session "list": the fork has no impersonation and no
+ *   admin view of other users' sessions, so neither endpoint is open to anyone
  */
+const ADMIN_PLUGIN_PERMISSIONS = {
+  user: ["create", "list", "set-role", "ban", "delete", "set-password"],
+  session: ["delete"],
+} as const;
+
 export const roles = {
   superadmin: ac.newRole({
-    user: [
-      "create",
-      "list",
-      "set-role",
-      "ban",
-      "impersonate",
-      "delete",
-      "set-password",
-    ],
-    session: ["list", "delete"],
+    user: [...ADMIN_PLUGIN_PERMISSIONS.user],
+    session: [...ADMIN_PLUGIN_PERMISSIONS.session],
   }),
   admin: ac.newRole({
-    user: [
-      "create",
-      "list",
-      "set-role",
-      "ban",
-      "impersonate",
-      "delete",
-      "set-password",
-    ],
-    session: ["list", "delete"],
+    user: [...ADMIN_PLUGIN_PERMISSIONS.user],
+    session: [...ADMIN_PLUGIN_PERMISSIONS.session],
   }),
 };

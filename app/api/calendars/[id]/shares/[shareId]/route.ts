@@ -8,6 +8,8 @@ import {
   getBundleForCalendar,
   handleBundleServiceError,
 } from "@/lib/auth/permission-bundles-service";
+import { rotationsInCalendarOf } from "@/lib/people/removal"; // [fork] SPEC 12.50
+import { SHARE_IN_ROTATION } from "@/lib/people/removal-types"; // [fork] SPEC 12.50
 import { eq, and } from "drizzle-orm";
 import {
   logAuditEvent,
@@ -184,6 +186,16 @@ export async function DELETE(
       return NextResponse.json(
         { error: "Insufficient permissions" },
         { status: 403 }
+      );
+    }
+
+    // [fork] SPEC 12.50: a rotation in this calendar still holds the person; without the share every later save
+    // of the rotation fails (lib/rotation/references.ts). Applies to the Verwaltung and to leaving oneself.
+    const holding = rotationsInCalendarOf(calendarId, share.userId);
+    if (holding.length > 0) {
+      return NextResponse.json(
+        { error: SHARE_IN_ROTATION, rotations: holding.map((r) => r.name) },
+        { status: 409 }
       );
     }
 

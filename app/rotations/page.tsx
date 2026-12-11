@@ -22,6 +22,7 @@ import { FullscreenLoader } from "@/components/fullscreen-loader";
 import { InfoNote, ListRow, Pill, inputClass, CheckRow } from "@/components/form-kit";
 import { accountWideContentClass, AccountPageHeader } from "@/components/profile/account-layout";
 import { OutlookPanel } from "@/components/rotation/outlook-panel";
+import { AutoExtendStatusPanel } from "@/components/rotation/auto-extend-status"; // [fork] SPEC 12.51
 import { RotationForm } from "@/components/rotation/rotation-form";
 import { RotationGenerator } from "@/components/rotation/rotation-generator";
 import { handleRateLimitError } from "@/lib/rate-limit-client";
@@ -142,10 +143,15 @@ export default function RotationsPage() {
               </>
             ) : (
               <>
-                <Button className="w-full sm:w-auto" onClick={() => setView({ mode: "form" })}>
-                  <Plus className="size-4" />
-                  {t("rotation.new")}
-                </Button>
+                {calendar.canAdministerMembership ? (
+                  <Button className="w-full sm:w-auto" onClick={() => setView({ mode: "form" })}>
+                    <Plus className="size-4" />
+                    {t("rotation.new")}
+                  </Button>
+                ) : (
+                  // [fork] SPEC 12.48: only admins create rotations
+                  <p className="text-sm text-fg-secondary">{t("rotation.createAdminOnly")}</p>
+                )}
                 {rotations.length === 0 && !rotationsQuery.isLoading && (
                   <p className="text-sm text-fg-secondary">{t("rotation.empty")}</p>
                 )}
@@ -195,6 +201,7 @@ export default function RotationsPage() {
                               {t("common.delete")}
                             </Button>
                           </div>
+                          <AutoExtendStatusPanel rotationId={rotation.id} members={calendar.members} />
                           <OutlookPanel rotationId={rotation.id} />
                         </ListRow>
                       </li>

@@ -4,9 +4,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
 import { rotationQueryKeys } from "@/lib/rotation/query-keys";
 import type { CalendarMember } from "@/lib/types";
-import type { GenerationPlan } from "@/lib/rotation/plan";
+import type { GenerationPreview } from "@/lib/rotation/service"; // [fork] SPEC 12.50
 import type { GenerationSummary, RotationDetail } from "@/lib/rotation/service";
 import type { RotationInput } from "@/lib/rotation/validate";
+import type { AutoExtendInfo } from "@/lib/rotation/auto-extend-types"; // [fork] SPEC 12.51
 
 export interface RotationCalendar {
   id: string;
@@ -15,6 +16,8 @@ export interface RotationCalendar {
   signupsEnabled: boolean;
   presets: { id: string; title: string; startTime: string; endTime: string }[];
   members: CalendarMember[];
+  /** [fork] SPEC 12.48: may create rotations and add Teilnehmer here. */
+  canAdministerMembership: boolean;
 }
 
 export class RotationApiError extends Error {
@@ -74,7 +77,7 @@ export function useDeleteRotation() {
 }
 
 export function usePreviewRotation() {
-  return useMutation<GenerationPlan, RotationApiError, { id: string; from: string; to: string }>({
+  return useMutation<GenerationPreview, RotationApiError, { id: string; from: string; to: string }>({
     mutationFn: ({ id, from, to }) =>
       request(`/api/rotations/${id}/preview`, { method: "POST", body: JSON.stringify({ from, to }) }),
   });
@@ -85,7 +88,10 @@ export function useGenerateRotation() {
   return useMutation<GenerationSummary, RotationApiError, { id: string; from: string; to: string }>({
     mutationFn: ({ id, from, to }) =>
       request(`/api/rotations/${id}/generate`, { method: "POST", body: JSON.stringify({ from, to }) }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all }),
+    onSettled: (_data, _error, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
+      queryClient.invalidateQueries({ queryKey: rotationQueryKeys.autoExtend(id) }); // [fork] SPEC 12.51: new plan end
+    },
   });
 }
 
@@ -100,4 +106,13 @@ export async function fetchSuggestedOffset(id: string, date: string, memberIds: 
   const params = new URLSearchParams({ date, memberIds: memberIds.join(",") });
   const { startOffset } = await request<{ startOffset: number }>(`/api/rotations/${id}/suggest-offset?${params}`);
   return startOffset;
+}
+
+/** [fork] SPEC 12.51: switch, lead, plan end and the last run of "Automatisch fortschreiben". */
+export function useRotationAutoExtend(rotationId: string | undefined) {
+  return useQuery({
+    queryKey: rotationQueryKeys.autoExtend(rotationId ?? ""),
+    queryFn: () => request<AutoExtendInfo>(`/api/rotations/${rotationId}/auto-extend`),
+    enabled: Boolean(rotationId),
+  });
 }

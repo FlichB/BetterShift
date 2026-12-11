@@ -3,6 +3,7 @@
 // [fork] Outlook switch and sync status of a rotation (spec 12.24).
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { RotationApiError } from "@/hooks/useRotations";
+import type { OutlookHorizon } from "@/lib/outlook/horizon";
 import type { OutlookStatus } from "@/lib/outlook/rotation";
 import { rotationQueryKeys } from "@/lib/rotation/query-keys";
 
@@ -49,5 +50,34 @@ export function useOutlookSyncNow(rotationId: string) {
   return useMutation<{ ok: true }, RotationApiError, void>({
     mutationFn: () => request(`/api/rotations/${rotationId}/outlook/sync`, { method: "POST" }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: rotationQueryKeys.outlook(rotationId) }),
+  });
+}
+
+/** [fork] SPEC 12.47: what a horizon would change, before it is saved. */
+export interface HorizonPreview {
+  horizonEnd: string | null;
+  cancelCount: number;
+}
+
+export function fetchHorizonPreview(rotationId: string, horizon: OutlookHorizon): Promise<HorizonPreview> {
+  const params = new URLSearchParams({ months: horizon.months === null ? "unlimited" : String(horizon.months), cadence: horizon.cadence });
+  return request<HorizonPreview>(`/api/rotations/${rotationId}/outlook/horizon?${params}`);
+}
+
+export function useSetOutlookHorizon(rotationId: string) {
+  const queryClient = useQueryClient();
+  const key = rotationQueryKeys.outlook(rotationId);
+  return useMutation<OutlookStatus, RotationApiError, OutlookHorizon, { previous?: OutlookStatus }>({
+    mutationFn: (horizon) => request(`/api/rotations/${rotationId}/outlook/horizon`, { method: "PUT", body: JSON.stringify(horizon) }),
+    onMutate: async (horizon) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<OutlookStatus>(key);
+      if (previous) queryClient.setQueryData<OutlookStatus>(key, { ...previous, horizonMonths: horizon.months, horizonCadence: horizon.cadence });
+      return { previous };
+    },
+    onError: (_error, _horizon, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
   });
 }

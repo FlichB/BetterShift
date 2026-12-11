@@ -10,10 +10,10 @@ const duty = (patch: Partial<DutyForSync> = {}): DutyForSync => ({
   endTime: "15:00",
   isAllDay: false,
   title: "Samstagsdienst",
-  entryTitle: "{Vorname} Dienst",
+  entryTitle: "{Nickname} Dienst",
   holders: [
-    { userId: "u1", email: "G.Maier@example.at", name: "Günther Maier" },
-    { userId: "u2", email: "anna@example.at", name: "Anna Berger" },
+    { userId: "u1", email: "G.Maier@example.at", name: "Günther Maier", firstName: null, nickname: null },
+    { userId: "u2", email: "anna@example.at", name: "Anna Berger", firstName: null, nickname: null },
   ],
   ...patch,
 });
@@ -38,9 +38,9 @@ describe("desiredEvents", () => {
     const events = desiredEvents(
       duty({
         holders: [
-          { userId: "u1", email: null, name: "Ohne Mail" },
-          { userId: "u2", email: "a@example.at", name: "A" },
-          { userId: "u3", email: "A@example.at", name: "A2" },
+          { userId: "u1", email: null, name: "Ohne Mail", firstName: null, nickname: null },
+          { userId: "u2", email: "a@example.at", name: "A", firstName: null, nickname: null },
+          { userId: "u3", email: "A@example.at", name: "A2", firstName: null, nickname: null },
         ],
       })
     );

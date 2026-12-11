@@ -26,9 +26,9 @@ describe("phase 3 schema", () => {
         weekdays: [6],
         skipDates: [],
         closedTitle: "Geschlossen",
-        entryTitle: "{Vorname} Dienst",
+        entryTitle: "{Nickname} Dienst",
         dayOffEnabled: false,
-        dayOffTitle: "{Vorname} dienstfrei",
+        dayOffTitle: "{Nickname} dienstfrei",
         dayOffTiming: "after",
         dayOffExcludedIds: [],
         yearlyFairness: false,
@@ -40,6 +40,8 @@ describe("phase 3 schema", () => {
       team.ownerId
     );
     expect(rotation.outlookEnabled).toBe(false);
+    // [fork] SPEC 12.47: three months ahead, moving on daily
+    expect(rotation).toMatchObject({ outlookHorizonMonths: 3, outlookHorizonCadence: "daily" });
   });
 
   it("keeps outlook_events rows without a shift (no foreign key)", () => {

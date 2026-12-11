@@ -11,6 +11,8 @@ export interface PlaceHolder {
   userId: string;
   email: string | null;
   name: string | null;
+  firstName: string | null; // [fork] SPEC 12.49
+  nickname: string | null;
 }
 
 export interface DutyForSync {
@@ -58,7 +60,7 @@ export interface PlaceEvent {
   key: string;
   shiftId: string;
   userId: string | null;
-  rotationId: string;
+  rotationId: string | null;
   date: string;
   startTime: string;
   event: DesiredEvent;
@@ -153,35 +155,38 @@ export function desiredDayOffEvent(d: DayOffForSync): PlaceEvent {
 /** [fork] Urlaub (SPEC 12.43): an approved vacation as the Outlook sync sees it. */
 export interface VacationForSync {
   id: string;
-  rotationId: string;
   userId: string;
   startDate: string;
   endDate: string;
+  startTime: string | null; // [fork] SPEC 12.46: a timed absence
+  endTime: string | null;
   title: string;
   holder: PlaceHolder;
 }
 
 export const vacationKey = (id: string): string => `vacation:${id}`;
 
-/** One all-day out-of-office event over the whole vacation, only the person invited. */
+/** One out-of-office event over the whole vacation (all-day, or timed on one day for an absence with a time of day), only the person invited. */
 export function desiredVacationEvent(v: VacationForSync): PlaceEvent {
   const address = v.holder.email?.trim().toLowerCase() ?? "";
+  const timed = Boolean(v.startTime && v.endTime); // SPEC 12.46
   return {
     key: vacationKey(v.id),
     shiftId: v.id,
     userId: v.userId,
-    rotationId: v.rotationId,
+    rotationId: null,
     // The sync treats an event as begun from date/startTime on and never cancels it after that:
     // a vacation counts as begun on its last day, so a running one can still be changed or cancelled.
     date: v.endDate,
     startTime: "00:00",
     event: {
       subject: v.title,
-      start: at(v.startDate, "00:00"),
-      end: at(addDays(v.endDate, 1), "00:00"),
-      isAllDay: true,
+      start: at(v.startDate, timed ? v.startTime! : "00:00"),
+      end: timed ? at(v.startDate, v.endTime!) : at(addDays(v.endDate, 1), "00:00"),
+      isAllDay: !timed,
       showAs: "oof",
       attendees: [{ address, name: v.holder.name }],
+      // details.time is labelled "Dienstzeit" in the body; an absence is no duty, so the time stays in start/end only.
       details: { time: null, partners: [] },
     },
   };

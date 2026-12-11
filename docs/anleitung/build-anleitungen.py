@@ -3,11 +3,12 @@
     python docs/anleitung/build-anleitungen.py          # HTML + PDF
     python docs/anleitung/build-anleitungen.py --no-pdf # HTML only
 
-Sources: docs/ROTATION_AND_SWAPS.md (without section 8) becomes
-verwaltung-anleitung.html; section 8 "Betrieb" plus docs/OUTLOOK_SETUP.md
+Sources: docs/ROTATION_AND_SWAPS.md (without the section "Betrieb") becomes
+verwaltung-anleitung.html; the section "Betrieb" plus docs/OUTLOOK_SETUP.md
 becomes installation-anleitung.html. The staff manual
-tauschboerse-anleitung.html is hand-written; the script only prints its PDF.
-PDFs are printed with headless Microsoft Edge.
+tauschboerse-anleitung.html is hand-written; the script only prints its PDF
+and copies it to public/anleitung/benutzerhandbuch.html, which the user menu
+opens as "Benutzerhandbuch". PDFs are printed with headless Microsoft Edge.
 """
 
 import html
@@ -25,7 +26,9 @@ ADMIN_FILE = "verwaltung-anleitung.html"
 INSTALL_FILE = "installation-anleitung.html"
 STAFF_FILE = "tauschboerse-anleitung.html"
 OUTLOOK_ID = "outlook-anbindung-einrichten-microsoft-365"
-STAND = "Oktober 2026"
+STAND = "Dezember 2026"
+# Served by the app; the user menu links here (lib/user-guide.ts).
+PUBLIC_GUIDE = DOCS.parent / "public" / "anleitung" / "benutzerhandbuch.html"
 
 # Same look as the hand-written staff manual, plus code blocks.
 CSS = """
@@ -258,6 +261,11 @@ def section(lines, start_pattern, end_pattern):
     return start, end
 
 
+def renumber_down(line):
+    """'## 10. Grenzen' -> '## 9. Grenzen': sections after Betrieb move up in the admin manual."""
+    return re.sub(r"^## (\d+)\. ", lambda m: f"## {int(m.group(1)) - 1}. ", line)
+
+
 def drop_toc(lines):
     """Remove the '## Inhalt' block of a Markdown doc (it is regenerated)."""
     out, skip = [], False
@@ -356,15 +364,16 @@ def build():
     rot = (DOCS / "ROTATION_AND_SWAPS.md").read_text(encoding="utf-8").splitlines()
     outlook = (DOCS / "OUTLOOK_SETUP.md").read_text(encoding="utf-8").splitlines()
 
-    # --- admin manual: everything except section 8, section 9 renumbered to 8
+    # --- admin manual: everything except the "Betrieb" section; the sections after it move up by one
     admin_src = drop_toc(rot)[1:]  # without the H1
-    start, end = section(admin_src, r"^## 8\. ", r"^## 9\. ")
+    start, end = section(admin_src, r"^## \d+\. Betrieb\s*$", r"^## \d+\. ")
+    betrieb_number = re.match(r"^## (\d+)\. ", admin_src[start]).group(1)
     betrieb = admin_src[start:end]
-    admin_src = admin_src[:start] + [re.sub(r"^## 9\. ", "## 8. ", l) for l in admin_src[end:]]
+    admin_src = admin_src[:start] + [renumber_down(l) for l in admin_src[end:]]
     admin = Renderer()
     admin_body = admin.blocks(admin_src)
 
-    # --- install manual: section 8 + Outlook setup
+    # --- install manual: the "Betrieb" section + Outlook setup
     install = Renderer()
     betrieb_body = shift_headings(betrieb[1:], -1)  # ### → ##
     install_body = install.blocks(betrieb_body)
@@ -404,12 +413,15 @@ def build():
             install_intro,
             install_html,
             install,
-            f"BetterShift · Installationsanleitung · Stand: {STAND} · erzeugt aus docs/ROTATION_AND_SWAPS.md (Abschnitt 8) und docs/OUTLOOK_SETUP.md",
+            f"BetterShift · Installationsanleitung · Stand: {STAND} · erzeugt aus docs/ROTATION_AND_SWAPS.md (Abschnitt {betrieb_number}) und docs/OUTLOOK_SETUP.md",
         ),
         encoding="utf-8",
         newline="\n",
     )
     print(f"geschrieben: {ADMIN_FILE}, {INSTALL_FILE}")
+    PUBLIC_GUIDE.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(HERE / STAFF_FILE, PUBLIC_GUIDE)
+    print(f"kopiert: {STAFF_FILE} -> public/anleitung/{PUBLIC_GUIDE.name}")
 
 
 def find_edge():

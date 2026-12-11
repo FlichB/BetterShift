@@ -56,6 +56,9 @@
     "viewDetails": "Zobrazit podrobnosti",
     "labels": {
       "name": "Jméno",
+      "firstName": "Jméno",
+      "lastName": "Příjmení",
+      "nickname": "Přezdívka",
       "email": "E-mail",
       "password": "Heslo",
       "newPassword": "Nové heslo",
@@ -401,7 +404,6 @@
     "currentPassword": "Aktuální heslo",
     "confirmPasswordLabel": "Potvrzení hesla",
     "enterPassword": "Zadejte heslo",
-    "namePlaceholder": "Vaše jméno",
     "noAccountYet": "Ještě nemáte účet?",
     "changePassword": "Změnit heslo",
     "deleteAccount": "Smazat účet",
@@ -425,7 +427,8 @@
     "passwordChanged": "Heslo bylo úspěšně změněno",
     "accountDeleted": "Účet byl úspěšně smazán",
     "emailRequired": "E-mail je povinný",
-    "nameRequired": "Jméno je povinné",
+    "firstNameRequired": "Zadejte prosím jméno",
+    "lastNameRequired": "Zadejte prosím příjmení",
     "emailAlreadyExists": "Tento e-mail se již používá",
     "provider": {
       "google": "Google",
@@ -453,8 +456,10 @@
     "searchUserPlaceholder": "Zadejte jméno nebo e-mail...",
     "noSharesDescription": "Sdílejte tento kalendář s ostatními uživateli pro spolupráci",
     "shareAdded": "Kalendář byl úspěšně sdílen",
+    "adminOnlyVacation": "V kalendářích s dovolenou přidávají nové osoby pouze správci.",
     "shareUpdated": "Oprávnění bylo úspěšně aktualizováno",
     "shareRemoved": "Přístup byl úspěšně odebrán",
+    "inRotation": "Sdílení zůstává: tato osoba je účastníkem {rotations}. Nejdřív ji odeberte z rotace a znovu vygenerujte.",
     "removeAccess": "Odebrat přístup",
     "removeShareConfirmTitle": "Odebrat přístup ke kalendáři?",
     "removeShareConfirmDesc": "Opravdu chcete odebrat přístup uživateli {user}? Už nebude moci tento kalendář zobrazit ani upravovat.",
@@ -583,11 +588,16 @@
     "confirmUnban": "Odblokovat uživatele",
     "deleteUser": "Smazat uživatele",
     "deleteUserConfirm": "Smazat uživatele {name}?",
-    "deleteWarning": "Tím se trvale smažou všechny kalendáře, směny, poznámky a sdílení vlastněné tímto uživatelem.",
+    "deleteWarning": "Účet bude trvale smazán. Spolu s ním zmizí vlastní místa, historie výměn, volna a dovolená této osoby. Místa jiných, která tato osoba zapsala, přejdou na vlastníky kalendářů.",
     "deleteUnderstood": "Rozumím, že tuto akci nelze vrátit zpět",
     "deleteConfirmation": "Pro potvrzení napište „{name}“",
     "deleteConfirmationHint": "Pro potvrzení smazání napište přesné uživatelské jméno",
     "confirmDelete": "Smazat uživatele",
+    "removalBlocked": "{name} nelze smazat.",
+    "removalRotations": "Účastník {rotations} – nejdřív odebrat z rotace a znovu vygenerovat.",
+    "removalCalendars": "Vlastní {calendars} – nejdřív převést.",
+    "removalAdvice": "Při odchodu: odebrat z rotace, znovu vygenerovat a účet zablokovat místo smazání.",
+    "accountInUse": "Účet se stále používá (rotace nebo vlastní kalendář).",
     "resetPassword": "Obnovit heslo",
     "resetPasswordFor": "Obnovit heslo pro {name}",
     "passwordResetWarning": "Nebude odeslán žádný e-mail. O novém heslu musíte uživatele informovat ručně.",
@@ -600,7 +610,6 @@
     "bannedUntil": "Zablokováno do {date}",
     "bannedPermanently": "Zablokováno trvale",
     "userNotFound": "Uživatel nenalezen",
-    "namePlaceholder": "Zadejte celé jméno uživatele",
     "emailPlaceholder": "uzivatel@example.com",
     "roleChangeWarning": "Změna role uživatele okamžitě ovlivní jeho oprávnění",
     "calendars": {
@@ -754,6 +763,19 @@
       "deleteConfirmationLabel": "Zadejte titulek pro potvrzení",
       "deleteConfirmationHint": "Zadejte „{name}“ pro odemčení mazání.",
       "deleteConfirm": "Trvale smazat"
+    },
+    "users": {
+      "missingLastName": "Chybí příjmení",
+      "filterNames": {
+        "all": "Všechna jména",
+        "missingLastName": "Chybí příjmení"
+      },
+      "sameCallName": "Jméno „{name}“ používá také {people}.",
+      "invalidNames": {
+        "firstName": "Křestní jméno chybí nebo je příliš dlouhé (max. 50 znaků).",
+        "lastName": "Příjmení chybí nebo je příliš dlouhé (max. 50 znaků).",
+        "nickname": "Přezdívka je příliš dlouhá (max. 30 znaků)."
+      }
     }
   },
   "appearance": {
@@ -777,7 +799,9 @@
     "language": "Jazyk",
     "preferences": "Předvolby",
     "viewSettings": "Moje zobrazení",
-    "settingsAndAccount": "Nastavení a účet"
+    "settingsAndAccount": "Nastavení a účet",
+    "about": "O aplikaci BetterShift",
+    "userGuide": "Uživatelská příručka"
   },
   "calendarView": {
     "previousMonth": "Předchozí měsíc",
@@ -1058,7 +1082,8 @@
     "removeImage": "Odebrat",
     "appliesEverywhere": "Změny platí okamžitě pro všechna zařízení.",
     "discard": "Zahodit",
-    "managedByProvider": "Jméno a e-mail pocházejí od vašeho poskytovatele přihlášení a zde je nelze změnit.",
+    "managedByProvider": "E-mail pochází od vašeho poskytovatele přihlášení a zde jej nelze změnit.",
+    "namesByAdmin": "Jména mění správa.",
     "accountsTitle": "Způsoby přihlášení",
     "accountsHint": "Pomocí těchto účtů se můžete přihlásit.",
     "connectedSince": "Propojeno od {date}",
@@ -1068,10 +1093,13 @@
     "signOutOthers": "Odhlásit ostatní",
     "thisDevice": "toto zařízení",
     "activeNow": "právě aktivní",
+    "deleteBlockedRotations": "Jste účastníkem {rotations}. Obraťte se na správu: odebere vás a znovu vygeneruje.",
+    "deleteBlockedCalendars": "Vlastníte {calendars}. Nechte tyto kalendáře nejdřív převést správou.",
+    "accountInUse": "Váš účet se stále používá (rotace nebo vlastní kalendář).",
     "sessionRevoked": "Zařízení odhlášeno",
     "unknownBrowser": "Neznámý prohlížeč",
     "unknownOs": "Neznámý systém",
-    "deleteImpact": "Smažou se i kalendáře, směny a sdílení.",
+    "deleteImpact": "Smaže se váš účet, vaše místa, vaše sdílení, historie výměn, volna a dovolená.",
     "deleteNeedsPassword": "Vyžaduje vaše heslo.",
     "mustChangePasswordTitle": "Je vyžadována změna hesla",
     "mustChangePasswordDescription": "Tento účet vytvořil administrátor. Nastavte si nyní nové heslo, abyste mohli pokračovat."
@@ -1144,6 +1172,8 @@
       "outlookDisabled": "Synchronizace s Outlookem vypnuta pro rotaci „{name}“ v kalendáři {calendar}",
       "outlookSyncFailed": "Událost v Outlooku pro službu dne {date} se nepodařilo synchronizovat: {message}",
       "outlookAuthFailed": "Microsoft 365 odmítl přihlašovací údaje, synchronizace pozastavena: {message}",
+      "outlookHorizonChanged": "Události Outlooku rotace „{name}“ v kalendáři {calendar}: {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}} dopředu, rytmus: {cadence}",
+      "outlookHorizonUnlimited": "Události Outlooku rotace „{name}“ v kalendáři {calendar}: bez omezení",
       "notificationFailed": "Oznámení se nepodařilo odeslat: {message}",
       "personalFeedCreated": "Osobní odběr kalendáře vytvořen",
       "personalFeedRotated": "Osobní odběr kalendáře znovu vygenerován",
@@ -1199,6 +1229,9 @@
       "telemetryAutoSendFailed": "Automatické odeslání telemetrie se nezdařilo",
       "dayOffNotificationFailed": "E-mail o volnu se nepodařilo odeslat ({kind})",
       "rotationYearDeltaSet": "Rotace „{name}“: delta pro {year} změněna",
+      "rotationAutoExtended": "Rotace „{name}“: služby {from} – {to} automaticky vygenerovány",
+      "calendarVacationEnabled": "Dovolená zapnuta v kalendáři „{calendar}“",
+      "calendarVacationDisabled": "Dovolená vypnuta v kalendáři „{calendar}“",
       "vacationRequested": "Dovolená {from}–{to} požádána",
       "vacationApproved": "Dovolená {from}–{to} schválena",
       "vacationRejected": "Dovolená {from}–{to} zamítnuta",
@@ -1419,9 +1452,10 @@
     "subtitle": "Rozdělovat služby postupně",
     "menu": "Rotace",
     "calendar": "Kalendář",
-    "noCalendars": "Nespravuješ žádný kalendář. Rotace mohou vytvářet vlastníci a uživatelé, kteří smějí spravovat nastavení kalendáře.",
+    "noCalendars": "Nespravuješ žádný kalendář. Rotace spravují vlastníci a uživatelé, kteří smějí spravovat nastavení kalendáře; nové rotace zakládá administrátor.",
     "signupsDisabled": "V tomto kalendáři jsou přihlášky vypnuté. Zapni je v nastavení kalendáře, aby služby mohly mít místa.",
     "empty": "V tomto kalendáři zatím není žádná rotace.",
+    "createAdminOnly": "Nové rotace zakládá administrátor.",
     "new": "Nová rotace",
     "edit": "Upravit rotaci",
     "delete": "Smazat rotaci",
@@ -1466,7 +1500,7 @@
       "yearlyFairness": "Spravedlivě za kalendářní rok",
       "yearlyFairnessHint": "Každý rok začíná nové kolo. Kdo měl loni více služeb, na začátku roku odpovídajícím způsobem vynechá.",
       "entryTitleInfo": "O šabloně záznamu",
-      "entryTitleHelp": "Zástupné symboly: '{Vorname}' = první slovo jména, '{Name}' = celé jméno, '{Dienst}' = název služby. Musí se objevit '{Vorname}' nebo '{Name}'. Příklad: „'{Vorname}' Dienst“ → „Günther Dienst“.",
+      "entryTitleHelp": "Zástupné symboly: '{Nickname}' = přezdívka, jinak křestní jméno, '{Name}' = křestní jméno a příjmení, '{Dienst}' = název služby. Musí se objevit '{Nickname}' nebo '{Name}'. Příklad: „'{Nickname}' Dienst“ → „Günther Dienst“.",
       "entryTitlePreview": "Náhled: {title}",
       "holidayCalendar": "Kalendář svátků",
       "holidayCalendarNone": "Žádný",
@@ -1508,6 +1542,7 @@
     "moveDown": "Posunout dolů",
     "removeMember": "Odebrat",
     "addMember": "Přidat účastníka",
+    "addMemberAdminOnly": "Účastníky přidává administrátor.",
     "memberHint": "Někdo chybí? Nejprve sdílej kalendář, nejlépe s balíčkem bez oprávnění „Přihlásit sám sebe“, aby se místa předávala jen přes burzu výměn.",
     "everyNDays": "každých {count} dní",
     "restart": "Znovu spustit od data",
@@ -1543,6 +1578,8 @@
       "reinforced": "{count, plural, one {# osoba} few {# osoby} other {# osob}}",
       "closeAgain": "Přece zavřít",
       "warnings": "Upozornění",
+      "banned": "{user} je zablokován – před generováním odeberte z rotace.",
+      "bannedUntil": "{user} je zablokován do {date} – před generováním odeberte z rotace.",
       "warning": {
         "lockedNonMember": "{date}: {user} už není účastník, ale má vyměněné místo.",
         "lockedWithoutDuty": "{date}: Žádná služba už není naplánovaná, ale existují vyměněná místa – služba zůstane.",
@@ -1566,10 +1603,50 @@
       "disableTitle": "Vypnout synchronizaci s Outlookem?",
       "disableConfirm": "Všechny budoucí události této rotace budou v kalendáři office@ zrušeny; účastníci obdrží zrušení.",
       "disable": "Vypnout",
+      "horizon": "Události dopředu",
+      "horizonHint": "Jak daleko dopředu office@ zapisuje místa, volna a uzavírky; pozdější přibudou automaticky. Dovolené a nepřítomnosti nejsou omezené, kalendářový feed ukazuje vše.",
+      "horizonMonths": "{count, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}",
+      "horizonUnlimited": "Bez omezení",
+      "cadenceLabel": "Hranice se posouvá",
+      "sentUntil": "Události odeslány do {date}",
+      "shrinkTitle": "Méně událostí dopředu?",
+      "shrinkConfirm": "Tím se zruší {count, plural, one {# událost} few {# události} many {# události} other {# událostí}}. Automaticky budou znovu odeslány, jakmile budou opět v rozsahu.",
+      "shrink": "Zrušit a uložit",
+      "horizonSaved": "Rozsah pro Outlook uložen",
+      "cadence": {
+        "daily": "Denně",
+        "weekly": "Týdně (v pondělí)",
+        "monthly": "Měsíčně (1. dne)"
+      },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 není na tomto serveru nastaven.",
+        "outlookDisabled": "Nejdřív zapni synchronizaci s Outlookem.",
         "rateLimited": "Příliš mnoho synchronizací – zkus to prosím později.",
         "generic": "To se nepovedlo. Zkus to prosím znovu."
+      }
+    },
+    "autoExtend": {
+      "title": "Automaticky prodlužovat",
+      "hint": "Jednou denně prodlouží plán do konce měsíce podle předstihu. Nová místa zapisuje vlastník kalendáře; stávající služby, výměny a zámky zůstávají beze změny.",
+      "needsPlan": "Nejprve jednou vygenerujte přes „Vygenerovat služby“ s náhledem; pak lze automatiku zapnout.",
+      "adminOnly": "Automatické prodlužování zapíná administrátor.",
+      "months": "Předstih v měsících",
+      "monthsHint": "1 až 24. Plán sahá vždy do konce měsíce dneška + předstih.",
+      "savedHint": "Platí pro nové služby od {date}. Stávající služby upraví „Vygenerovat služby“.",
+      "waiting": "Zapnuto: plán se denně prodlužuje do {target}.",
+      "extended": "Automaticky prodlouženo do {to} (dne {on})",
+      "failed": "Automatické prodloužení selhalo: {reason}",
+      "holidayGap": "Kalendář svátků nemá pro rok {year} žádné záznamy – přesto prodlouženo, svátky roku {year} nejsou zavřené. Po doplnění spusťte „Vygenerovat služby“.",
+      "warnings": "Upozornění z posledního běhu",
+      "banned": "{name} je zablokován a přesto dostal místa.",
+      "bannedUntil": "{name} je zablokován do {date} a přesto dostal místa.",
+      "errors": {
+        "noPlan": "Rotace už nemá žádné vygenerované služby. Jednou vygenerujte přes „Vygenerovat služby“.",
+        "noOwner": "Kalendář nemá vlastníka, který by zapsal nová místa.",
+        "noMembers": "Rotace nemá žádné účastníky.",
+        "presetMissing": "Předvolba rotace už neexistuje.",
+        "presetArchived": "Předvolba rotace je archivována.",
+        "signupsDisabled": "V kalendáři jsou přihlášky vypnuté."
       }
     },
     "errors": {
@@ -1597,7 +1674,7 @@
       "holidayCalendar": "Kalendář svátků je neplatný nebo nepřístupný.",
       "holidayCalendarSame": "Kalendář svátků musí být jiný kalendář.",
       "holidayOpenDates": "Neplatné svátky se službou.",
-      "entryTitle": "Neplatná šablona záznamu: potřebuješ '{Vorname}' nebo '{Name}' a smí obsahovat jen '{Vorname}', '{Name}' a '{Dienst}' (max. 100 znaků).",
+      "entryTitle": "Neplatná šablona záznamu: potřebuješ '{Nickname}' nebo '{Name}' a smí obsahovat jen '{Nickname}', '{Name}' a '{Dienst}' (max. 100 znaků).",
       "dayOffTitle": "Šablona záznamu volného dne je neplatná.",
       "dayOffTiming": "Umístění volna je neplatné.",
       "minPresent": "Minimální obsazení musí být mezi 1 a počtem účastníků minus 1.",
@@ -1605,7 +1682,12 @@
       "reinforcedDates": "Neplatné posílené dny: jeden záznam na datum; budoucí dny potřebují víc lidí než „Osob na službu“ a nejvýš tolik, kolik je účastníků.",
       "yearlyFairness": "Neplatné nastavení ročního vyrovnání.",
       "yearDelta": "Neplatná delta (0–52).",
-      "notMember": "Tato osoba není účastníkem rotace."
+      "notMember": "Tato osoba není účastníkem rotace.",
+      "adminOnly": "Rotace zakládat a účastníky přidávat smějí jen administrátoři.",
+      "memberNotShared": "Noví účastníci musí kalendář vlastnit nebo ho mít sdílený.",
+      "autoExtendEnabled": "Neplatné nastavení pro „Automaticky prodlužovat“.",
+      "autoExtendMonths": "Předstih: 1 až 24 měsíců.",
+      "autoExtendNoPlan": "„Automaticky prodlužovat“ lze zapnout až poté, co byla rotace jednou vygenerována přes „Vygenerovat služby“."
     }
   },
   "swap": {
@@ -1929,7 +2011,9 @@
         "vacationChangeRejected": "Změna dovolené zamítnuta",
         "vacationEntered": "Dovolená zapsána",
         "vacationChanged": "Dovolená změněna",
-        "vacationCancelled": "Dovolená zrušena"
+        "vacationCancelled": "Dovolená zrušena",
+        "autoExtendFailed": "Rotace „{rotation}“ nebyla automaticky prodloužena",
+        "autoExtendHolidaysMissing": "Chybí svátky {year}: rotace „{rotation}“"
       },
       "lead": {
         "offerToAll": "{name} nabízí službu dne {duty}.",
@@ -1956,7 +2040,18 @@
         "vacationChangeRejected": "Tvoje změna dovolené od {from} do {to} byla zamítnuta.",
         "vacationEntered": "Byla pro tebe zapsána dovolená od {from} do {to}. Tvé služby v tomto období byly přerozděleny.",
         "vacationChanged": "Tvoje dovolená byla změněna: nyní od {from} do {to} (dříve {previous}).",
-        "vacationCancelled": "Tvoje dovolená od {from} do {to} byla zrušena."
+        "vacationCancelled": "Tvoje dovolená od {from} do {to} byla zrušena.",
+        "vacationRequestedTimed": "{holder} žádá o dovolenou dne {from}.",
+        "vacationChangeRequestedTimed": "{holder} chce změnit nebo zrušit dovolenou dne {from}.",
+        "vacationApprovedTimed": "Tvoje dovolená dne {from} je schválena.",
+        "vacationRejectedTimed": "Tvoje žádost o dovolenou dne {from} byla zamítnuta.",
+        "vacationChangeApprovedTimed": "Tvoje změna je schválena: dovolená nyní dne {from} (dříve {previous}).",
+        "vacationChangeRejectedTimed": "Tvoje změna dovolené dne {from} byla zamítnuta.",
+        "vacationEnteredTimed": "Byla pro tebe zapsána dovolená dne {from}.",
+        "vacationChangedTimed": "Tvoje dovolená byla změněna: nyní dne {from} (dříve {previous}).",
+        "vacationCancelledTimed": "Tvoje dovolená dne {from} byla zrušena.",
+        "autoExtendFailed": "Rotaci „{rotation}“ v kalendáři „{calendar}“ se nepodařilo automaticky prodloužit. Důvod:",
+        "autoExtendHolidaysMissing": "Kalendář svátků rotace „{rotation}“ v kalendáři „{calendar}“ nemá pro rok {year} žádné záznamy. Rotace byla přesto prodloužena; svátky roku {year} v ní nejsou zavřené."
       },
       "kind": {
         "give": "Předání – kdo přijme, převezme službu.",
@@ -1971,14 +2066,18 @@
       "button": "Otevřít burzu výměn",
       "footer": "Změnit upozornění",
       "someone": "Někdo",
-      "vacationRange": "od {from} do {to}"
+      "vacationRange": "od {from} do {to}",
+      "autoExtendFailedHint": "Nic se nezměnilo. Jakmile bude chyba odstraněna, denní běh rotaci prodlouží sám.",
+      "autoExtendHolidaysHint": "Doplňte kalendář svátků pro rok {year} a pak v rotaci spusťte „Vygenerovat služby“.",
+      "rotationsButton": "Otevřít rotace"
     }
   },
   "outlook": {
     "eventBody": "Tuto událost spravuje BetterShift. Služby se vyměňují na burze výměn.",
     "eventTime": "Čas služby: {time}",
     "eventPartners": "S: {names}",
-    "cancelComment": "Tento termín pro tebe odpadá – místo bylo vyměněno, přeobsazeno nebo byla služba zrušena."
+    "cancelComment": "Tento termín pro tebe odpadá – místo bylo vyměněno, přeobsazeno nebo byla služba zrušena.",
+    "horizonCancelComment": "Tento termín ti bude automaticky znovu zaslán, jakmile bude vzdálen méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}. Do té doby ho najdeš v kalendáři BetterShift a v kalendářovém feedu."
   },
   "personalFeed": {
     "calendarName": "Moje služby",
@@ -1991,15 +2090,25 @@
     "dismiss": "Skrýt oznámení"
   },
   "vacation": {
+    "outlookIssues": "Outlook: {count, plural, one {# chybná událost dovolené} few {# chybné události dovolené} other {# chybných událostí dovolené}} – {message}",
     "entryTitle": "{name} dovolená",
+    "absentTitle": "{name} nepřítomen",
     "calendarHint": "Dovolená – podrobnosti v sekci Dovolená",
+    "calendarSetting": {
+      "title": "Dovolená v tomto kalendáři",
+      "hint": "Členové zde mohou žádat o dovolenou; schválená dovolená se zobrazí v kalendáři.",
+      "forced": "Kalendáře s rotací mají dovolenou vždy.",
+      "adminOnly": "Tento přepínač mohou měnit jen administrátoři.",
+      "failed": "Nastavení se nepodařilo uložit."
+    },
     "errors": {
       "notFound": "Dovolená nebyla nalezena.",
       "forbidden": "K tomu nemáš oprávnění.",
       "invalid": "Zkontroluj zadané údaje.",
       "reasonRequired": "Uveď prosím důvod.",
+      "invalidTime": "Pro „část dne“ zadej jeden den a čas od–do (začátek před koncem).",
       "tooLong": "Dovolená může trvat nejvýše 366 dní.",
-      "notParticipant": "Dovolenou mohou mít jen účastníci rotace.",
+      "notEligible": "Dovolenou mohou mít jen členové kalendáře s dovolenou.",
       "begun": "Minulé dny a dnešek už nelze měnit.",
       "overlap": "Období se překrývá s jinou dovolenou.",
       "wrongStatus": "V tomto stavu to už nejde.",
@@ -2007,6 +2116,7 @@
       "rotationUnavailable": "Rotaci této osoby teď nelze znovu naplánovat (chybí šablona nebo jsou přihlášky vypnuté). Zkontroluj rotaci."
     },
     "tab": "Dovolená",
+    "menu": "Dovolená",
     "mine": "Moje dovolené",
     "requests": "Otevřené žádosti",
     "calendar": "Kalendář dovolených",
@@ -2016,6 +2126,13 @@
     "person": "Osoba",
     "from": "Od",
     "to": "Do",
+    "kind": {
+      "full": "Celé dny",
+      "timed": "Část dne"
+    },
+    "day": "Den",
+    "timeFrom": "Od",
+    "timeTo": "Do",
     "note": "Poznámka",
     "reason": "Důvod",
     "emptyMine": "Zatím žádná dovolená.",
@@ -2058,15 +2175,20 @@
       "after": "Potom",
       "understaffed": "Dne {date} je obsazeno jen {filled} z {capacity} míst.",
       "staffing": "Dne {date} by bylo přítomno jen {present} z minimálně {minimum}.",
-      "hint": "Po potvrzení se služby od dovolené znovu rozdělí. Dotčení dostanou nové pozvánky v Outlooku."
+      "hint": "Po potvrzení se služby od dovolené znovu rozdělí. Dotčení dostanou nové pozvánky v Outlooku.",
+      "hintPlain": "Žádné služby se znovu nerozdělují."
     },
     "done": {
       "requested": "O dovolenou bylo požádáno.",
       "approved": "Dovolená schválena, služby znovu rozděleny.",
+      "approvedPlain": "Dovolená schválena.",
       "rejected": "Žádost zamítnuta.",
       "entered": "Dovolená zapsána, služby znovu rozděleny.",
+      "enteredPlain": "Dovolená zapsána.",
       "changed": "Dovolená změněna, služby znovu rozděleny.",
+      "changedPlain": "Dovolená změněna.",
       "cancelled": "Dovolená zrušena, služby znovu rozděleny.",
+      "cancelledPlain": "Dovolená zrušena.",
       "withdrawn": "Staženo.",
       "changeRequested": "O změnu bylo požádáno."
     }

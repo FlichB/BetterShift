@@ -5,14 +5,15 @@ import {
   user as userTable,
   account as accountTable,
   session as sessionTable,
-  calendars as calendarsTable,
   calendarShares as calendarSharesTable,
   userCalendarSubscriptions as userCalendarSubscriptionsTable,
 } from "@/lib/db/schema";
-import { eq, or } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { verifyPassword } from "better-auth/crypto";
 import { rateLimit } from "@/lib/rate-limiter";
 import { logUserAction, type AccountDeletedMetadata } from "@/lib/audit-log";
+import { accountRemovalBlockers, releaseAuthoredRows } from "@/lib/people/removal"; // [fork] SPEC 12.50
+import { ACCOUNT_IN_USE, hasRemovalBlockers } from "@/lib/people/removal-types"; // [fork] SPEC 12.50
 
 /**
  * Delete user account endpoint
@@ -20,13 +21,10 @@ import { logUserAction, type AccountDeletedMetadata } from "@/lib/audit-log";
  * DELETE /api/auth/delete-account
  * Body: { password?: string } (required if user has password-based login)
  *
- * Deletes user account and all associated data in the correct order:
- * 1. Calendar shares (where user is participant or sharer)
- * 2. Calendar subscriptions
- * 3. Owned calendars (cascade deletes shifts, presets, notes, external syncs)
- * 4. Sessions
- * 5. Linked accounts (OAuth, credential)
- * 6. User record
+ * [fork] SPEC 12.50: 409 { error: "accountInUse", rotations, calendars } while the user is a rotation
+ * Teilnehmer or owns calendars. Otherwise Plätze and shares the user set up for others go to the calendar
+ * owner, then the user's own shares, subscriptions, sessions, accounts and the user row are deleted in one
+ * transaction (swap history, Dienstfrei and vacations cascade with the user row).
  */
 export async function DELETE(req: NextRequest) {
   try {
@@ -44,6 +42,12 @@ export async function DELETE(req: NextRequest) {
     if (rateLimitResponse) return rateLimitResponse;
 
     const userId = session.user.id;
+
+    // [fork] SPEC 12.50: never while the person is a Teilnehmer or owns calendars
+    const blockers = accountRemovalBlockers(userId);
+    if (hasRemovalBlockers(blockers)) {
+      return NextResponse.json({ error: ACCOUNT_IN_USE, ...blockers }, { status: 409 });
+    }
 
     // Check if user has password-based login
     const credentialAccounts = await db.query.account.findMany({
@@ -79,49 +83,31 @@ export async function DELETE(req: NextRequest) {
       }
     }
 
-    // Delete in the correct order to avoid foreign key constraint violations
+    // [fork] SPEC 12.50: Plätze and shares this account set up for others go to the calendar owners
+    const released = db.transaction((tx) => releaseAuthoredRows(tx, userId));
 
-    // 1. Delete calendar shares where user is sharer OR shared with
-    await db
-      .delete(calendarSharesTable)
-      .where(
-        or(
-          eq(calendarSharesTable.userId, userId),
-          eq(calendarSharesTable.sharedBy, userId)
-        )
-      );
-
-    // 2. Delete user's calendar subscriptions
-    await db
-      .delete(userCalendarSubscriptionsTable)
-      .where(eq(userCalendarSubscriptionsTable.userId, userId));
-
-    // 3. Delete user's calendars (cascade will delete shifts, presets, notes, external syncs)
-    const deletedCalendars = await db
-      .delete(calendarsTable)
-      .where(eq(calendarsTable.ownerId, userId))
-      .returning();
-
-    // Log account deletion event BEFORE deleting the user
+    // Log account deletion event BEFORE deleting the user (audit_logs.user_id references it)
     await logUserAction<AccountDeletedMetadata>({
       action: "auth.account.deleted",
       userId: userId,
       resourceType: "user",
       resourceId: userId,
       metadata: {
-        calendarsDeleted: deletedCalendars.length,
+        signupsReassigned: released.signups,
+        sharesReassigned: released.shares,
+        linksReassigned: released.links,
       },
       request: req,
     });
 
-    // 4. Delete user's sessions
-    await db.delete(sessionTable).where(eq(sessionTable.userId, userId));
-
-    // 5. Delete user's accounts (OAuth + credential)
-    await db.delete(accountTable).where(eq(accountTable.userId, userId));
-
-    // 6. Delete user record
-    await db.delete(userTable).where(eq(userTable.id, userId));
+    // Owned calendars cannot exist past the check above
+    db.transaction((tx) => {
+      tx.delete(calendarSharesTable).where(eq(calendarSharesTable.userId, userId)).run();
+      tx.delete(userCalendarSubscriptionsTable).where(eq(userCalendarSubscriptionsTable.userId, userId)).run();
+      tx.delete(sessionTable).where(eq(sessionTable.userId, userId)).run();
+      tx.delete(accountTable).where(eq(accountTable.userId, userId)).run();
+      tx.delete(userTable).where(eq(userTable.id, userId)).run();
+    });
 
     return NextResponse.json({
       success: true,

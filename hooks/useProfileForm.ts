@@ -12,15 +12,15 @@ import {
 const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 /**
- * Name, e-mail and avatar edits of the signed-in user. Drafts stay `null`
+ * E-mail and avatar edits of the signed-in user. Drafts stay `null`
  * until touched, so the fields follow the session user after a refetch.
+ * [fork] SPEC 12.49: names are read-only here; only administrators change them.
  */
 export function useProfileForm(
   user: User | undefined,
   refetch: () => Promise<unknown>
 ) {
   const t = useTranslations();
-  const [draftName, setDraftName] = useState<string | null>(null);
   const [draftEmail, setDraftEmail] = useState<string | null>(null);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -28,17 +28,13 @@ export function useProfileForm(
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
 
-  const name = draftName ?? user?.name ?? "";
+  const name = user?.name ?? "";
   const email = draftEmail ?? user?.email ?? "";
   const image = avatarRemoved ? null : (avatarPreview ?? user?.image ?? null);
-  const isDirty =
-    name !== (user?.name ?? "") ||
-    email !== (user?.email ?? "") ||
-    !!avatarFile ||
-    (avatarRemoved && !!user?.image);
+  const imageChanged = !!avatarFile || (avatarRemoved && !!user?.image);
+  const isDirty = email !== (user?.email ?? "") || imageChanged;
 
   const discard = () => {
-    setDraftName(null);
     setDraftEmail(null);
     setAvatarFile(null);
     setAvatarPreview(null);
@@ -73,11 +69,6 @@ export function useProfileForm(
   };
 
   const save = async () => {
-    if (!name.trim()) {
-      toast.error(t("auth.nameRequired"));
-      return;
-    }
-
     if (!email.trim()) {
       toast.error(t("auth.emailRequired"));
       return;
@@ -112,21 +103,24 @@ export function useProfileForm(
         setIsUploadingAvatar(false);
       }
 
-      const updateResponse = await fetch("/api/auth/update-user", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, image: imageUrl }),
-      });
+      // [fork] SPEC 12.49: never sends `name` -- better-auth rejects name changes
+      if (imageChanged) {
+        const updateResponse = await fetch("/api/auth/update-user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: imageUrl }),
+        });
 
-      if (isRateLimitError(updateResponse)) {
-        await handleRateLimitError(updateResponse, t);
-        return;
-      }
+        if (isRateLimitError(updateResponse)) {
+          await handleRateLimitError(updateResponse, t);
+          return;
+        }
 
-      if (!updateResponse.ok) {
-        const updateData = await updateResponse.json();
-        toast.error(updateData.error || t("common.error"));
-        return;
+        if (!updateResponse.ok) {
+          const updateData = await updateResponse.json();
+          toast.error(updateData.error || t("common.error"));
+          return;
+        }
       }
 
       // E-mail changes apply without verification
@@ -168,7 +162,6 @@ export function useProfileForm(
     isDirty,
     isSaving,
     isUploadingAvatar,
-    setName: setDraftName,
     setEmail: setDraftEmail,
     selectAvatar,
     removeAvatar,

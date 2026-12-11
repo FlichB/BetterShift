@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { genericOAuth, admin } from "better-auth/plugins";
 import { db } from "@/lib/db";
@@ -6,6 +7,21 @@ import * as schema from "@/lib/db/schema";
 import { auditLogPlugin } from "@/lib/auth/audit-plugin";
 import { handleFirstUserPromotion } from "@/lib/auth/first-user";
 import { ac, roles } from "@/lib/auth/access-control";
+import { adminGuardPlugin } from "@/lib/auth/admin-guard-plugin";
+// [fork] SPEC 12.49: split names on account creation, no name changes via better-auth
+import {
+  changesName,
+  isOAuthCallbackPath,
+  namesFromSignUp,
+  rememberProfileNames,
+  signUpNames,
+  takeProfileNames,
+} from "@/lib/people/auth-hooks";
+import { fullName } from "@/lib/people/names";
+import { ensureNames, setNames } from "@/lib/people/service";
+// [fork] SPEC 12.50: no account is deleted while it is a Teilnehmer or owns calendars; authored rows go to the owner
+import { accountRemovalPlugin, assertAccountRemovable } from "@/lib/people/removal-auth";
+import { releaseAuthoredRows } from "@/lib/people/removal";
 import {
   GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET,
@@ -49,6 +65,15 @@ export const auth = betterAuth({
       ? {
           clientId: GOOGLE_CLIENT_ID,
           clientSecret: GOOGLE_CLIENT_SECRET!,
+          // [fork] SPEC 12.49: keep given/family name for the user-create hook;
+          // GitHub and Discord have no split names, theirs get split at the first space
+          mapProfileToUser: (profile) => {
+            // an unverified address may not be the account holder's; skip its names
+            if (profile.email_verified !== false) {
+              rememberProfileNames(profile.email, profile.given_name, profile.family_name);
+            }
+            return {};
+          },
         }
       : undefined,
     github: GITHUB_CLIENT_ID
@@ -70,16 +95,22 @@ export const auth = betterAuth({
     // Audit logging plugin
     auditLogPlugin(),
 
+    // [fork] SPEC 12.50: /admin/remove-user only for superadmins, never for Teilnehmer and calendar owners
+    accountRemovalPlugin(),
+
     // Admin plugin for user management
     admin({
       defaultRole: "user",
       // Custom access control to support "admin" and "superadmin" roles
-      // Both roles get all Better Auth admin permissions
-      // Fine-grained permission control (e.g., only superadmin can ban/delete)
-      // is handled by our custom checks in lib/auth/admin.ts
+      // Both roles get the same Better Auth admin permissions; fine-grained rules
+      // (e.g., only superadmin can ban/delete) live in lib/auth/admin.ts and are
+      // applied to the plugin's own endpoints by adminGuardPlugin below
       ac,
       roles,
     }),
+
+    // [fork] Applies lib/auth/admin.ts to /api/auth/admin/* (the plugin checks roles only)
+    adminGuardPlugin(),
 
     // Custom OIDC
     genericOAuth({
@@ -97,6 +128,18 @@ export const auth = betterAuth({
                   "profile",
                   "email",
                 ],
+                // [fork] SPEC 12.49: keep given/family name for the user-create hook
+                mapProfileToUser: (profile: Record<string, unknown>) => {
+                  // an unverified address may not be the account holder's; skip its names
+                  if (profile.email_verified !== false) {
+                    rememberProfileNames(
+                      typeof profile.email === "string" ? profile.email : undefined,
+                      profile.given_name,
+                      profile.family_name
+                    );
+                  }
+                  return {};
+                },
               },
             ]
           : []),
@@ -133,6 +176,10 @@ export const auth = betterAuth({
     },
     deleteUser: {
       enabled: true,
+      // [fork] SPEC 12.50: /delete-user and /delete-user/callback check before anything is deleted
+      beforeDelete: async (user) => {
+        assertAccountRemovable(user.id);
+      },
     },
     additionalFields: {
       // Set on admin-created accounts (see POST /api/admin/users); input: false
@@ -150,14 +197,24 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        before: async (_user, context) => {
+        before: async (newUser, context) => {
+          // [fork] SPEC 12.49: self sign-up needs first and last name (1-50 characters;
+          // admin-created accounts go through /admin/create-user and are not affected),
+          // and user.name is always "Vorname Nachname", whatever `name` the body carried
+          let signUpData: { data: typeof newUser } | undefined;
+          if (context?.path === "/sign-up/email") {
+            const names = signUpNames(context.body);
+            if (!names) throw new APIError("BAD_REQUEST", { message: "First and last name are required" });
+            signUpData = { data: { ...newUser, name: fullName(names.firstName, names.lastName) } };
+          }
+
           // Admin-created users always work, even when self-registration is
           // disabled -- see docs/ADMIN_PANEL.md. Checked via the acting
           // session's role (mirrors isAdmin's rule) rather than matching
           // better-auth's internal /admin/create-user route, which is an
           // implementation detail.
           const actorRole = context?.context?.session?.user?.role;
-          if (actorRole === "admin" || actorRole === "superadmin") return;
+          if (actorRole === "admin" || actorRole === "superadmin") return signUpData;
 
           // Block OAuth/OIDC registration when ALLOW_USER_REGISTRATION is false
           // This hook runs for ALL user creation attempts (email + OAuth/OIDC)
@@ -167,9 +224,10 @@ export const auth = betterAuth({
               "Registration is currently disabled. Please contact an administrator."
             );
           }
-          // Return void to allow creation
+          // Return void (or the fork's name override) to allow creation
+          return signUpData;
         },
-        after: async (user) => {
+        after: async (user, context) => {
           // Auto-promote first user to superadmin
           // This hook runs immediately after user creation for ALL registration methods:
           // - Email/password registration
@@ -180,6 +238,35 @@ export const auth = betterAuth({
               console.error("Failed to promote first user:", error);
             });
           }
+
+          // [fork] SPEC 12.49: split names of every new account (email sign-up, SSO, admin-created)
+          try {
+            // provider names only for an account an OAuth/OIDC sign-in creates
+            const fromProvider = isOAuthCallbackPath(context?.path) ? takeProfileNames(user.email) : null;
+            if (fromProvider) setNames(user.id, { ...fromProvider, nickname: null });
+            else ensureNames(user.id, namesFromSignUp(context?.body, user.name));
+          } catch (error) {
+            console.error("Failed to store names:", error);
+          }
+        },
+      },
+      update: {
+        // Note: enabling overrideUserInfoOnSignIn / updateUserInfoOnLink for a provider would make those
+        // sign-ins fail with 403 because of this guard (they update `name` through this hook).
+        // [fork] SPEC 12.49: names change only through /api/admin/users (setNames), never via /update-user or /admin/update-user
+        before: async (data) => {
+          if (changesName(data as Record<string, unknown>)) {
+            throw new APIError("FORBIDDEN", { message: "Names are changed by an administrator" });
+          }
+        },
+      },
+      // [fork] SPEC 12.50: every better-auth deletion (/delete-user, /admin/remove-user) passes here right before
+      // the user row goes. Accounts and sessions are already deleted at this point, so this hook never blocks
+      // (beforeDelete and accountRemovalPlugin do); it only hands Plätze and shares of others to the calendar owner.
+      // No db.transaction here: the hook may run while the adapter is mid-operation.
+      delete: {
+        before: async (user) => {
+          releaseAuthoredRows(db, user.id);
         },
       },
     },

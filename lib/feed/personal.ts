@@ -1,5 +1,6 @@
 // [fork] Personal ICS feed "nur meine Dienste" (spec 12.20): every duty the user currently holds a
 // Platz in, across calendars, so swaps show up on the next client refresh without further action.
+import { isBanActive } from "@/lib/people/bans"; // [fork] SPEC 12.50
 import { and, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { calendars as calendarsTable, shiftSignups, shifts, user } from "@/lib/db/schema";
@@ -10,10 +11,11 @@ import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { getMailTranslator } from "@/lib/notify/translator";
 import { getAppUrl } from "@/lib/outlook/config";
 import { entryTitle } from "@/lib/rotation/entry-title";
+import { holderOf } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { addDays } from "@/lib/rotation/dates";
 import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
-import { vacationTitle } from "@/lib/vacation/title"; // [fork]
+import { absenceTitle, vacationTitle } from "@/lib/vacation/title"; // [fork]
 
 export const PERSONAL_FEED_PAST_DAYS = 60;
 
@@ -29,8 +31,7 @@ export interface PersonalDuty {
 /** Same rule as canReadFeed() and better-auth's admin plugin: an expired ban no longer counts. */
 export function isUserBanned(userId: string, now: Date): boolean {
   const row = db.select({ banned: user.banned, banExpires: user.banExpires }).from(user).where(eq(user.id, userId)).get();
-  if (!row?.banned) return false;
-  return !row.banExpires || row.banExpires.getTime() > now.getTime();
+  return row ? isBanActive(row, now) : false;
 }
 
 export async function loadPersonalDuties(
@@ -73,10 +74,10 @@ export async function loadPersonalDuties(
     .where(and(inArray(shiftSignups.shiftId, mine.map((r) => r.shiftId)), ne(shiftSignups.userId, userId)))
     .all();
 
-  const me = db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, userId)).get();
+  const me = holderOf(userId); // [fork] SPEC 12.49
   const duties = mine.map(({ shiftTitle, entryTitle: template, ...r }) => ({
     ...r,
-    title: entryTitle(template, me ?? { name: null, email: null }, shiftTitle),
+    title: entryTitle(template, me, shiftTitle),
     partners: partners
       .filter((p) => p.shiftId === r.shiftId && p.name)
       .map((p) => p.name)
@@ -115,22 +116,25 @@ export async function loadPersonalDayOffs(userId: string, now: Date): Promise<Pe
   for (const calendarId of new Set(rows.map((r) => r.calendarId))) {
     if (await canReadFeed(userId, calendarId)) allowed.add(calendarId);
   }
-  const me = db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, userId)).get() ?? { name: null, email: null };
+  const me = holderOf(userId);
   return rows
     .filter((r) => allowed.has(r.calendarId))
     .map((r) => ({ id: r.id, date: r.date!, title: entryTitle(r.template, me, r.dutyTitle ?? "") }));
 }
 
 /** [fork] Urlaub: the user's approved vacations ending in the last 60 days or later. */
-export function loadPersonalVacations(userId: string, now: Date): { id: string; startDate: string; endDate: string; title: string }[] {
+export function loadPersonalVacations(
+  userId: string,
+  now: Date
+): { id: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null; title: string }[] {
   const from = addDays(formatDateToLocal(now), -PERSONAL_FEED_PAST_DAYS);
-  const me = db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, userId)).get() ?? { name: null, email: null };
+  const me = holderOf(userId);
   return db
-    .select({ id: vacations.id, startDate: vacations.startDate, endDate: vacations.endDate })
+    .select({ id: vacations.id, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime })
     .from(vacations)
     .where(and(eq(vacations.userId, userId), eq(vacations.status, "approved"), gte(vacations.endDate, from)))
     .all()
-    .map((v) => ({ ...v, title: vacationTitle(me) }));
+    .map((v) => ({ ...v, title: v.startTime ? absenceTitle(me) : vacationTitle(me) }));
 }
 
 export async function buildPersonalFeed(userId: string, now: Date): Promise<string> {
@@ -145,7 +149,7 @@ export async function buildPersonalFeed(userId: string, now: Date): Promise<stri
     description: dayOffLine,
   }));
   const vacationLine = t("personalFeed.vacationLink", { url: `${getAppUrl()}/swaps?tab=vacation` }); // [fork] Urlaub
-  const vacationEvents = loadPersonalVacations(userId, now).map((v) => ({ uid: `vacation-${v.id}-me`, date: v.startDate, endDate: v.endDate, summary: v.title, description: vacationLine }));
+  const vacationEvents = loadPersonalVacations(userId, now).map((v) => ({ uid: `vacation-${v.id}-me`, date: v.startDate, endDate: v.endDate, ...(v.startTime && v.endTime ? { startTime: v.startTime, endTime: v.endTime } : {}), summary: v.title, description: vacationLine }));
   const extraLines = new Map(
     duties.map((d) => [
       d.shiftId,

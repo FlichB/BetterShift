@@ -5,7 +5,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { calendars, shifts } from "@/lib/db/schema";
 import { parseLocalDate } from "@/lib/date-utils";
-import { rotationDuties, rotationMembers, rotationYearDeltas, rotations } from "@/lib/rotation/schema";
+import { rotationAutoExtend, rotationDuties, rotationMembers, rotationYearDeltas, rotations } from "@/lib/rotation/schema";
 import { seedTeam } from "@/tests/helpers/seed";
 
 describe("rotation schema", () => {
@@ -101,7 +101,7 @@ describe("entry template migration", () => {
       .values({ calendarId: team.calendarId, name: "R", presetId: team.presetId, perShift: 1, period: "week", startDate: "2026-11-02" })
       .returning()
       .get();
-    expect(row.entryTitle).toBe("{Vorname} Dienst");
+    expect(row.entryTitle).toBe("{Vorname} Dienst"); // the untouched column default (SPEC 12.49: services always write the value)
   });
 
   it("defaults yearly fairness off and stores Delta overrides per rotation, year and user", () => {
@@ -185,5 +185,28 @@ describe("joinedOn restart migration (0012)", () => {
 
     expect(joinedOn(restarted)).toEqual({ [m1]: "2026-11-07", [m2]: "2026-11-07", [m3]: "2027-03-02" });
     expect(joinedOn(fresh)).toEqual({ [m1]: "2026-11-02" });
+  });
+});
+
+describe("auto-extend migration (SPEC 12.51)", () => {
+  it("starts switched off with 6 months, and a status row with empty lists", () => {
+    const team = seedTeam({ members: 2 });
+    const row = db
+      .insert(rotations)
+      .values({ calendarId: team.calendarId, name: "R", presetId: team.presetId, perShift: 1, period: "week", startDate: "2026-11-02" })
+      .returning()
+      .get();
+    expect(row).toMatchObject({ autoExtendEnabled: false, autoExtendMonths: 6 });
+    const status = db.insert(rotationAutoExtend).values({ rotationId: row.id }).returning().get();
+    expect(status).toMatchObject({
+      checkedOn: null,
+      extendedOn: null,
+      extendedTo: null,
+      error: null,
+      warnings: [],
+      bannedMembers: [],
+      holidayGapYears: [],
+      holidayMailedYears: [],
+    });
   });
 });

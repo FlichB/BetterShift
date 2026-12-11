@@ -12,6 +12,7 @@ import { useForceSwap } from "@/hooks/useSwaps";
 import { toastSwapError } from "@/components/swap/swap-card";
 import { useForceSwapForm } from "@/components/swap/use-force-swap-form";
 import type { Audience } from "@/components/swap/use-swap-offer-form";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { cn } from "@/lib/utils";
 
 export function ForceSheet({
@@ -81,7 +82,7 @@ export function ForceSheet({
                 <SelectContent>
                   {form.targets.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
-                      {p.name ?? p.id}
+                      {personLabel(p) || p.id}
                     </SelectItem>
                   ))}
                 </SelectContent>

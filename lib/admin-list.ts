@@ -25,6 +25,8 @@ export interface AdminListResponse<T, C> {
 
 export const USER_ROLE_FILTERS = ["all", "superadmin", "admin", "user"] as const;
 export const USER_STATUS_FILTERS = ["all", "active", "banned"] as const;
+// [fork] SPEC 12.49
+export const USER_NAME_FILTERS = ["all", "missingLastName"] as const;
 export const USER_SORT_FIELDS = [
   "name",
   "email",
@@ -37,12 +39,14 @@ export const USER_SORT_FIELDS = [
 
 export type UserRoleFilter = (typeof USER_ROLE_FILTERS)[number];
 export type UserStatusFilter = (typeof USER_STATUS_FILTERS)[number];
+export type UserNameFilter = (typeof USER_NAME_FILTERS)[number]; // [fork]
 export type UserSortField = (typeof USER_SORT_FIELDS)[number];
 
 export interface UserListParams {
   search: string;
   role: UserRoleFilter;
   status: UserStatusFilter;
+  names: UserNameFilter; // [fork] SPEC 12.49
   sort: UserSortField;
   order: SortOrder;
   page: number;

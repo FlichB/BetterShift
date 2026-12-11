@@ -48,7 +48,10 @@ export interface PasswordChangedMetadata {
 }
 
 export interface AccountDeletedMetadata {
-  calendarsDeleted: number;
+  // [fork] SPEC 12.50: owned calendars block the delete; Plätze and shares set up for others move to the owner
+  signupsReassigned: number;
+  sharesReassigned: number;
+  linksReassigned: number;
 }
 
 export interface SessionRevokedMetadata {
@@ -149,7 +152,11 @@ export interface RateLimitHitMetadata {
 
 export interface AdminUserDeleteMetadata {
   deletedUser: string;
-  calendarsTransferred: number;
+  deletedBy: string;
+  // [fork] SPEC 12.50 (calendarsTransferred was never written)
+  signupsReassigned: number;
+  sharesReassigned: number;
+  linksReassigned: number;
 }
 
 export interface AdminCalendarTransferMetadata {

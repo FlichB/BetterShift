@@ -23,6 +23,7 @@ import {
 } from "@/hooks/useShiftSignups";
 import { formatSignupCapacityLabel } from "@/lib/shift-display";
 import type { CalendarMember, ShiftSignupUser } from "@/lib/types";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 
 type SignupPerson = ShiftSignupUser | CalendarMember;
 
@@ -65,7 +66,7 @@ export function ShiftSignupList({
     ? pendingUserIds.map((id) => {
         if (currentUser && id === currentUser.id) return currentUser;
         const member = memberById.get(id);
-        return member ? { id: member.id, name: member.name, image: member.image } : { id, name: null };
+        return member ? { id: member.id, name: member.name, image: member.image, nickname: member.nickname } : { id, name: null };
       })
     : live.signups;
 
@@ -201,7 +202,7 @@ export function ShiftSignupList({
                 <SelectContent>
                   {availableMembers.map((member) => (
                     <SelectItem key={member.id} value={member.id}>
-                      {member.name || member.id}
+                      {personLabel(member) || member.id}
                     </SelectItem>
                   ))}
                 </SelectContent>

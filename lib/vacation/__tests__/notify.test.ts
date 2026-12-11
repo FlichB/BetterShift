@@ -23,7 +23,7 @@ beforeEach(() => {
 describe("recipients", () => {
   it("sends requests to the Verwaltung and decisions to the person, honouring switches", async () => {
     const s = await seedDuties();
-    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-02", note: null }, now);
+    const v = await requestVacation(s.m1, { startDate: "2026-12-01", endDate: "2026-12-02", startTime: null, endTime: null, note: null }, now);
     expect((await resolveVacationRecipients("vacation_requested", v, s.m1)).map((r) => r.id)).toEqual([s.team.ownerId]);
     expect((await resolveVacationRecipients("vacation_approved", v, s.team.ownerId)).map((r) => r.id)).toEqual([s.m1]);
     setPreferences(s.m1, { ...getPreferences(s.m1), myVacations: false });
@@ -36,7 +36,7 @@ describe("render", () => {
   it("names the range and the previous range", async () => {
     const { t, locale } = await getMailTranslator();
     const mail = renderVacationMail(
-      { kind: "vacation_changed", holderName: "Mia", startDate: "2026-12-07", endDate: "2026-12-11", previousStart: "2026-12-01", previousEnd: "2026-12-04", note: null, appUrl: "https://app" },
+      { kind: "vacation_changed", holderName: "Mia", startDate: "2026-12-07", endDate: "2026-12-11", startTime: null, endTime: null, previousStart: "2026-12-01", previousEnd: "2026-12-04", note: null, appUrl: "https://app" },
       t,
       locale
     );
@@ -45,12 +45,35 @@ describe("render", () => {
     expect(mail.html).toContain("01.12.2026");
     expect(mail.html).toContain("https://app/swaps?tab=vacation");
   });
+
+  it("names a single-day previous period once", async () => {
+    const { t, locale } = await getMailTranslator();
+    const mail = renderVacationMail(
+      { kind: "vacation_changed", holderName: "Mia", startDate: "2027-01-14", endDate: "2027-01-14", startTime: "08:00", endTime: "10:00", previousStart: "2027-01-13", previousEnd: "2027-01-13", note: null, appUrl: "https://app" },
+      t,
+      locale
+    );
+    expect(mail.html).toContain("13.01.2027");
+    expect(mail.html).not.toContain(" bis ");
+  });
+
+  it("names the time of day once for a timed absence", async () => {
+    const { t, locale } = await getMailTranslator();
+    const mail = renderVacationMail(
+      { kind: "vacation_approved", holderName: "Mia", startDate: "2027-01-13", endDate: "2027-01-13", startTime: "08:00", endTime: "10:00", previousStart: null, previousEnd: null, note: null, appUrl: "https://app" },
+      t,
+      locale
+    );
+    expect(mail.html).toContain("08:00–10:00");
+    expect(mail.html).toContain("13.01.2027");
+    expect(mail.html).not.toContain(" bis ");
+  });
 });
 
 describe("dispatch", () => {
   it("sends pending rows and skips decided requests", async () => {
     const s = await seedDuties();
-    await enterVacation(s.m2, { startDate: "2026-12-01", endDate: "2026-12-02", note: null }, s.team.ownerId, now);
+    await enterVacation(s.m2, { startDate: "2026-12-01", endDate: "2026-12-02", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
     const graph = new FakeGraph();
     const result = await dispatchVacationNotifications(graph, getOutlookConfig()!, now);
     expect(result.sent).toBe(1);

@@ -56,6 +56,9 @@
     "viewDetails": "Voir les détails",
     "labels": {
       "name": "Nom",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "nickname": "Surnom",
       "email": "E-mail",
       "password": "Mot de passe",
       "newPassword": "Nouveau mot de passe",
@@ -401,7 +404,6 @@
     "currentPassword": "Mot de passe actuel",
     "confirmPasswordLabel": "Confirmation du mot de passe",
     "enterPassword": "Saisir le mot de passe",
-    "namePlaceholder": "Votre nom",
     "noAccountYet": "Pas encore de compte ?",
     "changePassword": "Modifier le mot de passe",
     "deleteAccount": "Supprimer le compte",
@@ -425,7 +427,8 @@
     "passwordChanged": "Mot de passe modifié avec succès",
     "accountDeleted": "Compte supprimé avec succès",
     "emailRequired": "L'e-mail est obligatoire",
-    "nameRequired": "Le nom est obligatoire",
+    "firstNameRequired": "Veuillez saisir votre prénom",
+    "lastNameRequired": "Veuillez saisir votre nom",
     "emailAlreadyExists": "Cet e-mail est déjà utilisé",
     "provider": {
       "google": "Google",
@@ -453,8 +456,10 @@
     "searchUserPlaceholder": "Saisir un nom ou un e-mail...",
     "noSharesDescription": "Partagez ce calendrier avec d'autres utilisateurs pour collaborer",
     "shareAdded": "Calendrier partagé avec succès",
+    "adminOnlyVacation": "Dans les calendriers avec congés, seuls les administrateurs ajoutent de nouvelles personnes.",
     "shareUpdated": "Permission mise à jour avec succès",
     "shareRemoved": "Accès retiré avec succès",
+    "inRotation": "Le partage reste : cette personne participe à {rotations}. Retirez-la d'abord de la rotation et régénérez.",
     "removeAccess": "Retirer l'accès",
     "removeShareConfirmTitle": "Retirer l'accès au calendrier ?",
     "removeShareConfirmDesc": "Voulez-vous vraiment retirer l'accès à {user} ? Cette personne ne pourra plus consulter ni modifier ce calendrier.",
@@ -583,11 +588,16 @@
     "confirmUnban": "Lever le bannissement",
     "deleteUser": "Supprimer l'utilisateur",
     "deleteUserConfirm": "Supprimer l'utilisateur {name} ?",
-    "deleteWarning": "Cette action supprimera définitivement tous les calendriers, créneaux, notes et partages appartenant à cet utilisateur.",
+    "deleteWarning": "Le compte est supprimé définitivement. Les places propres, l'historique des échanges, les jours de repos et les congés de la personne disparaissent avec lui. Les places d'autres personnes qu'elle a inscrites passent aux propriétaires des calendriers.",
     "deleteUnderstood": "Je comprends que cette action est irréversible",
     "deleteConfirmation": "Saisissez \"{name}\" pour confirmer",
     "deleteConfirmationHint": "Saisissez le nom d'utilisateur exact pour confirmer la suppression",
     "confirmDelete": "Supprimer l'utilisateur",
+    "removalBlocked": "{name} ne peut pas être supprimé.",
+    "removalRotations": "Participant à {rotations} : retirer d'abord de la rotation et régénérer.",
+    "removalCalendars": "Possède {calendars} : transférer d'abord.",
+    "removalAdvice": "Lors d'un départ : retirer la personne de la rotation, régénérer et bloquer le compte au lieu de le supprimer.",
+    "accountInUse": "Le compte est encore utilisé (rotation ou calendrier propre).",
     "resetPassword": "Réinitialiser le mot de passe",
     "resetPasswordFor": "Réinitialiser le mot de passe de {name}",
     "passwordResetWarning": "Aucun e-mail ne sera envoyé. Vous devez informer manuellement l'utilisateur de son nouveau mot de passe.",
@@ -600,7 +610,6 @@
     "bannedUntil": "Banni jusqu'au {date}",
     "bannedPermanently": "Banni définitivement",
     "userNotFound": "Utilisateur introuvable",
-    "namePlaceholder": "Saisir le nom complet de l'utilisateur",
     "emailPlaceholder": "utilisateur@example.com",
     "roleChangeWarning": "La modification du rôle d'un utilisateur affecte ses permissions immédiatement",
     "calendars": {
@@ -754,6 +763,19 @@
       "deleteConfirmationLabel": "Saisissez le titre pour confirmer",
       "deleteConfirmationHint": "Saisissez « {name} » pour débloquer la suppression.",
       "deleteConfirm": "Supprimer définitivement"
+    },
+    "users": {
+      "missingLastName": "Nom de famille manquant",
+      "filterNames": {
+        "all": "Tous les noms",
+        "missingLastName": "Nom de famille manquant"
+      },
+      "sameCallName": "{people} utilise aussi le nom « {name} ».",
+      "invalidNames": {
+        "firstName": "Le prénom est manquant ou trop long (50 caractères max.).",
+        "lastName": "Le nom de famille est manquant ou trop long (50 caractères max.).",
+        "nickname": "Le pseudo est trop long (30 caractères max.)."
+      }
     }
   },
   "appearance": {
@@ -777,7 +799,9 @@
     "language": "Langue",
     "preferences": "Préférences",
     "viewSettings": "Mon affichage",
-    "settingsAndAccount": "Paramètres et compte"
+    "settingsAndAccount": "Paramètres et compte",
+    "about": "À propos de BetterShift",
+    "userGuide": "Guide de l’utilisateur"
   },
   "calendarView": {
     "previousMonth": "Mois précédent",
@@ -1058,7 +1082,8 @@
     "removeImage": "Supprimer",
     "appliesEverywhere": "Les modifications s'appliquent immédiatement à tous les appareils.",
     "discard": "Ignorer",
-    "managedByProvider": "Votre nom et votre e-mail proviennent de votre fournisseur de connexion et ne peuvent pas être modifiés ici.",
+    "managedByProvider": "Votre e-mail provient de votre fournisseur de connexion et ne peut pas être modifié ici.",
+    "namesByAdmin": "Les noms sont modifiés par l'administration.",
     "accountsTitle": "Méthodes de connexion",
     "accountsHint": "Vous pouvez vous connecter avec ces comptes.",
     "connectedSince": "Connecté depuis le {date}",
@@ -1068,10 +1093,13 @@
     "signOutOthers": "Déconnecter les autres",
     "thisDevice": "cet appareil",
     "activeNow": "actif maintenant",
+    "deleteBlockedRotations": "Vous participez à {rotations}. Adressez-vous à l'administration : elle vous retire et régénère.",
+    "deleteBlockedCalendars": "Vous possédez {calendars}. Faites d'abord transférer ces calendriers par l'administration.",
+    "accountInUse": "Votre compte est encore utilisé (rotation ou calendrier propre).",
     "sessionRevoked": "Appareil déconnecté",
     "unknownBrowser": "Navigateur inconnu",
     "unknownOs": "Système inconnu",
-    "deleteImpact": "Les calendriers, créneaux et partages sont également supprimés.",
+    "deleteImpact": "Votre compte, vos places, vos partages, l'historique des échanges, les jours de repos et les congés sont supprimés.",
     "deleteNeedsPassword": "Nécessite votre mot de passe.",
     "mustChangePasswordTitle": "Changement de mot de passe requis",
     "mustChangePasswordDescription": "Un administrateur a créé ce compte. Définissez un nouveau mot de passe maintenant pour continuer."
@@ -1144,6 +1172,8 @@
       "outlookDisabled": "Synchronisation Outlook désactivée pour la rotation « {name} » dans {calendar}",
       "outlookSyncFailed": "Impossible de synchroniser l'événement Outlook du service du {date} : {message}",
       "outlookAuthFailed": "Microsoft 365 a rejeté les identifiants, synchronisation suspendue : {message}",
+      "outlookHorizonChanged": "Rendez-vous Outlook de la rotation « {name} » dans {calendar} : {months, plural, one {# mois} other {# mois}} à l'avance, rythme : {cadence}",
+      "outlookHorizonUnlimited": "Rendez-vous Outlook de la rotation « {name} » dans {calendar} : sans limite",
       "notificationFailed": "Impossible d'envoyer une notification : {message}",
       "personalFeedCreated": "Abonnement d'agenda personnel créé",
       "personalFeedRotated": "Abonnement d'agenda personnel régénéré",
@@ -1199,6 +1229,9 @@
       "telemetryAutoSendFailed": "Échec de l'envoi automatique de la télémétrie",
       "dayOffNotificationFailed": "Impossible d'envoyer l'e-mail du jour de repos ({kind})",
       "rotationYearDeltaSet": "Rotation « {name} » : delta {year} modifié",
+      "rotationAutoExtended": "Rotation « {name} » : services {from} – {to} générés automatiquement",
+      "calendarVacationEnabled": "Congés activés dans le calendrier « {calendar} »",
+      "calendarVacationDisabled": "Congés désactivés dans le calendrier « {calendar} »",
       "vacationRequested": "Congé {from}–{to} demandé",
       "vacationApproved": "Congé {from}–{to} approuvé",
       "vacationRejected": "Congé {from}–{to} refusé",
@@ -1419,9 +1452,10 @@
     "subtitle": "Répartir les services à tour de rôle",
     "menu": "Rotations",
     "calendar": "Agenda",
-    "noCalendars": "Tu n'administres aucun agenda. Les rotations peuvent être créées par les propriétaires et par les personnes autorisées à gérer les paramètres de l'agenda.",
+    "noCalendars": "Tu n'administres aucun agenda. Les rotations sont gérées par les propriétaires et par les personnes autorisées à gérer les paramètres de l'agenda ; les nouvelles sont créées par un administrateur.",
     "signupsDisabled": "Les inscriptions sont désactivées dans cet agenda. Active-les dans les paramètres de l'agenda pour que les services puissent avoir des places.",
     "empty": "Aucune rotation dans cet agenda pour le moment.",
+    "createAdminOnly": "Les nouvelles rotations sont créées par un administrateur.",
     "new": "Nouvelle rotation",
     "edit": "Modifier la rotation",
     "delete": "Supprimer la rotation",
@@ -1466,7 +1500,7 @@
       "yearlyFairness": "Équitable par année civile",
       "yearlyFairnessHint": "Chaque année commence un nouveau tour. Qui a eu plus de services l’année précédente est dispensé d’autant en début d’année.",
       "entryTitleInfo": "À propos du modèle d'entrée",
-      "entryTitleHelp": "Espaces réservés : '{Vorname}' = premier mot du nom, '{Name}' = nom complet, '{Dienst}' = titre du service. '{Vorname}' ou '{Name}' doit apparaître. Exemple : « '{Vorname}' Dienst » → « Günther Dienst ».",
+      "entryTitleHelp": "Espaces réservés : '{Nickname}' = surnom, sinon prénom, '{Name}' = prénom et nom, '{Dienst}' = titre du service. '{Nickname}' ou '{Name}' doit apparaître. Exemple : « '{Nickname}' Dienst » → « Günther Dienst ».",
       "entryTitlePreview": "Aperçu : {title}",
       "holidayCalendar": "Calendrier des jours fériés",
       "holidayCalendarNone": "Aucun",
@@ -1508,6 +1542,7 @@
     "moveDown": "Descendre",
     "removeMember": "Retirer",
     "addMember": "Ajouter un participant",
+    "addMemberAdminOnly": "Les participants sont ajoutés par un administrateur.",
     "memberHint": "Il manque quelqu'un ? Partage d'abord l'agenda, de préférence avec un groupe de droits sans « S'inscrire soi-même », afin que les places ne changent de mains que via la bourse d'échange.",
     "everyNDays": "tous les {count} jours",
     "restart": "Redémarrer à partir de la date",
@@ -1543,6 +1578,8 @@
       "reinforced": "{count} personnes",
       "closeAgain": "Fermer finalement",
       "warnings": "Remarques",
+      "banned": "{user} est bloqué : retirez-le de la rotation avant de générer.",
+      "bannedUntil": "{user} est bloqué jusqu'au {date} : retirez-le de la rotation avant de générer.",
       "warning": {
         "lockedNonMember": "{date} : {user} ne participe plus, mais a une place échangée.",
         "lockedWithoutDuty": "{date} : plus aucun service prévu, mais des places échangées existent – le service est conservé.",
@@ -1566,10 +1603,50 @@
       "disableTitle": "Désactiver la synchronisation Outlook ?",
       "disableConfirm": "Tous les événements à venir de cette rotation seront annulés dans le calendrier office@ ; les participants recevront une annulation.",
       "disable": "Désactiver",
+      "horizon": "Rendez-vous à l'avance",
+      "horizonHint": "Jusqu'où office@ inscrit les places, jours de repos et fermetures ; les suivants arrivent automatiquement. Les congés et absences ne sont pas limités, le flux de calendrier montre tout.",
+      "horizonMonths": "{count, plural, one {# mois} other {# mois}}",
+      "horizonUnlimited": "Illimité",
+      "cadenceLabel": "La limite avance",
+      "sentUntil": "Rendez-vous envoyés jusqu'au {date}",
+      "shrinkTitle": "Moins de rendez-vous à l'avance ?",
+      "shrinkConfirm": "Cela annule {count, plural, one {# rendez-vous} other {# rendez-vous}}. Ils seront renvoyés automatiquement dès qu'ils seront de nouveau dans la période.",
+      "shrink": "Annuler et enregistrer",
+      "horizonSaved": "Période Outlook enregistrée",
+      "cadence": {
+        "daily": "Chaque jour",
+        "weekly": "Chaque semaine (le lundi)",
+        "monthly": "Chaque mois (le 1er)"
+      },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 n'est pas configuré sur ce serveur.",
+        "outlookDisabled": "Active d'abord la synchronisation Outlook.",
         "rateLimited": "Trop de synchronisations – réessaie plus tard.",
         "generic": "Cela n'a pas fonctionné. Réessaie."
+      }
+    },
+    "autoExtend": {
+      "title": "Prolonger automatiquement",
+      "hint": "Prolonge le planning une fois par jour jusqu'à la fin du mois de l'anticipation. Les nouvelles places sont attribuées par le propriétaire de l'agenda ; les services, échanges et verrouillages existants restent inchangés.",
+      "needsPlan": "Générez d'abord une fois via « Générer des services » avec aperçu ; ensuite la prolongation automatique peut être activée.",
+      "adminOnly": "La prolongation automatique est activée par un administrateur.",
+      "months": "Anticipation en mois",
+      "monthsHint": "De 1 à 24. Le planning va toujours jusqu'à la fin du mois d'aujourd'hui + anticipation.",
+      "savedHint": "S'applique aux nouveaux services à partir du {date}. Les services existants sont ajustés par « Générer des services ».",
+      "waiting": "Activé : le planning est prolongé chaque jour jusqu'au {target}.",
+      "extended": "Prolongé automatiquement jusqu'au {to} (le {on})",
+      "failed": "Échec de la prolongation automatique : {reason}",
+      "holidayGap": "Le calendrier des jours fériés n'a aucune entrée pour {year} : prolongé quand même, les jours fériés de {year} ne sont pas fermés. Lancez « Générer des services » après les avoir ajoutés.",
+      "warnings": "Remarques de la dernière exécution",
+      "banned": "{name} est bloqué et a quand même reçu des places.",
+      "bannedUntil": "{name} est bloqué jusqu'au {date} et a quand même reçu des places.",
+      "errors": {
+        "noPlan": "La rotation n'a plus de services générés. Générez une fois via « Générer des services ».",
+        "noOwner": "L'agenda n'a pas de propriétaire pour attribuer les nouvelles places.",
+        "noMembers": "La rotation n'a aucun participant.",
+        "presetMissing": "Le modèle de la rotation n'existe plus.",
+        "presetArchived": "Le modèle de la rotation est archivé.",
+        "signupsDisabled": "Les inscriptions sont désactivées dans l'agenda."
       }
     },
     "errors": {
@@ -1597,7 +1674,7 @@
       "holidayCalendar": "Calendrier des jours fériés invalide ou inaccessible.",
       "holidayCalendarSame": "Le calendrier des jours fériés doit être un autre calendrier.",
       "holidayOpenDates": "Jours fériés travaillés invalides.",
-      "entryTitle": "Modèle d'entrée invalide : il te faut '{Vorname}' ou '{Name}', et seuls '{Vorname}', '{Name}' et '{Dienst}' sont autorisés (100 caractères max.).",
+      "entryTitle": "Modèle d'entrée invalide : il te faut '{Nickname}' ou '{Name}', et seuls '{Nickname}', '{Name}' et '{Dienst}' sont autorisés (100 caractères max.).",
       "dayOffTitle": "Le modèle d'entrée du jour de repos est invalide.",
       "dayOffTiming": "Le moment du jour de repos est invalide.",
       "minPresent": "L'effectif minimal doit être compris entre 1 et le nombre de participants moins 1.",
@@ -1605,7 +1682,12 @@
       "reinforcedDates": "Jours renforcés invalides : une entrée par date ; les jours à venir ont besoin de plus de personnes que « Personnes par service », au maximum autant que de participants.",
       "yearlyFairness": "Réglage invalide pour l’équité annuelle.",
       "yearDelta": "Delta invalide (0–52).",
-      "notMember": "Cette personne ne participe pas à la rotation."
+      "notMember": "Cette personne ne participe pas à la rotation.",
+      "adminOnly": "Seuls les administrateurs peuvent créer des rotations et ajouter des participants.",
+      "memberNotShared": "Les nouveaux participants doivent être propriétaires de l'agenda ou y avoir un partage.",
+      "autoExtendEnabled": "Réglage non valide pour « Prolonger automatiquement ».",
+      "autoExtendMonths": "Anticipation : de 1 à 24 mois.",
+      "autoExtendNoPlan": "« Prolonger automatiquement » ne peut être activé qu'après une première génération via « Générer des services »."
     }
   },
   "swap": {
@@ -1929,7 +2011,9 @@
         "vacationChangeRejected": "Modification de congés refusée",
         "vacationEntered": "Congés enregistrés",
         "vacationChanged": "Congés modifiés",
-        "vacationCancelled": "Congés annulés"
+        "vacationCancelled": "Congés annulés",
+        "autoExtendFailed": "La rotation « {rotation} » n'a pas été prolongée automatiquement",
+        "autoExtendHolidaysMissing": "Jours fériés {year} manquants : rotation « {rotation} »"
       },
       "lead": {
         "offerToAll": "{name} propose le service du {duty}.",
@@ -1956,7 +2040,18 @@
         "vacationChangeRejected": "Ta modification des congés du {from} au {to} a été refusée.",
         "vacationEntered": "Des congés du {from} au {to} ont été enregistrés pour toi. Tes services de cette période ont été réattribués.",
         "vacationChanged": "Tes congés ont été modifiés : désormais du {from} au {to} (avant : {previous}).",
-        "vacationCancelled": "Tes congés du {from} au {to} ont été annulés."
+        "vacationCancelled": "Tes congés du {from} au {to} ont été annulés.",
+        "vacationRequestedTimed": "{holder} demande des congés le {from}.",
+        "vacationChangeRequestedTimed": "{holder} souhaite modifier ou annuler les congés du {from}.",
+        "vacationApprovedTimed": "Tes congés du {from} sont approuvés.",
+        "vacationRejectedTimed": "Ta demande de congés du {from} a été refusée.",
+        "vacationChangeApprovedTimed": "Ta modification est approuvée : congés désormais le {from} (avant : {previous}).",
+        "vacationChangeRejectedTimed": "Ta modification des congés du {from} a été refusée.",
+        "vacationEnteredTimed": "Des congés le {from} ont été enregistrés pour toi.",
+        "vacationChangedTimed": "Tes congés ont été modifiés : désormais le {from} (avant : {previous}).",
+        "vacationCancelledTimed": "Tes congés du {from} ont été annulés.",
+        "autoExtendFailed": "La rotation « {rotation} » de l'agenda « {calendar} » n'a pas pu être prolongée automatiquement. Motif :",
+        "autoExtendHolidaysMissing": "Le calendrier des jours fériés de la rotation « {rotation} » de l'agenda « {calendar} » n'a aucune entrée pour {year}. La rotation a quand même été prolongée ; les jours fériés de {year} n'y sont pas fermés."
       },
       "kind": {
         "give": "Cession – celui qui accepte reprend le service.",
@@ -1971,14 +2066,18 @@
       "button": "Ouvrir le tableau d'échanges",
       "footer": "Modifier les notifications",
       "someone": "Quelqu'un",
-      "vacationRange": "du {from} au {to}"
+      "vacationRange": "du {from} au {to}",
+      "autoExtendFailedHint": "Rien n'a été modifié. Dès que le problème est corrigé, l'exécution quotidienne prolonge la rotation d'elle-même.",
+      "autoExtendHolidaysHint": "Complétez le calendrier des jours fériés pour {year}, puis lancez « Générer des services » dans la rotation.",
+      "rotationsButton": "Ouvrir les rotations"
     }
   },
   "outlook": {
     "eventBody": "Cet événement est géré par BetterShift. Les services s'échangent dans le tableau d'échanges.",
     "eventTime": "Horaire du service : {time}",
     "eventPartners": "Avec : {names}",
-    "cancelComment": "Ce rendez-vous ne te concerne plus : la place a été échangée, réattribuée ou le service a été supprimé."
+    "cancelComment": "Ce rendez-vous ne te concerne plus : la place a été échangée, réattribuée ou le service a été supprimé.",
+    "horizonCancelComment": "Ce rendez-vous te sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}. D'ici là, tu le trouveras dans le calendrier BetterShift et dans le flux de calendrier."
   },
   "personalFeed": {
     "calendarName": "Mes services",
@@ -1991,15 +2090,25 @@
     "dismiss": "Masquer l'annonce"
   },
   "vacation": {
+    "outlookIssues": "Outlook : {count, plural, one {# événement de congé en erreur} other {# événements de congé en erreur}} – {message}",
     "entryTitle": "{name} congés",
+    "absentTitle": "{name} absent·e",
     "calendarHint": "Congés – détails sous Congés",
+    "calendarSetting": {
+      "title": "Congés dans ce calendrier",
+      "hint": "Les membres peuvent demander des congés ici ; les congés approuvés apparaissent dans le calendrier.",
+      "forced": "Les calendriers avec rotation ont toujours les congés.",
+      "adminOnly": "Seuls les administrateurs peuvent modifier ce réglage.",
+      "failed": "Le réglage n'a pas pu être enregistré."
+    },
     "errors": {
       "notFound": "Congé introuvable.",
       "forbidden": "Tu n'as pas l'autorisation de faire cela.",
       "invalid": "Vérifie tes saisies.",
       "reasonRequired": "Indique un motif.",
+      "invalidTime": "Pour « partie de la journée », indique un jour et une heure de–à (début avant fin).",
       "tooLong": "Un congé peut durer 366 jours au maximum.",
-      "notParticipant": "Seuls les participants d'une rotation peuvent avoir des congés.",
+      "notEligible": "Seuls les membres d'un calendrier avec congés peuvent avoir des congés.",
       "begun": "Les jours passés et aujourd'hui ne peuvent plus être modifiés.",
       "overlap": "La période chevauche un autre congé.",
       "wrongStatus": "Ce n'est plus possible dans cet état.",
@@ -2007,6 +2116,7 @@
       "rotationUnavailable": "Une rotation de cette personne ne peut pas être replanifiée pour le moment (modèle manquant ou inscriptions désactivées). Vérifie la rotation."
     },
     "tab": "Congés",
+    "menu": "Congés",
     "mine": "Mes congés",
     "requests": "Demandes ouvertes",
     "calendar": "Calendrier des congés",
@@ -2016,6 +2126,13 @@
     "person": "Personne",
     "from": "Du",
     "to": "Au",
+    "kind": {
+      "full": "Journées entières",
+      "timed": "Partie de la journée"
+    },
+    "day": "Jour",
+    "timeFrom": "De",
+    "timeTo": "À",
     "note": "Note",
     "reason": "Motif",
     "emptyMine": "Pas encore de congé.",
@@ -2058,15 +2175,20 @@
       "after": "Après",
       "understaffed": "Le {date}, seules {filled} places sur {capacity} sont occupées.",
       "staffing": "Le {date}, {present, plural, one {seule # personne} other {seules # personnes}} sur au moins {minimum} seraient présentes.",
-      "hint": "Après confirmation, les services sont redistribués à partir du congé. Les personnes concernées reçoivent de nouvelles invitations Outlook."
+      "hint": "Après confirmation, les services sont redistribués à partir du congé. Les personnes concernées reçoivent de nouvelles invitations Outlook.",
+      "hintPlain": "Aucun service n'est redistribué."
     },
     "done": {
       "requested": "Congé demandé.",
       "approved": "Congé approuvé, services redistribués.",
+      "approvedPlain": "Congé approuvé.",
       "rejected": "Demande refusée.",
       "entered": "Congé saisi, services redistribués.",
+      "enteredPlain": "Congé saisi.",
       "changed": "Congé modifié, services redistribués.",
+      "changedPlain": "Congé modifié.",
       "cancelled": "Congé annulé, services redistribués.",
+      "cancelledPlain": "Congé annulé.",
       "withdrawn": "Retiré.",
       "changeRequested": "Changement demandé."
     }

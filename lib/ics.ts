@@ -20,7 +20,7 @@ export interface IcsOnly {
   /** [fork] per shift id: the title of the user's own Platz (Eintragsvorlage) */
   titles: Map<string, string>;
   /** [fork] all-day events that are not shifts (Dienstfreie, Urlaube), rendered after the shift events */
-  extraEvents?: { uid: string; date: string; endDate?: string; summary: string; description?: string }[]; // [fork] endDate: inclusive last day of a multi-day entry
+  extraEvents?: { uid: string; date: string; endDate?: string; startTime?: string; endTime?: string; summary: string; description?: string }[]; // [fork] endDate: inclusive last day; startTime/endTime: a timed entry (SPEC 12.46)
 }
 
 export async function buildIcsCalendar({
@@ -187,8 +187,16 @@ export async function buildIcsCalendar({
     event.uid = extra.uid;
     event.summary = extra.summary;
     if (extra.description) event.description = extra.description;
-    event.startDate = ICAL.Time.fromDateString(extra.date);
-    event.endDate = ICAL.Time.fromDateString(addDays(extra.endDate ?? extra.date, 1));
+    if (extra.startTime && extra.endTime) {
+      const [y, m, d] = extra.date.split("-").map(Number);
+      const [sh, sm] = extra.startTime.split(":").map(Number);
+      const [eh, em] = extra.endTime.split(":").map(Number);
+      event.startDate = ICAL.Time.fromJSDate(new Date(y, m - 1, d, sh, sm), true);
+      event.endDate = ICAL.Time.fromJSDate(new Date(y, m - 1, d, eh, em), true);
+    } else {
+      event.startDate = ICAL.Time.fromDateString(extra.date);
+      event.endDate = ICAL.Time.fromDateString(addDays(extra.endDate ?? extra.date, 1));
+    }
     cal.addSubcomponent(vevent);
   }
 

@@ -24,6 +24,7 @@ import {
   handleRateLimitError,
 } from "@/lib/rate-limit-client";
 import { useMounted } from "@/hooks/useMediaQuery";
+import { cleanName, fullName, NAME_MAX } from "@/lib/people/names";
 
 
 export default function RegisterPage() {
@@ -31,7 +32,9 @@ export default function RegisterPage() {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { isAuthEnabled, allowRegistration } = useAuthFeatures();
-  const [name, setName] = useState("");
+  // [fork] SPEC 12.49: first and last name instead of one name field
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -42,8 +45,13 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!name) {
-      toast.error(t("auth.nameRequired"));
+    if (!cleanName(firstName)) {
+      toast.error(t("auth.firstNameRequired"));
+      return;
+    }
+
+    if (!cleanName(lastName)) {
+      toast.error(t("auth.lastNameRequired"));
       return;
     }
 
@@ -69,12 +77,17 @@ export default function RegisterPage() {
 
     setIsLoading(true);
 
+    // [fork] SPEC 12.49: user.name stays "Vorname Nachname"; the split names travel along
+    const name = fullName(firstName, lastName);
+    const names = { firstName: cleanName(firstName), lastName: cleanName(lastName) };
+
     try {
       const result = await signUp.email({
         email,
         password,
         name,
-      });
+        ...names,
+      } as Parameters<typeof signUp.email>[0]);
 
       if (result.error) {
         // Better Auth hides the 429 headers; a second request exposes them for the message
@@ -83,7 +96,7 @@ export default function RegisterPage() {
             const testResponse = await fetch("/api/auth/sign-up/email", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ email, password, name }),
+              body: JSON.stringify({ email, password, name, ...names }),
             });
 
             if (isRateLimitError(testResponse)) {
@@ -149,16 +162,30 @@ export default function RegisterPage() {
       description={t("authPage.registerSubtitle")}
     >
       <form onSubmit={handleRegister} className="flex flex-col gap-3">
-        <Field label={t("common.labels.name")} htmlFor="name">
+        <Field label={t("common.labels.firstName")} htmlFor="firstName">
           <Input
-            id="name"
+            id="firstName"
             type="text"
-            autoComplete="name"
-            placeholder={t("auth.namePlaceholder")}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            autoComplete="given-name"
+            value={firstName}
+            onChange={(e) => setFirstName(e.target.value)}
             disabled={isLoading}
             required
+            maxLength={NAME_MAX}
+            className={authInputClass}
+          />
+        </Field>
+
+        <Field label={t("common.labels.lastName")} htmlFor="lastName">
+          <Input
+            id="lastName"
+            type="text"
+            autoComplete="family-name"
+            value={lastName}
+            onChange={(e) => setLastName(e.target.value)}
+            disabled={isLoading}
+            required
+            maxLength={NAME_MAX}
             className={authInputClass}
           />
         </Field>

@@ -23,6 +23,7 @@ import {
   FileText,
   RefreshCcw,
   ArrowLeftRight, // [fork]
+  Palmtree, // [fork]
   Settings,
   Shield,
   SlidersHorizontal,
@@ -32,6 +33,8 @@ import { InfoDialog } from "@/components/info-dialog";
 import { AppPreferencesMenuItems } from "@/components/app-preferences-menu-items";
 import { PhoneMenu } from "@/components/phone-menu";
 import { useIsAdmin } from "@/hooks/useAdminAccess";
+import { useAuthFeatures } from "@/hooks/useAuthFeatures"; // [fork]
+import { useHasVacation } from "@/hooks/useVacations"; // [fork]
 import { DESKTOP_QUERY, useMediaQuery } from "@/hooks/useMediaQuery";
 import { getUserInitials } from "@/lib/utils";
 
@@ -50,6 +53,8 @@ export function UserMenu({ onOpenViewSettings, onOpenPhoneMenu }: MenuProps) {
   const desktop = useMediaQuery(DESKTOP_QUERY, true);
   const { user, isAuthenticated, isLoading } = useAuth();
   const isAdmin = useIsAdmin();
+  const { isAuthEnabled } = useAuthFeatures();
+  const hasVacation = useHasVacation(isAuthEnabled && isAuthenticated); // [fork]
   const [discoveryOpen, setDiscoveryOpen] = useState(false);
   const [changelogOpen, setChangelogOpen] = useState(false);
   const [phoneMenuOpen, setPhoneMenuOpen] = useState(false);
@@ -124,6 +129,13 @@ export function UserMenu({ onOpenViewSettings, onOpenPhoneMenu }: MenuProps) {
             <ArrowLeftRight className="mr-2 h-4 w-4" />
             {t("swap.menu")}
           </DropdownMenuItem>
+          {/* [fork] Urlaub (SPEC 12.45) */}
+          {hasVacation && (
+            <DropdownMenuItem onClick={() => router.push("/swaps?tab=vacation")}>
+              <Palmtree className="mr-2 h-4 w-4" />
+              {t("vacation.menu")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => setDiscoveryOpen(true)}>
             <Compass className="mr-2 h-4 w-4" />
             {t("calendar.browseCalendars")}

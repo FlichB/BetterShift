@@ -3,10 +3,11 @@ import { getSessionUser } from "@/lib/auth/sessions";
 import { logUserAction } from "@/lib/audit-log";
 import { rateLimit } from "@/lib/rate-limiter";
 import { outlookWorker } from "@/lib/outlook/worker";
-import { canManageRotations } from "@/lib/rotation/permissions";
+import { hasPlanEnd, resetAutoExtendCheck } from "@/lib/rotation/auto-extend"; // [fork] SPEC 12.51
+import { canAdministerRotationMembership, canManageRotations } from "@/lib/rotation/permissions";
 import { calendarNameOf, checkRotationReferences } from "@/lib/rotation/references";
 import { deleteRotation, getRotation, updateRotation } from "@/lib/rotation/service";
-import { checkPastReinforcedDates, validateRotationInput } from "@/lib/rotation/validate";
+import { addedMemberIds, checkPastReinforcedDates, validateRotationInput } from "@/lib/rotation/validate";
 import { readJson, rotationErrorResponse } from "@/lib/rotation/http";
 import type { RotationDeletedMetadata, RotationUpdatedMetadata } from "@/lib/rotation/audit";
 
@@ -51,12 +52,30 @@ export async function PUT(request: NextRequest, { params }: Context) {
     if (input.calendarId !== existing.calendarId) {
       return NextResponse.json({ error: "calendarId" }, { status: 400 });
     }
+    // [fork] SPEC 12.48: only admins add Teilnehmer; reordering and removing stay with the Verwaltung.
+    const added = addedMemberIds(existing.memberIds, input.memberIds);
+    const removed = addedMemberIds(input.memberIds, existing.memberIds);
+    if (added.length > 0 && !(await canAdministerRotationMembership(user?.id, existing.calendarId))) {
+      return NextResponse.json({ error: "adminOnly" }, { status: 403 });
+    }
     const pastError = checkPastReinforcedDates(existing.reinforcedDates, input.reinforcedDates);
     if (pastError) return NextResponse.json({ error: pastError }, { status: 400 });
-    const referenceError = await checkRotationReferences(input, user?.id, existing.holidayCalendarId);
+    const referenceError = await checkRotationReferences(input, user?.id, existing.holidayCalendarId, existing.memberIds);
     if (referenceError) return NextResponse.json({ error: referenceError }, { status: 400 });
+    // [fork] SPEC 12.51: only admins change switch or lead; omitted or unchanged values pass for the Verwaltung.
+    const autoChanged =
+      (input.autoExtendEnabled !== undefined && input.autoExtendEnabled !== existing.autoExtendEnabled) ||
+      (input.autoExtendMonths !== undefined && input.autoExtendMonths !== existing.autoExtendMonths);
+    if (autoChanged && !(await canAdministerRotationMembership(user?.id, existing.calendarId))) {
+      return NextResponse.json({ error: "adminOnly" }, { status: 403 });
+    }
+    // [fork] SPEC 12.51: switching "Automatisch fortschreiben" on needs a plan end (one generation with preview).
+    const autoTurnsOn = input.autoExtendEnabled === true && !existing.autoExtendEnabled;
+    if (autoTurnsOn && !hasPlanEnd(id)) return NextResponse.json({ error: "autoExtendNoPlan" }, { status: 400 });
 
     const rotation = updateRotation(id, input);
+    // [fork] SPEC 12.51: every save of a switched-on rotation → the next hourly run checks it again (clears a fixed error).
+    if (rotation.autoExtendEnabled) resetAutoExtendCheck(id);
     await logUserAction<RotationUpdatedMetadata>({
       action: "rotation.updated",
       userId: user?.id,
@@ -68,6 +87,8 @@ export async function PUT(request: NextRequest, { params }: Context) {
         calendarName: calendarNameOf(rotation.calendarId),
         memberCount: input.memberIds.length,
         startDate: input.startDate,
+        addedMemberIds: added, // [fork] SPEC 12.48
+        removedMemberIds: removed, // [fork] SPEC 12.48
       },
       request,
     });

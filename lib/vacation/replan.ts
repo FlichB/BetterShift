@@ -19,14 +19,17 @@ import {
 import { approvedRanges, type Reader } from "@/lib/vacation/dates";
 import { vacationChanges, vacations } from "@/lib/vacation/schema";
 import { staffingGaps, targetRange } from "@/lib/vacation/staffing";
-import type { DateRange, VacationAction, VacationPreview } from "@/lib/vacation/types";
+import type { DateRange, VacationAction, VacationPreview, VacationSpan } from "@/lib/vacation/types";
 import { VacationServiceError } from "@/lib/vacation/errors";
 
 const later = (a: string, b: string) => (a > b ? a : b);
 const earlier = (a: string, b: string) => (a < b ? a : b);
 
-/** The user, their approved ranges after the action, and the first date that can change. */
-export function resolveAction(reader: Reader, action: VacationAction, today: string): { userId: string; override: VacationOverride; changedFrom: string } {
+/**
+ * The user, their approved whole-day ranges after the action, the first date that can change, and whether
+ * planning is affected at all (`replan`: a whole-day vacation is involved before or after the action, SPEC 12.46).
+ */
+export function resolveAction(reader: Reader, action: VacationAction, today: string): { userId: string; override: VacationOverride; changedFrom: string; replan: boolean } {
   const tomorrow = addDays(today, 1);
   const without = (userId: string, id: string | null): DateRange[] => {
     const own = reader.select({ id: vacations.id, from: vacations.startDate, to: vacations.endDate }).from(vacations).where(eq(vacations.userId, userId)).all();
@@ -39,33 +42,41 @@ export function resolveAction(reader: Reader, action: VacationAction, today: str
     if (!row) throw new VacationServiceError("notFound");
     return row;
   };
-  const result = (userId: string, ranges: DateRange[], from: string) => ({
+  const isWhole = (span: { startTime: string | null }) => span.startTime === null;
+  const result = (userId: string, ranges: DateRange[], from: string, replan: boolean) => ({
     userId,
     override: { userId, ranges: ranges.sort((a, b) => a.from.localeCompare(b.from)) },
     changedFrom: later(from, tomorrow),
+    replan,
   });
+  // A timed absence never enters the generator's ranges.
+  const add = (span: VacationSpan): DateRange[] => (isWhole(span) ? [{ from: span.from, to: span.to }] : []);
 
   switch (action.kind) {
-    case "enter":
-      return result(action.userId, [...without(action.userId, null), { from: action.startDate, to: action.endDate }], action.startDate);
+    case "enter": {
+      const span = { from: action.startDate, to: action.endDate, startTime: action.startTime, endTime: action.endTime };
+      return result(action.userId, [...without(action.userId, null), ...add(span)], action.startDate, isWhole(span));
+    }
     case "approve": {
       const v = load(action.vacationId);
-      return result(v.userId, [...without(v.userId, v.id), { from: v.startDate, to: v.endDate }], v.startDate);
+      return result(v.userId, [...without(v.userId, v.id), ...add({ from: v.startDate, to: v.endDate, startTime: v.startTime, endTime: v.endTime })], v.startDate, isWhole(v));
     }
     case "change": {
       const v = load(action.vacationId);
-      return result(v.userId, [...without(v.userId, v.id), { from: action.startDate, to: action.endDate }], earlier(v.startDate, action.startDate));
+      const next = { from: action.startDate, to: action.endDate, startTime: action.startTime, endTime: action.endTime };
+      return result(v.userId, [...without(v.userId, v.id), ...add(next)], earlier(v.startDate, action.startDate), isWhole(v) || isWhole(next));
     }
     case "cancel": {
       const v = load(action.vacationId);
-      return result(v.userId, without(v.userId, v.id), v.startDate);
+      return result(v.userId, without(v.userId, v.id), v.startDate, isWhole(v));
     }
     case "approveChange": {
       const c = reader.select().from(vacationChanges).where(eq(vacationChanges.id, action.changeId)).get();
       if (!c) throw new VacationServiceError("notFound");
       const v = load(c.vacationId);
-      if (c.kind === "cancel") return result(v.userId, without(v.userId, v.id), v.startDate);
-      return result(v.userId, [...without(v.userId, v.id), { from: c.startDate!, to: c.endDate! }], earlier(v.startDate, c.startDate!));
+      if (c.kind === "cancel") return result(v.userId, without(v.userId, v.id), v.startDate, isWhole(v));
+      const next = { from: c.startDate!, to: c.endDate!, startTime: c.startTime, endTime: c.endTime };
+      return result(v.userId, [...without(v.userId, v.id), ...add(next)], earlier(v.startDate, c.startDate!), isWhole(v) || isWhole(next));
     }
   }
 }
@@ -93,7 +104,8 @@ async function prepareReaching(rotationIds: string[], changedFrom: string): Prom
 /** What each rotation of the person would change; nothing is written. */
 export async function previewAction(action: VacationAction, now: Date): Promise<VacationPreview> {
   const today = formatDateToLocal(now);
-  const { userId, override, changedFrom } = resolveAction(db, action, today);
+  const { userId, override, changedFrom, replan } = resolveAction(db, action, today);
+  if (!replan) return { rotations: [] }; // [fork] SPEC 12.46: a timed absence changes no duty
   const gaps = staffingGaps(db, userId, override.ranges, targetRange(db, action), today);
   const list = rotationsOfMember(db, userId);
   const prepared = await prepareReaching(list.map((r) => r.id), changedFrom);
@@ -144,4 +156,10 @@ export async function runWithReplan<T>(userId: string, changedFrom: string, acto
   });
   logReconcileEventsLater(events);
   return result;
+}
+
+/** Runs `write` with a replan only when a whole-day vacation is involved (SPEC 12.46). */
+export async function maybeReplan<T>(replan: boolean, userId: string, changedFrom: string, actorId: string, now: Date, write: (tx: Tx) => T): Promise<T> {
+  if (!replan) return db.transaction((tx) => write(tx));
+  return runWithReplan(userId, changedFrom, actorId, now, write);
 }

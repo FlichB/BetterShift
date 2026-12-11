@@ -7,6 +7,7 @@ import { CalendarClock, Check, Pencil, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/form-kit";
 import { SwapApiError } from "@/hooks/useSwaps";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { handleRateLimitError } from "@/lib/rate-limit-client";
 import type { VacationStatus, VacationView } from "@/lib/vacation/types";
 import { todayLocal, useVacationFormat } from "@/components/vacation/use-vacation-format";
@@ -22,12 +23,14 @@ function vacationErrorText(t: T, code: string): string | null {
       return t("vacation.errors.forbidden");
     case "invalid":
       return t("vacation.errors.invalid");
+    case "invalidTime":
+      return t("vacation.errors.invalidTime");
     case "reasonRequired":
       return t("vacation.errors.reasonRequired");
     case "tooLong":
       return t("vacation.errors.tooLong");
-    case "notParticipant":
-      return t("vacation.errors.notParticipant");
+    case "notEligible":
+      return t("vacation.errors.notEligible");
     case "begun":
       return t("vacation.errors.begun");
     case "overlap":
@@ -125,10 +128,10 @@ export function VacationCard({
     <article className="flex flex-col gap-2.5 rounded-[11px] border border-line bg-surface-card px-3.5 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[15px] font-semibold text-fg-strong">{fmt.formatRange(vacation.startDate, vacation.endDate)}</div>
+          <div className="text-[15px] font-semibold text-fg-strong">{fmt.formatSpan(vacation)}</div>
           {(mode !== "mine" || vacation.direct) && (
             <div className="truncate text-[13px] text-fg-secondary">
-              {mode !== "mine" && vacation.user.name}
+              {mode !== "mine" && personLabel(vacation.user)}
               {mode !== "mine" && vacation.direct && " · "}
               {vacation.direct && t("vacation.direct")}
             </div>
@@ -149,7 +152,7 @@ export function VacationCard({
           <div className="flex items-center gap-2 font-medium text-fg-strong">
             <CalendarClock className="size-3.5 shrink-0 text-fg-tertiary" aria-hidden="true" />
             {change.kind === "change" && change.startDate && change.endDate
-              ? t("vacation.pendingChange.change", { range: fmt.formatRange(change.startDate, change.endDate) })
+              ? t("vacation.pendingChange.change", { range: fmt.formatSpan({ startDate: change.startDate, endDate: change.endDate, startTime: change.startTime, endTime: change.endTime }) })
               : t("vacation.pendingChange.cancel")}
           </div>
           {change.note && <p className="italic text-fg-secondary">„{change.note}“</p>}

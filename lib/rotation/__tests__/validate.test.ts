@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkPastReinforcedDates, validateRange, validateRotationInput, validateYearDeltaOverride } from "@/lib/rotation/validate";
+import { addedMemberIds, checkPastReinforcedDates, validateRange, validateRotationInput, validateYearDeltaOverride } from "@/lib/rotation/validate";
 
 const valid = {
   name: "Samstagsdienst",
@@ -16,9 +16,9 @@ const valid = {
   closedTitle: "HeimkinoWelt geschlossen",
   holidayCalendarId: "holidays",
   holidayOpenDates: ["2026-12-08"],
-  entryTitle: "{Vorname} Dienst",
+  entryTitle: "{Nickname} Dienst",
   dayOffEnabled: false,
-  dayOffTitle: "{Vorname} dienstfrei",
+  dayOffTitle: "{Nickname} dienstfrei",
   dayOffTiming: "after",
   dayOffExcludedIds: [] as string[],
   yearlyFairness: false,
@@ -30,6 +30,21 @@ describe("validateRotationInput", () => {
   it("accepts a valid rotation and trims the name", () => {
     const result = validateRotationInput({ ...valid, name: "  Samstagsdienst " });
     expect(result).toEqual({ ok: true, value: { ...valid, name: "Samstagsdienst" } });
+  });
+
+  // [fork] SPEC 12.51
+  it("returns the auto-extend fields only when sent, and checks them", () => {
+    const plain = validateRotationInput(valid);
+    expect(plain.ok && ("autoExtendEnabled" in plain.value || "autoExtendMonths" in plain.value)).toBe(false);
+    expect(validateRotationInput({ ...valid, autoExtendEnabled: true, autoExtendMonths: 24 })).toMatchObject({
+      ok: true,
+      value: { autoExtendEnabled: true, autoExtendMonths: 24 },
+    });
+    expect(validateRotationInput({ ...valid, autoExtendMonths: 1 })).toMatchObject({ ok: true, value: { autoExtendMonths: 1 } });
+    expect(validateRotationInput({ ...valid, autoExtendEnabled: "yes" })).toEqual({ ok: false, error: "autoExtendEnabled" });
+    for (const autoExtendMonths of [0, 25, 1.5, null, "6"]) {
+      expect(validateRotationInput({ ...valid, autoExtendMonths })).toEqual({ ok: false, error: "autoExtendMonths" });
+    }
   });
 
   it("defaults optional fields", () => {
@@ -122,7 +137,7 @@ describe("entryTitle", () => {
     const withoutTitle: Record<string, unknown> = { ...valid };
     delete withoutTitle.entryTitle;
     const result = validateRotationInput(withoutTitle);
-    expect(result.ok && result.value.entryTitle).toBe("{Vorname} Dienst");
+    expect(result.ok && result.value.entryTitle).toBe("{Nickname} Dienst");
     const trimmed = validateRotationInput({ ...valid, entryTitle: "  {Name}  " });
     expect(trimmed.ok && trimmed.value.entryTitle).toBe("{Name}");
   });
@@ -213,7 +228,7 @@ describe("dayOff fields", () => {
     delete body.dayOffEnabled;
     delete body.dayOffTitle;
     const result = validateRotationInput(body);
-    expect(result.ok && [result.value.dayOffEnabled, result.value.dayOffTitle]).toEqual([false, "{Vorname} dienstfrei"]);
+    expect(result.ok && [result.value.dayOffEnabled, result.value.dayOffTitle]).toEqual([false, "{Nickname} dienstfrei"]);
   });
 
   it("rejects an empty template and a non-boolean switch", () => {
@@ -275,5 +290,15 @@ describe("minPresent", () => {
     for (const n of [0, valid.memberIds.length, 2.5, "3"]) {
       expect(validateRotationInput({ ...valid, minPresent: n })).toEqual({ ok: false, error: "minPresent" });
     }
+  });
+});
+
+describe("addedMemberIds (SPEC 12.48)", () => {
+  it("counts only Teilnehmer that were not stored before, in their new order", () => {
+    expect(addedMemberIds(["a", "b", "c"], ["c", "a", "b"])).toEqual([]);
+    expect(addedMemberIds(["a", "b", "c"], ["a", "c"])).toEqual([]);
+    expect(addedMemberIds(["a", "b"], ["d", "a", "b", "e"])).toEqual(["d", "e"]);
+    expect(addedMemberIds(["a", "b"], ["b", "x"])).toEqual(["x"]);
+    expect(addedMemberIds([], ["a"])).toEqual(["a"]);
   });
 });

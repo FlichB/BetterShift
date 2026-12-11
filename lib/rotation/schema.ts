@@ -5,6 +5,11 @@ import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { calendars, shiftPresets, shifts, user } from "@/lib/db/schema";
 import type { DayOffTiming } from "@/lib/dayoff/types"; // [fork]
+import type { HorizonCadence } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
+import type { NotificationStatus } from "@/lib/notify/schema"; // [fork] SPEC 12.51
+import type { BannedMember } from "@/lib/people/bans"; // [fork] SPEC 12.51
+import type { AutoExtendErrorCode, AutoExtendMailKind } from "@/lib/rotation/auto-extend-types"; // [fork] SPEC 12.51
+import type { PlanWarning } from "@/lib/rotation/plan"; // [fork] SPEC 12.51
 import type { ReinforcedDate, RotationDutyKind, RotationPeriod, SkipDate } from "@/lib/rotation/types";
 
 export const rotations = sqliteTable(
@@ -33,9 +38,11 @@ export const rotations = sqliteTable(
     // [fork] Verstärkte Tage (spec 2026-10-27): more Plätze on single dates.
     reinforcedDates: text("reinforced_dates", { mode: "json" }).$type<ReinforcedDate[]>().notNull().default(sql`'[]'`),
     // [fork] Eintragsvorlage (spec 2026-10-27 "Ein Eintrag pro Person").
+    // [fork] SPEC 12.49: stored values use {Nickname} (migration 0021); the service always writes the value, so this old default is never used.
     entryTitle: text("entry_title").notNull().default("{Vorname} Dienst"),
     // [fork] Dienstfrei (SPEC 12.34): one free weekday per Platz after the duty.
     dayOffEnabled: integer("day_off_enabled", { mode: "boolean" }).notNull().default(false),
+    // [fork] SPEC 12.49: stored values use {Nickname} (migration 0021); the service always writes the value, so this old default is never used.
     dayOffTitle: text("day_off_title").notNull().default("{Vorname} dienstfrei"),
     dayOffTiming: text("day_off_timing").$type<DayOffTiming>().notNull().default("after"), // [fork] SPEC 12.42
     // [fork] Jahresausgleich (SPEC 12.41): cut rounds at year ends and settle the previous year's Delta.
@@ -43,6 +50,12 @@ export const rotations = sqliteTable(
     minPresent: integer("min_present"), // [fork] Mindestbesetzung an Werktagen, null = off (SPEC 12.44)
     // [fork phase 3] Mirror this rotation's duties into the office@ calendar (spec 12.24).
     outlookEnabled: integer("outlook_enabled", { mode: "boolean" }).notNull().default(false),
+    // [fork] Outlook-Horizont (SPEC 12.47): months ahead office@ sends events (null = unlimited) and when the limit moves on.
+    outlookHorizonMonths: integer("outlook_horizon_months").default(3),
+    outlookHorizonCadence: text("outlook_horizon_cadence").$type<HorizonCadence>().notNull().default("daily"),
+    // [fork] Automatisch fortschreiben (SPEC 12.51): off for every rotation until switched on; lead 1–24 months.
+    autoExtendEnabled: integer("auto_extend_enabled", { mode: "boolean" }).notNull().default(false),
+    autoExtendMonths: integer("auto_extend_months").notNull().default(6),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
@@ -125,6 +138,50 @@ export const rotationYearDeltas = sqliteTable(
       .default(sql`CURRENT_TIMESTAMP`),
   },
   (table) => [primaryKey({ columns: [table.rotationId, table.year, table.userId] })]
+);
+
+/** [fork] SPEC 12.51: what the last daily check of "Automatisch fortschreiben" found; one row per checked rotation. */
+export const rotationAutoExtend = sqliteTable("rotation_auto_extend", {
+  rotationId: text("rotation_id")
+    .primaryKey()
+    .references(() => rotations.id, { onDelete: "cascade" }),
+  /** Local YYYY-MM-DD of the last completed check; at most one check a day. */
+  checkedOn: text("checked_on"),
+  extendedOn: text("extended_on"),
+  /** The target the last automatic extension planned up to; days up to it count as covered. */
+  extendedTo: text("extended_to"),
+  /** Hard error of the last check; null after a success or when up to date. */
+  error: text("error").$type<AutoExtendErrorCode>(),
+  warnings: text("warnings", { mode: "json" }).$type<PlanWarning[]>().notNull().default(sql`'[]'`),
+  bannedMembers: text("banned_members", { mode: "json" }).$type<BannedMember[]>().notNull().default(sql`'[]'`),
+  holidayGapYears: text("holiday_gap_years", { mode: "json" }).$type<number[]>().notNull().default(sql`'[]'`),
+  /** Years already mailed about an empty Feiertagskalender, so each year is mailed once. */
+  holidayMailedYears: text("holiday_mailed_years", { mode: "json" }).$type<number[]>().notNull().default(sql`'[]'`),
+});
+
+/** [fork] SPEC 12.51: mails to the calendar owner; the recipient is resolved when the mail is sent. */
+export const rotationAutoOutbox = sqliteTable(
+  "rotation_auto_outbox",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    kind: text("kind").$type<AutoExtendMailKind>().notNull(),
+    rotationId: text("rotation_id")
+      .notNull()
+      .references(() => rotations.id, { onDelete: "cascade" }),
+    errorCode: text("error_code").$type<AutoExtendErrorCode>(),
+    year: integer("year"),
+    status: text("status").$type<NotificationStatus>().notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: integer("next_attempt_at", { mode: "timestamp" }),
+    lastError: text("last_error"),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    sentAt: integer("sent_at", { mode: "timestamp" }),
+  },
+  (table) => [index("rotation_auto_outbox_due_idx").on(table.status, table.nextAttemptAt)]
 );
 
 export type Rotation = typeof rotations.$inferSelect;

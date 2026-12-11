@@ -191,6 +191,10 @@ export function useAuditDescription() {
           return t("adminAudit.describe.rotationLockRemoved", { name: text(m, "rotationName") });
         case "rotation.year_delta_set":
           return t("adminAudit.describe.rotationYearDeltaSet", { name: text(m, "rotationName"), year: text(m, "year") });
+        case "rotation.auto_extended": // [fork] SPEC 12.51
+          return t("adminAudit.describe.rotationAutoExtended", { name: text(m, "rotationName"), from: text(m, "from"), to: text(m, "to") });
+        case "rotation.auto_extend_notification_failed": // [fork] SPEC 12.51
+          return t("adminAudit.describe.notificationFailed", { message: text(m, "message") });
         // [fork] Swap events
         case "swap.offered":
           return t("adminAudit.describe.swapOffered", { date: text(m, "offeredDate"), calendar });
@@ -225,6 +229,20 @@ export function useAuditDescription() {
           return t("adminAudit.describe.outlookSyncFailed", { date: text(m, "date"), message: text(m, "message") });
         case "outlook.auth_failed":
           return t("adminAudit.describe.outlookAuthFailed", { message: text(m, "message") });
+        case "outlook.horizon_changed": {
+          // [fork] SPEC 12.47
+          const cadence = text(m, "cadence");
+          if (!["daily", "weekly", "monthly"].includes(cadence)) break;
+          const months = field(m, "months");
+          return typeof months === "number"
+            ? t("adminAudit.describe.outlookHorizonChanged", {
+                name: text(m, "rotationName"),
+                calendar,
+                months,
+                cadence: t(`rotation.outlook.cadence.${cadence}`),
+              })
+            : t("adminAudit.describe.outlookHorizonUnlimited", { name: text(m, "rotationName"), calendar });
+        }
         case "notification.failed":
           return t("adminAudit.describe.notificationFailed", { message: text(m, "message") });
         // [fork] Personal feed link
@@ -260,6 +278,10 @@ export function useAuditDescription() {
         case "dayoff.dropped":
           return t("adminAudit.describe.dayOffDropped", { date: text(m, "dutyDate"), calendar });
         // [fork] Urlaub
+        case "calendar.vacation_toggled":
+          return field(m, "enabled") === true
+            ? t("adminAudit.describe.calendarVacationEnabled", { calendar })
+            : t("adminAudit.describe.calendarVacationDisabled", { calendar });
         case "vacation.requested":
           return t("adminAudit.describe.vacationRequested", { from: text(m, "startDate"), to: text(m, "endDate") });
         case "vacation.approved":

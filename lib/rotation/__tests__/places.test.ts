@@ -18,15 +18,22 @@ const duty = {
   ],
 } as unknown as ShiftWithCalendar;
 const other = { ...duty, id: "s2", title: "Inventur", signups: [] } as unknown as ShiftWithCalendar;
-const index = { templates: new Map([["s1", "{Vorname} Dienst"]]), dayOffs: new Map() };
+const index = { templates: new Map([["s1", "{Nickname} Dienst"]]), dayOffs: new Map() };
 
 describe("placeTitles", () => {
   it("one title per holder, then one per free Platz", () => {
-    expect(placeTitles(duty, "{Vorname} Dienst", "Offener Platz")).toEqual([
+    expect(placeTitles(duty, "{Nickname} Dienst", "Offener Platz")).toEqual([
       { userId: "u1", title: "Günther Dienst" },
       { userId: "u2", title: "Anna Dienst" },
       { userId: null, title: "Offener Platz" },
     ]);
+  });
+});
+
+describe("placeTitles call name (SPEC 12.49)", () => {
+  it("titles a holder by the nickname", () => {
+    const shift = { ...duty, signups: [{ id: "u1", name: "Thomas Maier", email: "t@example.at", firstName: "Thomas", nickname: "Tom" }], signupCapacity: 1 } as unknown as ShiftWithCalendar;
+    expect(placeTitles(shift, "{Nickname} Dienst", "Offener Platz")).toEqual([{ userId: "u1", title: "Tom Dienst" }]);
   });
 });
 
@@ -46,7 +53,7 @@ describe("expandDutyPlaces", () => {
 
   it("keeps a templated duty without holders and capacity visible", () => {
     const empty = { ...duty, id: "s3", signups: [], signupCapacity: null } as unknown as ShiftWithCalendar;
-    const result = expandDutyPlaces([empty], { templates: new Map([["s3", "{Vorname} Dienst"]]), dayOffs: new Map() }, "Offener Platz");
+    const result = expandDutyPlaces([empty], { templates: new Map([["s3", "{Nickname} Dienst"]]), dayOffs: new Map() }, "Offener Platz");
     expect(result).toEqual([empty]);
   });
 });
@@ -125,7 +132,12 @@ it("[fork] renders vacation entries with their own colour and marker", () => {
 });
 
 it("[fork] expands a vacation range into one index entry per day", () => {
-  const map = vacationIndexEntries([{ id: "v1", startDate: "2026-12-07", endDate: "2026-12-09", name: "Mia Muster", email: null }], "c1", (name) => `${name} Urlaub`);
+  const map = vacationIndexEntries([{ id: "v1", startDate: "2026-12-07", endDate: "2026-12-09", startTime: null, endTime: null, name: "Mia Muster", email: null }], "c1", (name) => `${name} Urlaub`);
   expect([...map.keys()]).toEqual(["2026-12-07", "2026-12-08", "2026-12-09"]);
   expect(map.get("2026-12-08")).toEqual([{ id: "v1", calendarId: "c1", title: "Mia Urlaub", kind: "vacation" }]);
+});
+
+it("[fork] SPEC 12.49: a vacation index entry is titled by the nickname", () => {
+  const map = vacationIndexEntries([{ id: "v1", startDate: "2026-12-07", endDate: "2026-12-07", startTime: null, endTime: null, name: "Thomas Maier", email: null, firstName: "Thomas", nickname: "Tom" }], "c1", (name) => `${name} Urlaub`);
+  expect(map.get("2026-12-07")).toEqual([{ id: "v1", calendarId: "c1", title: "Tom Urlaub", kind: "vacation" }]);
 });

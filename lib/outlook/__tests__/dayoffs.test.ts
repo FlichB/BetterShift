@@ -11,7 +11,7 @@ import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 
 describe("desiredDayOffEvent", () => {
   it("is an all-day out-of-office event with only the holder invited", () => {
-    const holder = { userId: "u1", email: "a@x.at", name: "Anna Test" };
+    const holder = { userId: "u1", email: "a@x.at", name: "Anna Test", firstName: null, nickname: null };
     const place = desiredDayOffEvent({ id: "d1", shiftId: "s1", rotationId: "r1", userId: "u1", date: "2026-11-09", title: "Anna dienstfrei", holder });
     expect(place.key).toBe("dayoff:d1:u1");
     expect(place.key).toBe(dayOffKey("d1", "u1"));

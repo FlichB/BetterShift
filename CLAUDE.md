@@ -74,6 +74,7 @@ Two separate permission layers, deliberately:
 
 - `lib/auth/access-control.ts` only exists to make better-auth's admin plugin accept the `admin` and `superadmin` roles; both get all plugin permissions.
 - `lib/auth/admin.ts` holds the actual rules (`canBanUser`, `canChangeUserRole`, `canResetPassword`, `canDeleteAuditLogs`, …) and is what routes under `app/api/admin/**` must check.
+- `lib/auth/admin-guard-plugin.ts` applies those same rules to the plugin's own `/api/auth/admin/*` endpoints, which otherwise check only the plugin permissions; impersonation and listing other users' sessions are refused outright. A new plugin endpoint the fork starts using needs a rule there.
 
 The first registered user is promoted to superadmin (`lib/auth/first-user.ts`).
 

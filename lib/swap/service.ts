@@ -6,13 +6,16 @@ import { db } from "@/lib/db";
 import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { formatDateToLocal } from "@/lib/date-utils"; // [fork]
 import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
+import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
+import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { transferDayOff } from "@/lib/dayoff/service"; // [fork]
 import { calendars, shiftSignups, shifts, user } from "@/lib/db/schema";
 import { enqueueSwapEvent, offerKind } from "@/lib/notify/enqueue";
 import { addDays, hasStarted } from "@/lib/rotation/dates"; // [fork] addDays
-import { rotationDuties, rotationMembers, rotationSlotLocks, rotations } from "@/lib/rotation/schema"; // [fork] rotationMembers
+import { rotationDuties, rotationSlotLocks, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
 import { isOnVacation } from "@/lib/vacation/dates"; // [fork]
+import { vacationMemberIds } from "@/lib/vacation/calendars"; // [fork]
 import { logResolved } from "@/lib/swap/audit";
 import {
   checkAccept,
@@ -534,7 +537,8 @@ function dutyInfos(shiftIds: string[]): Map<string, DutyInfo> {
 function people(userIds: string[]): Map<string, Person> {
   if (userIds.length === 0) return new Map();
   const rows = db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, userIds)).all();
-  return new Map(rows.map((r) => [r.id, r]));
+  const names = loadNames(userIds);
+  return new Map(rows.map((r) => [r.id, { ...r, nickname: names.get(r.id)?.nickname ?? null }]));
 }
 
 export function listBoard(
@@ -647,6 +651,7 @@ export function listDuties(calendarId: string, userId: string, now: Date): DutyL
     .innerJoin(user, eq(user.id, shiftSignups.userId))
     .where(inArray(shiftSignups.shiftId, shiftIds))
     .all();
+  const nicknames = loadNames(signups.map((s) => s.id)); // [fork] SPEC 12.49
   const myOpen = new Map(
     db
       .select({ id: shiftSwaps.id, shiftId: shiftSwaps.offeredShiftId })
@@ -657,7 +662,7 @@ export function listDuties(calendarId: string, userId: string, now: Date): DutyL
   );
   return rows.map((duty) => ({
     ...duty,
-    holders: signups.filter((s) => s.shiftId === duty.shiftId).map(({ id, name }) => ({ id, name })),
+    holders: signups.filter((s) => s.shiftId === duty.shiftId).map(({ id, name }) => ({ id, name, nickname: nicknames.get(id)?.nickname ?? null })),
     myOpenSwapId: myOpen.get(duty.shiftId) ?? null,
   }));
 }
@@ -689,28 +694,26 @@ export function calendarState(calendarId: string, now: Date): Omit<CalendarSwapS
       dutyTitle: shifts.title,
       name: user.name,
       email: user.email,
+      firstName: userNames.firstName, // [fork] SPEC 12.49
+      nickname: userNames.nickname,
     })
     .from(dayOffs)
     .innerJoin(rotations, eq(rotations.id, dayOffs.rotationId))
     .innerJoin(user, eq(user.id, dayOffs.userId))
+    .leftJoin(userNames, eq(userNames.userId, user.id))
     .leftJoin(shifts, eq(shifts.id, dayOffs.shiftId))
     .where(and(eq(rotations.calendarId, calendarId), eq(rotations.dayOffEnabled, true), isNotNull(dayOffs.shiftId), gte(dayOffs.date, addDays(formatDateToLocal(now), -60))))
     .all()
     .filter((r) => r.date && ["standard", "moved", "agreed"].includes(r.status));
-  // [fork] Urlaub: approved vacations of Teilnehmer of this calendar's rotations, from 60 days back
-  const members = db
-    .select({ userId: rotationMembers.userId })
-    .from(rotationMembers)
-    .innerJoin(rotations, eq(rotations.id, rotationMembers.rotationId))
-    .where(eq(rotations.calendarId, calendarId))
-    .all()
-    .map((r) => r.userId);
+  // [fork] Urlaub (SPEC 12.45): approved vacations of the members of this Urlaubskalender, from 60 days back
+  const members = vacationMemberIds(calendarId);
   const vacationRows = members.length
     ? db
-        .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, name: user.name, email: user.email })
+        .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime, name: user.name, email: user.email, firstName: userNames.firstName, nickname: userNames.nickname })
         .from(vacations)
         .innerJoin(user, eq(user.id, vacations.userId))
-        .where(and(inArray(vacations.userId, [...new Set(members)]), eq(vacations.status, "approved"), gte(vacations.endDate, addDays(formatDateToLocal(now), -60))))
+        .leftJoin(userNames, eq(userNames.userId, user.id)) // [fork] SPEC 12.49
+        .where(and(inArray(vacations.userId, members), eq(vacations.status, "approved"), gte(vacations.endDate, addDays(formatDateToLocal(now), -60))))
         .all()
     : [];
   return {

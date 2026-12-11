@@ -56,6 +56,9 @@
     "viewDetails": "View Details",
     "labels": {
       "name": "Name",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "nickname": "Nickname",
       "email": "Email",
       "password": "Password",
       "newPassword": "New Password",
@@ -401,7 +404,6 @@
     "currentPassword": "Current Password",
     "confirmPasswordLabel": "Password Confirmation",
     "enterPassword": "Enter password",
-    "namePlaceholder": "Your name",
     "noAccountYet": "Don't have an account yet?",
     "changePassword": "Change Password",
     "deleteAccount": "Delete Account",
@@ -425,7 +427,8 @@
     "passwordChanged": "Password changed successfully",
     "accountDeleted": "Account deleted successfully",
     "emailRequired": "Email is required",
-    "nameRequired": "Name is required",
+    "firstNameRequired": "Please enter your first name",
+    "lastNameRequired": "Please enter your last name",
     "emailAlreadyExists": "This email is already in use",
     "provider": {
       "google": "Google",
@@ -453,8 +456,10 @@
     "searchUserPlaceholder": "Enter name or email...",
     "noSharesDescription": "Share this calendar with other users to collaborate",
     "shareAdded": "Calendar shared successfully",
+    "adminOnlyVacation": "In calendars with vacation, only admins add new people.",
     "shareUpdated": "Permission updated successfully",
     "shareRemoved": "Access removed successfully",
+    "inRotation": "The share stays: this person is a participant of {rotations}. Remove them from the rotation and regenerate first.",
     "removeAccess": "Remove Access",
     "removeShareConfirmTitle": "Remove calendar access?",
     "removeShareConfirmDesc": "Are you sure you want to remove access for {user}? They will no longer be able to view or edit this calendar.",
@@ -583,11 +588,16 @@
     "confirmUnban": "Unban User",
     "deleteUser": "Delete User",
     "deleteUserConfirm": "Delete user {name}?",
-    "deleteWarning": "This will permanently delete all calendars, shifts, notes, and shares owned by this user.",
+    "deleteWarning": "The account is deleted permanently. The person's own places, swap history, days off and vacation go with it. Places of others that this person assigned pass to the calendar owners.",
     "deleteUnderstood": "I understand this action cannot be undone",
     "deleteConfirmation": "Type \"{name}\" to confirm",
     "deleteConfirmationHint": "Type the exact username to confirm deletion",
     "confirmDelete": "Delete User",
+    "removalBlocked": "{name} cannot be deleted.",
+    "removalRotations": "Participant of {rotations} – remove from the rotation and regenerate first.",
+    "removalCalendars": "Owns {calendars} – transfer first.",
+    "removalAdvice": "When someone leaves: remove them from the rotation, regenerate and ban the account instead of deleting it.",
+    "accountInUse": "The account is still in use (rotation or own calendar).",
     "resetPassword": "Reset Password",
     "resetPasswordFor": "Reset password for {name}",
     "passwordResetWarning": "No email will be sent. You must manually inform the user of their new password.",
@@ -600,7 +610,6 @@
     "bannedUntil": "Banned until {date}",
     "bannedPermanently": "Banned permanently",
     "userNotFound": "User not found",
-    "namePlaceholder": "Enter user's full name",
     "emailPlaceholder": "user@example.com",
     "roleChangeWarning": "Changing a user's role will affect their permissions immediately",
     "calendars": {
@@ -754,6 +763,19 @@
       "deleteConfirmationLabel": "Type the title to confirm",
       "deleteConfirmationHint": "Type “{name}” to unlock deletion.",
       "deleteConfirm": "Delete permanently"
+    },
+    "users": {
+      "missingLastName": "Last name missing",
+      "filterNames": {
+        "all": "All names",
+        "missingLastName": "Last name missing"
+      },
+      "sameCallName": "{people} also uses the call name “{name}”.",
+      "invalidNames": {
+        "firstName": "First name is missing or too long (max. 50 characters).",
+        "lastName": "Last name is missing or too long (max. 50 characters).",
+        "nickname": "Nickname is too long (max. 30 characters)."
+      }
     }
   },
   "appearance": {
@@ -777,7 +799,9 @@
     "language": "Language",
     "preferences": "Preferences",
     "viewSettings": "My view",
-    "settingsAndAccount": "Settings and account"
+    "settingsAndAccount": "Settings and account",
+    "about": "About BetterShift",
+    "userGuide": "User guide"
   },
   "calendarView": {
     "previousMonth": "Previous month",
@@ -1058,7 +1082,8 @@
     "removeImage": "Remove",
     "appliesEverywhere": "Changes apply to all devices immediately.",
     "discard": "Discard",
-    "managedByProvider": "Your name and email come from your sign-in provider and can't be changed here.",
+    "managedByProvider": "Your email comes from your sign-in provider and can't be changed here.",
+    "namesByAdmin": "Names are changed by the administration.",
     "accountsTitle": "Sign-in methods",
     "accountsHint": "You can sign in with these accounts.",
     "connectedSince": "Connected since {date}",
@@ -1068,10 +1093,13 @@
     "signOutOthers": "Sign out all others",
     "thisDevice": "this device",
     "activeNow": "active now",
+    "deleteBlockedRotations": "You are a participant of {rotations}. Contact the administration: they remove you and regenerate.",
+    "deleteBlockedCalendars": "You own {calendars}. Have the administration transfer these calendars first.",
+    "accountInUse": "Your account is still in use (rotation or own calendar).",
     "sessionRevoked": "Device signed out",
     "unknownBrowser": "Unknown browser",
     "unknownOs": "Unknown system",
-    "deleteImpact": "Calendars, shifts and shares are deleted as well.",
+    "deleteImpact": "Your account, your places, your shares, swap history, days off and vacation are deleted.",
     "deleteNeedsPassword": "Requires your password.",
     "mustChangePasswordTitle": "Password change required",
     "mustChangePasswordDescription": "An administrator created this account. Please set a new password now to continue."
@@ -1144,6 +1172,8 @@
       "outlookDisabled": "Turned off Outlook sync for rotation \"{name}\" in {calendar}",
       "outlookSyncFailed": "Could not sync the Outlook event for the duty on {date}: {message}",
       "outlookAuthFailed": "Microsoft 365 rejected the credentials, sync paused: {message}",
+      "outlookHorizonChanged": "Outlook events of rotation \"{name}\" in {calendar}: {months, plural, one {# month} other {# months}} ahead, cadence: {cadence}",
+      "outlookHorizonUnlimited": "Outlook events of rotation \"{name}\" in {calendar}: unlimited ahead",
       "notificationFailed": "Could not send a notification: {message}",
       "personalFeedCreated": "Created personal calendar feed",
       "personalFeedRotated": "Regenerated personal calendar feed",
@@ -1199,6 +1229,9 @@
       "telemetryAutoSendFailed": "Sending telemetry automatically failed",
       "dayOffNotificationFailed": "Day-off mail could not be sent ({kind})",
       "rotationYearDeltaSet": "Rotation “{name}”: delta for {year} changed",
+      "rotationAutoExtended": "Rotation \"{name}\": duties {from} – {to} generated automatically",
+      "calendarVacationEnabled": "Vacation switched on in calendar \"{calendar}\"",
+      "calendarVacationDisabled": "Vacation switched off in calendar \"{calendar}\"",
       "vacationRequested": "Vacation {from}–{to} requested",
       "vacationApproved": "Vacation {from}–{to} approved",
       "vacationRejected": "Vacation {from}–{to} rejected",
@@ -1419,9 +1452,10 @@
     "subtitle": "Distribute duties in turn",
     "menu": "Rotations",
     "calendar": "Calendar",
-    "noCalendars": "You do not manage any calendar. Rotations can be created by owners and by users who may manage calendar settings.",
+    "noCalendars": "You do not manage any calendar. Rotations are managed by owners and by users who may manage calendar settings; new rotations are created by an admin.",
     "signupsDisabled": "Sign-ups are turned off in this calendar. Turn them on in the calendar settings so duties can have slots.",
     "empty": "No rotation in this calendar yet.",
+    "createAdminOnly": "New rotations are created by an admin.",
     "new": "New rotation",
     "edit": "Edit rotation",
     "delete": "Delete rotation",
@@ -1466,7 +1500,7 @@
       "yearlyFairness": "Fair per calendar year",
       "yearlyFairnessHint": "Each year starts a new round. Whoever had more duties last year sits out correspondingly at the start of the year.",
       "entryTitleInfo": "About the entry template",
-      "entryTitleHelp": "Placeholders: '{Vorname}' = first word of the name, '{Name}' = full name, '{Dienst}' = title of the duty. '{Vorname}' or '{Name}' must appear. Example: \"'{Vorname}' Dienst\" → \"Günther Dienst\".",
+      "entryTitleHelp": "Placeholders: '{Nickname}' = nickname, otherwise first name, '{Name}' = first and last name, '{Dienst}' = title of the duty. '{Nickname}' or '{Name}' must appear. Example: \"'{Nickname}' Dienst\" → \"Günther Dienst\".",
       "entryTitlePreview": "Preview: {title}",
       "holidayCalendar": "Holiday calendar",
       "holidayCalendarNone": "None",
@@ -1508,6 +1542,7 @@
     "moveDown": "Move down",
     "removeMember": "Remove",
     "addMember": "Add participant",
+    "addMemberAdminOnly": "Participants are added by an admin.",
     "memberHint": "Someone missing? Share the calendar first — ideally with a bundle without \"Sign up self\", so slots only change hands through the swap board.",
     "everyNDays": "every {count} days",
     "restart": "Restart from date",
@@ -1543,6 +1578,8 @@
       "reinforced": "{count} people",
       "closeAgain": "Close after all",
       "warnings": "Notes",
+      "banned": "{user} is banned – remove them from the rotation before generating.",
+      "bannedUntil": "{user} is banned until {date} – remove them from the rotation before generating.",
       "warning": {
         "lockedNonMember": "{date}: {user} is no longer a participant but has a swapped slot.",
         "lockedWithoutDuty": "{date}: No duty planned any more, but swapped slots exist – the duty stays.",
@@ -1566,10 +1603,50 @@
       "disableTitle": "Turn off Outlook sync?",
       "disableConfirm": "All upcoming events of this rotation will be cancelled in the office@ calendar; participants receive a cancellation.",
       "disable": "Turn off",
+      "horizon": "Events ahead",
+      "horizonHint": "How far ahead office@ enters spots, days off and closures; later ones follow automatically. Vacations and absences are not limited, the calendar feed shows everything.",
+      "horizonMonths": "{count, plural, one {# month} other {# months}}",
+      "horizonUnlimited": "Unlimited",
+      "cadenceLabel": "Limit moves on",
+      "sentUntil": "Events sent up to {date}",
+      "shrinkTitle": "Fewer events ahead?",
+      "shrinkConfirm": "This cancels {count, plural, one {# event} other {# events}}. They are sent again automatically once they are back within the range.",
+      "shrink": "Cancel and save",
+      "horizonSaved": "Outlook range saved",
+      "cadence": {
+        "daily": "Daily",
+        "weekly": "Weekly (Mondays)",
+        "monthly": "Monthly (on the 1st)"
+      },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 is not set up on this server.",
+        "outlookDisabled": "Turn on the Outlook sync first.",
         "rateLimited": "Too many syncs – please try again later.",
         "generic": "That did not work. Please try again."
+      }
+    },
+    "autoExtend": {
+      "title": "Extend automatically",
+      "hint": "Extends the plan once a day to the end of the month of the lead time. New slots are assigned by the calendar owner; existing duties, swaps and locks stay untouched.",
+      "needsPlan": "Generate once via \"Generate duties\" with a preview first; then the automatic extension can be turned on.",
+      "adminOnly": "Extending automatically is switched on by an admin.",
+      "months": "Lead time in months",
+      "monthsHint": "1 to 24. The plan always reaches the end of the month of today + lead time.",
+      "savedHint": "Applies to new duties from {date}. Existing duties are adjusted by \"Generate duties\".",
+      "waiting": "On: the plan is extended daily up to {target}.",
+      "extended": "Extended automatically to {to} (on {on})",
+      "failed": "Automatic extension failed: {reason}",
+      "holidayGap": "The holiday calendar has no entries for {year} – extended anyway, holidays in {year} are not closed. Run \"Generate duties\" after adding them.",
+      "warnings": "Notes from the last run",
+      "banned": "{name} is banned and still got slots.",
+      "bannedUntil": "{name} is banned until {date} and still got slots.",
+      "errors": {
+        "noPlan": "The rotation has no generated duties any more. Generate once via \"Generate duties\".",
+        "noOwner": "The calendar has no owner to assign the new slots.",
+        "noMembers": "The rotation has no participants.",
+        "presetMissing": "The rotation's preset no longer exists.",
+        "presetArchived": "The rotation's preset is archived.",
+        "signupsDisabled": "Sign-ups are turned off in the calendar."
       }
     },
     "errors": {
@@ -1597,7 +1674,7 @@
       "holidayCalendar": "Holiday calendar invalid or not accessible.",
       "holidayCalendarSame": "The holiday calendar must be a different calendar.",
       "holidayOpenDates": "Invalid holidays with duty.",
-      "entryTitle": "Invalid entry template: it needs '{Vorname}' or '{Name}' and may only contain '{Vorname}', '{Name}' and '{Dienst}' (max. 100 characters).",
+      "entryTitle": "Invalid entry template: it needs '{Nickname}' or '{Name}' and may only contain '{Nickname}', '{Name}' and '{Dienst}' (max. 100 characters).",
       "dayOffTitle": "The day-off entry template is invalid.",
       "dayOffTiming": "Invalid day-off timing.",
       "minPresent": "Minimum staffing must be between 1 and the number of participants minus 1.",
@@ -1605,7 +1682,12 @@
       "reinforcedDates": "Invalid reinforced days: one entry per date; future days need more people than \"People per duty\" and at most as many as there are participants.",
       "yearlyFairness": "Invalid setting for yearly fairness.",
       "yearDelta": "Invalid delta (0–52).",
-      "notMember": "This person is not a participant of the rotation."
+      "notMember": "This person is not a participant of the rotation.",
+      "adminOnly": "Only admins can create rotations and add participants.",
+      "memberNotShared": "New participants must own the calendar or have it shared with them.",
+      "autoExtendEnabled": "Invalid setting for \"Extend automatically\".",
+      "autoExtendMonths": "Lead time: 1 to 24 months.",
+      "autoExtendNoPlan": "\"Extend automatically\" can only be turned on once the rotation has been generated via \"Generate duties\"."
     }
   },
   "swap": {
@@ -1929,7 +2011,9 @@
         "vacationChangeRejected": "Vacation change declined",
         "vacationEntered": "Vacation entered",
         "vacationChanged": "Vacation changed",
-        "vacationCancelled": "Vacation cancelled"
+        "vacationCancelled": "Vacation cancelled",
+        "autoExtendFailed": "Rotation \"{rotation}\" was not extended automatically",
+        "autoExtendHolidaysMissing": "Holidays {year} missing: rotation \"{rotation}\""
       },
       "lead": {
         "offerToAll": "{name} is offering the duty on {duty}.",
@@ -1956,7 +2040,18 @@
         "vacationChangeRejected": "Your change to the vacation from {from} to {to} was declined.",
         "vacationEntered": "Vacation from {from} to {to} was entered for you. Your duties in that period were reassigned.",
         "vacationChanged": "Your vacation was changed: now {from} to {to} (before {previous}).",
-        "vacationCancelled": "Your vacation from {from} to {to} was cancelled."
+        "vacationCancelled": "Your vacation from {from} to {to} was cancelled.",
+        "vacationRequestedTimed": "{holder} requests vacation on {from}.",
+        "vacationChangeRequestedTimed": "{holder} wants to change or cancel the vacation on {from}.",
+        "vacationApprovedTimed": "Your vacation on {from} is approved.",
+        "vacationRejectedTimed": "Your vacation request on {from} was declined.",
+        "vacationChangeApprovedTimed": "Your change is approved: vacation now on {from} (before {previous}).",
+        "vacationChangeRejectedTimed": "Your change to the vacation on {from} was declined.",
+        "vacationEnteredTimed": "Vacation on {from} was entered for you.",
+        "vacationChangedTimed": "Your vacation was changed: now on {from} (before {previous}).",
+        "vacationCancelledTimed": "Your vacation on {from} was cancelled.",
+        "autoExtendFailed": "The rotation \"{rotation}\" in the calendar \"{calendar}\" could not be extended automatically. Reason:",
+        "autoExtendHolidaysMissing": "The holiday calendar of the rotation \"{rotation}\" in the calendar \"{calendar}\" has no entries for {year}. The rotation was extended anyway; holidays in {year} are not closed in it."
       },
       "kind": {
         "give": "Hand-over – whoever accepts takes the duty.",
@@ -1971,14 +2066,18 @@
       "button": "Open swap board",
       "footer": "Change notifications",
       "someone": "Someone",
-      "vacationRange": "{from} to {to}"
+      "vacationRange": "{from} to {to}",
+      "autoExtendFailedHint": "Nothing was changed. As soon as the problem is fixed, the daily run extends the rotation by itself.",
+      "autoExtendHolidaysHint": "Please add {year} to the holiday calendar and then run \"Generate duties\" for the rotation.",
+      "rotationsButton": "Open rotations"
     }
   },
   "outlook": {
     "eventBody": "This event is managed by BetterShift. Swap duties on the swap board.",
     "eventTime": "Duty time: {time}",
     "eventPartners": "With: {names}",
-    "cancelComment": "This appointment no longer applies to you – the spot was swapped, reassigned or the duty was cancelled."
+    "cancelComment": "This appointment no longer applies to you – the spot was swapped, reassigned or the duty was cancelled.",
+    "horizonCancelComment": "You will be invited to this appointment again automatically once it is less than {months, plural, one {# month} other {# months}} away. Until then you will find it in the BetterShift calendar and in your calendar feed."
   },
   "personalFeed": {
     "calendarName": "My duties",
@@ -1991,15 +2090,25 @@
     "dismiss": "Dismiss announcement"
   },
   "vacation": {
+    "outlookIssues": "Outlook: {count, plural, one {# vacation event failed} other {# vacation events failed}} – {message}",
     "entryTitle": "{name} vacation",
+    "absentTitle": "{name} away",
     "calendarHint": "Vacation – details under Vacation",
+    "calendarSetting": {
+      "title": "Vacation in this calendar",
+      "hint": "Members can request vacation here; approved vacation shows in the calendar.",
+      "forced": "Calendars with a rotation always have vacation.",
+      "adminOnly": "Only admins can change this switch.",
+      "failed": "The setting could not be saved."
+    },
     "errors": {
       "notFound": "Vacation not found.",
       "forbidden": "You are not allowed to do that.",
       "invalid": "Please check your input.",
       "reasonRequired": "Please give a reason.",
+      "invalidTime": "For \"part of the day\" give one day and a time from–to (start before end).",
       "tooLong": "A vacation can last at most 366 days.",
-      "notParticipant": "Only rotation participants can have vacation.",
+      "notEligible": "Only members of a calendar with vacation can have vacation.",
       "begun": "Past days and today can no longer be changed.",
       "overlap": "The period overlaps another vacation.",
       "wrongStatus": "That is no longer possible in this state.",
@@ -2007,6 +2116,7 @@
       "rotationUnavailable": "A rotation of this person cannot be replanned right now (template missing or sign-ups off). Please check the rotation."
     },
     "tab": "Vacation",
+    "menu": "Vacation",
     "mine": "My vacations",
     "requests": "Open requests",
     "calendar": "Vacation calendar",
@@ -2016,6 +2126,13 @@
     "person": "Person",
     "from": "From",
     "to": "To",
+    "kind": {
+      "full": "Full days",
+      "timed": "Part of the day"
+    },
+    "day": "Day",
+    "timeFrom": "From",
+    "timeTo": "To",
     "note": "Note",
     "reason": "Reason",
     "emptyMine": "No vacation yet.",
@@ -2058,15 +2175,20 @@
       "after": "After",
       "understaffed": "On {date} only {filled} of {capacity} places are filled.",
       "staffing": "On {date} only {present} of at least {minimum} would be present.",
-      "hint": "After confirming, duties from the vacation on are redistributed. Those affected get new Outlook invitations."
+      "hint": "After confirming, duties from the vacation on are redistributed. Those affected get new Outlook invitations.",
+      "hintPlain": "No duties are redistributed."
     },
     "done": {
       "requested": "Vacation requested.",
       "approved": "Vacation approved, duties redistributed.",
+      "approvedPlain": "Vacation approved.",
       "rejected": "Request declined.",
       "entered": "Vacation entered, duties redistributed.",
+      "enteredPlain": "Vacation entered.",
       "changed": "Vacation changed, duties redistributed.",
+      "changedPlain": "Vacation changed.",
       "cancelled": "Vacation cancelled, duties redistributed.",
+      "cancelledPlain": "Vacation cancelled.",
       "withdrawn": "Withdrawn.",
       "changeRequested": "Change requested."
     }

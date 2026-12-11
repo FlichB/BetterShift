@@ -4,13 +4,14 @@ import { logSystemEvent } from "@/lib/audit-log";
 import { formatDateToLocal } from "@/lib/date-utils";
 import { dispatchDayOffNotifications } from "@/lib/dayoff/dispatch"; // [fork]
 import { dispatchVacationNotifications } from "@/lib/vacation/dispatch"; // [fork] Urlaub
+import { dispatchAutoExtendNotifications } from "@/lib/rotation/auto-extend-mail"; // [fork] SPEC 12.51
 import { dispatchNotifications } from "@/lib/notify/dispatch";
 import { renderEventBody } from "@/lib/notify/render";
-import { getMailTranslator } from "@/lib/notify/translator";
+import { getMailTranslator, type MailTranslator } from "@/lib/notify/translator";
 import type { OutlookAuthFailedMetadata } from "@/lib/outlook/audit";
 import { getOutlookConfig } from "@/lib/outlook/config";
 import { graphClientFor, type GraphClient } from "@/lib/outlook/graph-client";
-import { syncOutlook, verifyOutlook, type SyncFailure } from "@/lib/outlook/sync";
+import { syncOutlook, verifyOutlook, type SyncFailure, type SyncOptions } from "@/lib/outlook/sync";
 
 const AUTH_PAUSE_MINUTES = 15;
 const KICK_DEBOUNCE_MS = 2_000;
@@ -59,11 +60,20 @@ async function logFailures(failures: SyncFailure[]): Promise<void> {
   for (const failure of failures) {
     await logSystemEvent<SyncFailure>({
       action: "outlook.sync_failed",
-      resourceType: "rotation",
-      resourceId: failure.rotationId,
+      resourceType: failure.rotationId ? "rotation" : "vacation", // [fork] Urlaub events have no rotation
+      resourceId: failure.rotationId ?? failure.shiftId,
       metadata: failure,
     });
   }
+}
+
+/** Event body and cancel texts in the mail locale; an event beyond the horizon says when it comes back (SPEC 12.47). */
+export function syncTexts(t: MailTranslator, appUrl: string): Pick<SyncOptions, "renderBody" | "cancelComment" | "horizonCancelComment"> {
+  return {
+    renderBody: (event) => renderEventBody(t, appUrl, event.details),
+    cancelComment: t("outlook.cancelComment"),
+    horizonCancelComment: (months) => t("outlook.horizonCancelComment", { months }),
+  };
 }
 
 async function runOnce(): Promise<void> {
@@ -79,10 +89,7 @@ async function runOnce(): Promise<void> {
   }
 
   const { t } = await getMailTranslator();
-  const sync = await syncOutlook(client, now, {
-    renderBody: (event) => renderEventBody(t, config.appUrl, event.details),
-    cancelComment: t("outlook.cancelComment"),
-  });
+  const sync = await syncOutlook(client, now, syncTexts(t, config.appUrl));
   // Audit logging must never skip the auth pause below.
   await logFailures(sync.failures).catch((error) => console.error("[Outlook] Logging sync failures failed:", error));
   if (sync.authError) return pause(sync.authError);
@@ -100,6 +107,12 @@ async function runOnce(): Promise<void> {
     return null;
   }); // [fork] Urlaub
   if (vacationMails?.authError) return pause(vacationMails.authError);
+  // [fork] SPEC 12.51: mails of the automatic extension to the calendar owner.
+  const autoExtendMails = await dispatchAutoExtendNotifications(client, config, now).catch((error) => {
+    console.error("[Outlook] Rotation auto-extend mail dispatch failed:", error);
+    return null;
+  });
+  if (autoExtendMails?.authError) return pause(autoExtendMails.authError);
   if (sync.remaining > 0) state.rerun = true;
 }
 

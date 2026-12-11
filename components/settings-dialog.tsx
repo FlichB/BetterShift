@@ -30,6 +30,7 @@ import { useShifts } from "@/hooks/useShifts";
 import { useExternalSync } from "@/hooks/useExternalSync";
 import { useCalendarTokens } from "@/hooks/useCalendarTokens";
 import { useAuthFeatures } from "@/hooks/useAuthFeatures";
+import { CalendarVacationSwitch } from "@/components/vacation/calendar-vacation-switch"; // [fork] Urlaub
 import { cn } from "@/lib/utils";
 import { useGuardedAction, useReportDirty } from "@/hooks/useDirtyState";
 
@@ -76,6 +77,7 @@ function GeneralPanel({
   const t = useTranslations();
   const { calendars, updateCalendar } = useCalendars();
   const { canDelete } = useCalendarPermission(calendarId);
+  const { isAuthEnabled } = useAuthFeatures(); // [fork] Urlaub
   const { shifts } = useShifts(calendarId);
   const calendar = calendars.find((c) => c.id === calendarId);
   const [name, setName] = useState(calendar?.name ?? "");
@@ -118,6 +120,7 @@ function GeneralPanel({
           <Field label={t("form.colorLabel")}>
             <ColorSwatches value={color} onChange={setColor} allowCustom />
           </Field>
+          {isAuthEnabled && <CalendarVacationSwitch calendarId={calendarId} />} {/* [fork] Urlaub */}
           {canDelete && (
             <div className="border-t border-line pt-5">
               <DangerZone

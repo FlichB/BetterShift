@@ -10,7 +10,15 @@ import { InfoNote, ToggleRow } from "@/components/form-kit";
 import { useNotificationSettings, useSaveNotificationPreferences } from "@/hooks/useNotificationPreferences";
 import type { NotificationPreferences } from "@/lib/notify/types";
 
-export function NotificationSettingsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function NotificationSettingsSheet({
+  open,
+  onOpenChange,
+  vacationOnly = false,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  vacationOnly?: boolean;
+}) {
   const t = useTranslations();
   const settings = useNotificationSettings(open);
   const save = useSaveNotificationPreferences();
@@ -41,6 +49,9 @@ export function NotificationSettingsSheet({ open, onOpenChange }: { open: boolea
       {data && (
         <div className="flex flex-col gap-3">
           {!data.configured && <InfoNote icon={MailX}>{t("swap.notifications.notConfigured")}</InfoNote>}
+          {/* [fork] SPEC 12.45: people with only Urlaub see only its switches */}
+          {!vacationOnly && (
+            <>
           <ToggleRow
             id="notify-offers-to-all"
             title={t("swap.notifications.offersToAll")}
@@ -76,6 +87,8 @@ export function NotificationSettingsSheet({ open, onOpenChange }: { open: boolea
             checked={data.preferences.dayOffRequests}
             onCheckedChange={change("dayOffRequests")}
           />
+            </>
+          )}
           {/* [fork] Urlaub */}
           <ToggleRow
             id="notify-my-vacations"

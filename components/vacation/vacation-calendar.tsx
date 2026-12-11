@@ -8,8 +8,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseLocalDate } from "@/lib/date-utils";
 import { getDateLocale } from "@/lib/locales";
+import { VACATION_COLOR } from "@/lib/rotation/places";
 import { toDayNumber } from "@/lib/rotation/dates";
 import type { VacationView } from "@/lib/vacation/types";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { cn } from "@/lib/utils";
 import { useVacationFormat } from "@/components/vacation/use-vacation-format";
 
@@ -57,7 +59,7 @@ export function VacationCalendar({
   for (const v of team) byPerson.set(v.user.id, [...(byPerson.get(v.user.id) ?? []), v]);
   const listed = people.filter((p) => byPerson.has(p.id));
   const label = (v: VacationView) =>
-    `${v.user.name}: ${fmt.formatRange(v.startDate, v.endDate)} · ${fmt.statusLabel(v.status)}`;
+    `${personLabel(v.user)}: ${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}`;
 
   return (
     <>
@@ -76,7 +78,7 @@ export function VacationCalendar({
         <div className="flex flex-col">
           {people.map((p) => (
             <div key={p.id} className="flex items-center border-t border-line py-1">
-              <div className="w-28 shrink-0 truncate pr-2 text-[13px] text-fg-body">{p.name}</div>
+              <div className="w-28 shrink-0 truncate pr-2 text-[13px] text-fg-body">{personLabel(p)}</div>
               <div className="relative h-5 flex-1">
                 {months.map((m) => (
                   <span key={m.date} className="absolute inset-y-0 border-l border-line" style={{ left: `${m.left}%` }} />
@@ -84,6 +86,18 @@ export function VacationCalendar({
                 {(byPerson.get(p.id) ?? []).map((v) => {
                   const left = pos(v.startDate);
                   const width = Math.max(Math.min(pos(v.endDate) + 1, days) - left, 1);
+                  // SPEC 12.46: a timed absence is a dot, not a filled day
+                  if (v.startTime) {
+                    return (
+                      <span
+                        key={v.id}
+                        title={label(v)}
+                        aria-label={label(v)}
+                        className="absolute bottom-0.5 size-1.5 -translate-x-1/2 rounded-full"
+                        style={{ left: `${((left + 0.5) / days) * 100}%`, backgroundColor: VACATION_COLOR }}
+                      />
+                    );
+                  }
                   return (
                     <span
                       key={v.id}
@@ -115,11 +129,11 @@ export function VacationCalendar({
         ) : (
           listed.map((p) => (
             <p key={p.id} className="text-[13px] text-fg-body">
-              <span className="font-medium text-fg-strong">{p.name}:</span>{" "}
+              <span className="font-medium text-fg-strong">{personLabel(p)}:</span>{" "}
               {(byPerson.get(p.id) ?? [])
                 .map(
                   (v) =>
-                    `${fmt.short(v.startDate)}–${fmt.short(v.endDate)}${v.status === "pending" ? ` (${fmt.statusLabel(v.status)})` : ""}`
+                    `${v.startTime ? `${fmt.short(v.startDate)} ${v.startTime}–${v.endTime}` : `${fmt.short(v.startDate)}–${fmt.short(v.endDate)}`}${v.status === "pending" ? ` (${fmt.statusLabel(v.status)})` : ""}`
                 )
                 .join(", ")}
             </p>

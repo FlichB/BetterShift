@@ -12,6 +12,8 @@ export interface VacationMailContext {
   holderName: string;
   startDate: string;
   endDate: string;
+  startTime: string | null;
+  endTime: string | null;
   previousStart: string | null;
   previousEnd: string | null;
   note: string | null;
@@ -44,29 +46,37 @@ function subjectOf(kind: VacationNotificationKind, t: MailTranslator): string {
 }
 
 function leadOf(ctx: VacationMailContext, t: MailTranslator, locale: string): string {
-  const from = day(ctx.startDate, locale);
+  const timed = ctx.startTime && ctx.endTime;
+  // SPEC 12.46: a timed absence reads "Mittwoch, 13.01.2027, 08:00–10:00"; it is one day, so the Timed texts name it once.
+  const from = timed ? `${day(ctx.startDate, locale)}, ${ctx.startTime}–${ctx.endTime}` : day(ctx.startDate, locale);
   const to = day(ctx.endDate, locale);
-  const previous = ctx.previousStart && ctx.previousEnd ? t("notifications.mail.vacationRange", { from: day(ctx.previousStart, locale), to: day(ctx.previousEnd, locale) }) : "";
+  // A single previous day is named once; its time of day, if any, is not stored.
+  const previous =
+    ctx.previousStart && ctx.previousEnd
+      ? ctx.previousStart === ctx.previousEnd
+        ? day(ctx.previousStart, locale)
+        : t("notifications.mail.vacationRange", { from: day(ctx.previousStart, locale), to: day(ctx.previousEnd, locale) })
+      : "";
   const holder = ctx.holderName;
   switch (ctx.kind) {
     case "vacation_requested":
-      return t("notifications.mail.lead.vacationRequested", { holder, from, to });
+      return timed ? t("notifications.mail.lead.vacationRequestedTimed", { holder, from }) : t("notifications.mail.lead.vacationRequested", { holder, from, to });
     case "vacation_change_requested":
-      return t("notifications.mail.lead.vacationChangeRequested", { holder, from, to });
+      return timed ? t("notifications.mail.lead.vacationChangeRequestedTimed", { holder, from }) : t("notifications.mail.lead.vacationChangeRequested", { holder, from, to });
     case "vacation_approved":
-      return t("notifications.mail.lead.vacationApproved", { from, to });
+      return timed ? t("notifications.mail.lead.vacationApprovedTimed", { from }) : t("notifications.mail.lead.vacationApproved", { from, to });
     case "vacation_rejected":
-      return t("notifications.mail.lead.vacationRejected", { from, to });
+      return timed ? t("notifications.mail.lead.vacationRejectedTimed", { from }) : t("notifications.mail.lead.vacationRejected", { from, to });
     case "vacation_change_approved":
-      return t("notifications.mail.lead.vacationChangeApproved", { from, to, previous });
+      return timed ? t("notifications.mail.lead.vacationChangeApprovedTimed", { from, previous }) : t("notifications.mail.lead.vacationChangeApproved", { from, to, previous });
     case "vacation_change_rejected":
-      return t("notifications.mail.lead.vacationChangeRejected", { from, to });
+      return timed ? t("notifications.mail.lead.vacationChangeRejectedTimed", { from }) : t("notifications.mail.lead.vacationChangeRejected", { from, to });
     case "vacation_entered":
-      return t("notifications.mail.lead.vacationEntered", { from, to });
+      return timed ? t("notifications.mail.lead.vacationEnteredTimed", { from }) : t("notifications.mail.lead.vacationEntered", { from, to });
     case "vacation_changed":
-      return t("notifications.mail.lead.vacationChanged", { from, to, previous });
+      return timed ? t("notifications.mail.lead.vacationChangedTimed", { from, previous }) : t("notifications.mail.lead.vacationChanged", { from, to, previous });
     case "vacation_cancelled":
-      return t("notifications.mail.lead.vacationCancelled", { from, to });
+      return timed ? t("notifications.mail.lead.vacationCancelledTimed", { from }) : t("notifications.mail.lead.vacationCancelled", { from, to });
   }
 }
 

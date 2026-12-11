@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { user, calendars, session, calendarShares } from "@/lib/db/schema";
 import { and, asc, count, desc, eq, getTableColumns, getTableName, or, sql, type SQL } from "drizzle-orm";
+import { nicknameMatches, setNames } from "@/lib/people/service"; // [fork] SPEC 12.49
+import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
+import { fullName, validateNames } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { isAdmin, canCreateUser, ADMIN_ROLES } from "@/lib/auth/admin";
 import {
   getValidatedAdminUser,
@@ -11,6 +14,7 @@ import {
   SORT_ORDERS,
   USER_ROLE_FILTERS,
   USER_SORT_FIELDS,
+  USER_NAME_FILTERS,
   USER_STATUS_FILTERS,
   clampPage,
   containsPattern,
@@ -34,6 +38,7 @@ import { APIError } from "better-auth/api";
  * - search: Name or email contains (case-insensitive)
  * - role: all | superadmin | admin | user (default: all; "user" includes accounts without a role)
  * - status: all | active | banned (default: all)
+ * - names: all | missingLastName (default: all) [fork]
  * - sort: name | email | role | status | createdAt | lastActivity | calendarCount (default: createdAt)
  * - order: asc | desc (default: desc)
  * - page: 1-based page, clamped to the last page (default: 1)
@@ -59,6 +64,7 @@ export async function GET(request: NextRequest) {
     const search = (searchParams.get("search") ?? "").trim();
     const role = pickParam(searchParams.get("role"), USER_ROLE_FILTERS, "all");
     const status = pickParam(searchParams.get("status"), USER_STATUS_FILTERS, "all");
+    const names = pickParam(searchParams.get("names"), USER_NAME_FILTERS, "all"); // [fork] SPEC 12.49
     const sort = pickParam(searchParams.get("sort"), USER_SORT_FIELDS, "createdAt");
     const order = pickParam(searchParams.get("order"), SORT_ORDERS, "desc");
     const paging = parsePaging(searchParams);
@@ -84,11 +90,21 @@ export async function GET(request: NextRequest) {
       conditions.push(sql`${bannedFlag} = ${status === "banned" ? 1 : 0}`);
     }
 
+    // [fork] SPEC 12.49: accounts without a stored last name (also those without a names row)
+    if (names === "missingLastName") {
+      conditions.push(
+        sql`case when exists (select 1 from ${userNames} where ${userNames.userId} = ${userId})
+          then coalesce((select ${userNames.lastName} from ${userNames} where ${userNames.userId} = ${userId}), '') = ''
+          else instr(trim(${user.name}), ' ') = 0 end`
+      );
+    }
+
     if (search) {
       const pattern = containsPattern(search);
       conditions.push(
         or(
           sql`lower(${user.name}) like ${pattern} escape '\\'`,
+          nicknameMatches(user.id, pattern, true), // [fork] SPEC 12.49
           sql`lower(${user.email}) like ${pattern} escape '\\'`
         )!
       );
@@ -127,6 +143,10 @@ export async function GET(request: NextRequest) {
         calendarCount,
         sharesCount,
         lastActivity,
+        // [fork] SPEC 12.49
+        firstName: sql<string | null>`(select ${userNames.firstName} from ${userNames} where ${userNames.userId} = ${userId})`,
+        lastName: sql<string | null>`(select ${userNames.lastName} from ${userNames} where ${userNames.userId} = ${userId})`,
+        nickname: sql<string | null>`(select ${userNames.nickname} from ${userNames} where ${userNames.userId} = ${userId})`,
       })
       .from(user)
       .where(where)
@@ -179,7 +199,7 @@ const CREATABLE_ROLES = ["user", ...ADMIN_ROLES] as const;
  * Creates a user directly from the admin panel -- works even when public
  * self-registration (ALLOW_USER_REGISTRATION) is disabled, see lib/auth.ts.
  *
- * Body: { name: string, email: string, password: string, role?: "user" | "admin" | "superadmin" }
+ * Body: { firstName: string, lastName: string, nickname?: string | null, email: string, password: string, role?: "user" | "admin" | "superadmin" }
  * A `role` other than "user" is only honored for superadmin callers.
  *
  * Permission: Admin or Superadmin
@@ -208,10 +228,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
     }
 
-    const { name, email, password, role } = body as Record<string, unknown>;
+    const { email, password, role } = body as Record<string, unknown>;
 
-    if (typeof name !== "string" || !name.trim()) {
-      return NextResponse.json({ error: "Name is required" }, { status: 400 });
+    // [fork] SPEC 12.49
+    const names = validateNames(body);
+    if (!names.ok) {
+      return NextResponse.json({ error: "invalidNames", field: names.field }, { status: 400 });
     }
     if (typeof email !== "string" || !email.trim()) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
@@ -258,7 +280,7 @@ export async function POST(request: NextRequest) {
         headers: request.headers,
         body: {
           email,
-          name,
+          name: fullName(names.value.firstName, names.value.lastName), // [fork] SPEC 12.49
           password,
           // "user" is the admin plugin's defaultRole already; its role type
           // only accepts the configured custom roles ("admin"/"superadmin").
@@ -275,6 +297,14 @@ export async function POST(request: NextRequest) {
         );
       }
       throw error;
+    }
+
+    // [fork] SPEC 12.49: overwrites the split the create hook stored. The account exists
+    // already, so a failure here must not hide it; the hook's split row stays as fallback.
+    try {
+      setNames(createdUserId, names.value);
+    } catch (error) {
+      console.warn("Failed to store names of the created user, keeping the split name:", error);
     }
 
     await logAuditEvent<AdminUserCreateMetadata>({

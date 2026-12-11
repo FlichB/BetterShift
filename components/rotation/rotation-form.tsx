@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
+import { format } from "date-fns"; // [fork] SPEC 12.51
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,14 +14,17 @@ import { ENTRY_TITLE_MAX, entryTitle, validateEntryTitle } from "@/lib/rotation/
 import { EntryTitleField } from "@/components/rotation/entry-title-field";
 import { MemberOrderList } from "@/components/rotation/member-order-list";
 import { YearDeltaPanel } from "@/components/rotation/year-delta-panel"; // [fork] Jahresausgleich
+import { AutoExtendFields } from "@/components/rotation/auto-extend-fields"; // [fork] SPEC 12.51
 import { useRotationForm } from "@/components/rotation/use-rotation-form";
-import { fetchSuggestedOffset, RotationApiError, useSaveRotation, type RotationCalendar } from "@/hooks/useRotations";
+import { fetchSuggestedOffset, RotationApiError, useRotationAutoExtend, useSaveRotation, type RotationCalendar } from "@/hooks/useRotations";
 import { useCalendars } from "@/hooks/useCalendars";
 import { handleRateLimitError } from "@/lib/rate-limit-client";
-import { formatDateToLocal } from "@/lib/date-utils";
+import { formatDateToLocal, parseLocalDate } from "@/lib/date-utils";
+import { getDateLocale } from "@/lib/locales"; // [fork] SPEC 12.51
 import type { RotationDetail } from "@/lib/rotation/service";
 import type { RotationPeriod } from "@/lib/rotation/types";
 import type { DayOffTiming } from "@/lib/dayoff/types"; // [fork] SPEC 12.42
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
@@ -52,8 +56,12 @@ export function RotationForm({
     useRotationForm(calendar, rotation, { closedTitle: t("rotation.fields.closedTitleDefault") });
   const { calendars } = useCalendars();
   const save = useSaveRotation();
+  const locale = useLocale(); // [fork] SPEC 12.51
+  const autoExtend = useRotationAutoExtend(rotation?.id); // [fork] SPEC 12.51
+  const planEnd = autoExtend.data?.planEnd ?? null; // [fork] SPEC 12.51
   const firstMember = calendar.members.find((m) => m.id === state.memberIds[0]);
-  const previewHolder = firstMember ? { name: firstMember.name, email: null } : null;
+  const memberLabel = (id: string) => personLabel(calendar.members.find((m) => m.id === id) ?? { name: id }); // [fork] SPEC 12.49
+  const previewHolder = firstMember ? { name: firstMember.name, email: null, firstName: firstMember.firstName, nickname: firstMember.nickname } : null; // [fork] SPEC 12.49
   const [restartDate, setRestartDate] = useState(state.startDate);
   const today = formatDateToLocal(new Date());
 
@@ -75,8 +83,12 @@ export function RotationForm({
     save.mutate(
       { id: rotation?.id, input: toInput() },
       {
-        onSuccess: () => {
+        onSuccess: (saved) => {
           toast.success(t("rotation.saved"));
+          // [fork] SPEC 12.51: an edit only reaches duties after the plan end; existing ones need "Dienste erzeugen".
+          if (rotation && saved.autoExtendEnabled && planEnd) {
+            toast.info(t("rotation.autoExtend.savedHint", { date: format(parseLocalDate(planEnd), "P", { locale: getDateLocale(locale) }) }));
+          }
           onDone();
         },
         onError: showError,
@@ -326,7 +338,7 @@ export function RotationForm({
               {state.memberIds.map((id) => (
                 <li key={id} className="flex items-center gap-2 px-3 py-1.5">
                   <label htmlFor={`rotation-day-off-${id}`} className="min-w-0 flex-1 cursor-pointer truncate">
-                    {calendar.members.find((m) => m.id === id)?.name ?? id}
+                    {memberLabel(id)}
                   </label>
                   <Switch
                     id={`rotation-day-off-${id}`}
@@ -381,6 +393,16 @@ export function RotationForm({
         {rotation && state.yearlyFairness && <YearDeltaPanel rotationId={rotation.id} members={calendar.members} />}
       </div>
 
+      {/* [fork] Automatisch fortschreiben (SPEC 12.51) */}
+      <AutoExtendFields
+        enabled={state.autoExtendEnabled}
+        months={state.autoExtendMonths}
+        hasPlan={planEnd !== null}
+        canEdit={calendar.canAdministerMembership}
+        onEnabledChange={(on) => set("autoExtendEnabled", on)}
+        onMonthsChange={(months) => set("autoExtendMonths", months)}
+      />
+
       <Field label={t("rotation.fields.closedTitle")} hint={t("rotation.fields.closedTitleHint")}>
         <Input className={inputClass} maxLength={100} value={state.closedTitle} onChange={(e) => set("closedTitle", e.target.value)} />
       </Field>
@@ -423,7 +445,12 @@ export function RotationForm({
       )}
 
       <Field label={t("rotation.fields.members")}>
-        <MemberOrderList members={calendar.members} value={state.memberIds} onChange={(ids) => set("memberIds", ids)} />
+        <MemberOrderList
+          members={calendar.members}
+          value={state.memberIds}
+          onChange={(ids) => set("memberIds", ids)}
+          addableIds={calendar.canAdministerMembership ? undefined : (rotation?.memberIds ?? [])} // [fork] SPEC 12.48
+        />
       </Field>
 
       {state.memberIds.length > 0 && (
@@ -435,7 +462,7 @@ export function RotationForm({
             <SelectContent>
               {state.memberIds.map((id, index) => (
                 <SelectItem key={id} value={String(index)}>
-                  {index + 1}. {calendar.members.find((m) => m.id === id)?.name ?? id}
+                  {index + 1}. {memberLabel(id)}
                 </SelectItem>
               ))}
             </SelectContent>

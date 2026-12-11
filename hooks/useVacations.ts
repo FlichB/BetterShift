@@ -9,7 +9,7 @@ import { rotationQueryKeys } from "@/lib/rotation/query-keys";
 import type { StaffingGap } from "@/lib/staffing/index";
 import { swapQueryKeys } from "@/lib/swap/query-keys";
 import { vacationQueryKeys } from "@/lib/vacation/query-keys";
-import type { VacationAction, VacationBoard, VacationPreview } from "@/lib/vacation/types";
+import type { CalendarVacationSetting, VacationAction, VacationBoard, VacationPreview } from "@/lib/vacation/types";
 
 /** `request` sets the JSON content type itself whenever a body is present. */
 const send = (method: string, body?: unknown): RequestInit => ({
@@ -47,6 +47,8 @@ export function usePreview() {
 export interface VacationRangeInput {
   startDate: string;
   endDate: string;
+  startTime: string | null;
+  endTime: string | null;
   note: string | null;
 }
 
@@ -55,6 +57,8 @@ export interface ChangeRequestInput {
   kind: "change" | "cancel";
   startDate?: string;
   endDate?: string;
+  startTime?: string | null;
+  endTime?: string | null;
   note: string | null;
 }
 
@@ -84,8 +88,11 @@ export function useVacationMutations() {
     reject: useVacationMutation((v: { id: string; note: string }) =>
       request(`/api/vacations/${v.id}/reject`, send("POST", { note: v.note }))
     ),
-    change: useVacationMutation((v: { id: string; startDate: string; endDate: string }) =>
-      request(`/api/vacations/${v.id}`, send("PATCH", { startDate: v.startDate, endDate: v.endDate }))
+    change: useVacationMutation((v: { id: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null }) =>
+      request(
+        `/api/vacations/${v.id}`,
+        send("PATCH", { startDate: v.startDate, endDate: v.endDate, startTime: v.startTime, endTime: v.endTime })
+      )
     ),
     cancel: useVacationMutation((id: string) => request(`/api/vacations/${id}`, send("DELETE"))),
     requestChange: useVacationMutation(({ id, ...body }: ChangeRequestInput) =>
@@ -97,4 +104,42 @@ export function useVacationMutations() {
     ),
     withdrawChange: useVacationMutation((id: string) => request(`/api/vacation-changes/${id}/withdraw`, send("POST"))),
   };
+}
+
+/** Whether the Urlaub entry points show: the caller may request or decides as Verwaltung (SPEC 12.45). */
+export function useHasVacation(enabled: boolean): boolean {
+  const board = useVacationBoard(new Date().getFullYear(), enabled);
+  return Boolean(board.data?.canRequest || board.data?.isManager);
+}
+
+/** SPEC 12.45: the Urlaub switch of a calendar, for whoever manages its settings. */
+export function useCalendarVacationSetting(calendarId: string, enabled = true) {
+  return useQuery({
+    queryKey: vacationQueryKeys.calendarSetting(calendarId),
+    queryFn: () => request<CalendarVacationSetting>(`/api/calendars/${calendarId}/vacation-settings`),
+    enabled,
+    retry: false, // a caller without manageCalendarSettings gets 403; retrying cannot help
+  });
+}
+
+export function useSetCalendarVacation(calendarId: string) {
+  const queryClient = useQueryClient();
+  const key = vacationQueryKeys.calendarSetting(calendarId);
+  return useMutation<CalendarVacationSetting, SwapApiError, boolean, { previous?: CalendarVacationSetting }>({
+    mutationFn: (enabled) => request<CalendarVacationSetting>(`/api/calendars/${calendarId}/vacation-settings`, send("PUT", { enabled })),
+    onMutate: async (enabled) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<CalendarVacationSetting>(key);
+      if (previous) queryClient.setQueryData<CalendarVacationSetting>(key, { ...previous, enabled });
+      return { previous };
+    },
+    onError: (_error, _enabled, context) => {
+      if (context?.previous) queryClient.setQueryData(key, context.previous);
+    },
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: vacationQueryKeys.all }),
+        queryClient.invalidateQueries({ queryKey: swapQueryKeys.calendarState(calendarId) }),
+      ]),
+  });
 }

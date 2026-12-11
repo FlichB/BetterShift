@@ -18,10 +18,11 @@ import {
 } from "@/hooks/useRotations";
 import { formatDateToLocal, formatLongDate, parseLocalDate } from "@/lib/date-utils";
 import { handleRateLimitError } from "@/lib/rate-limit-client";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { addDays } from "@/lib/rotation/dates";
 import { inputFromRotation } from "@/lib/rotation/input";
-import type { ClosureEntry, GenerationPlan, PlanEntry } from "@/lib/rotation/plan";
-import type { RotationDetail } from "@/lib/rotation/service";
+import type { ClosureEntry, PlanEntry } from "@/lib/rotation/plan";
+import type { GenerationPreview, RotationDetail } from "@/lib/rotation/service";
 import { cn } from "@/lib/utils";
 
 const WEEK_CHOICES = [4, 12, 26, 52];
@@ -44,7 +45,7 @@ export function RotationGenerator({
   const [from, setFromRaw] = useState(start);
   const [to, setToRaw] = useState(addDays(start, 12 * 7 - 1));
   // The plan is stored with the range it was computed for; Apply uses exactly that range.
-  const [shown, setShown] = useState<{ plan: GenerationPlan; from: string; to: string } | null>(null);
+  const [shown, setShown] = useState<{ plan: GenerationPreview; from: string; to: string } | null>(null);
   const plan = shown?.plan ?? null;
   const setFrom = (value: string) => {
     setFromRaw(value);
@@ -60,8 +61,11 @@ export function RotationGenerator({
   const save = useSaveRotation();
   const unlock = useRemoveSlotLock();
 
+  // [fork] SPEC 12.49: rows show the list label, the warning sentence the plain name
   const names = useMemo(() => new Map(calendar.members.map((m) => [m.id, m.name ?? m.id])), [calendar.members]);
-  const name = (id: string) => names.get(id) ?? id;
+  const labels = useMemo(() => new Map(calendar.members.map((m) => [m.id, personLabel(m) || m.id])), [calendar.members]);
+  const plainName = (id: string) => names.get(id) ?? id;
+  const name = (id: string) => labels.get(id) ?? id;
   const day = (date: string) => formatLongDate(parseLocalDate(date), locale, { year: true, month: "short" });
 
   const onError = (error: unknown) => {
@@ -162,9 +166,17 @@ export function RotationGenerator({
         <p className="text-sm text-amber-600">{t("rotation.generator.overwriteNotice", { count: overwritten })}</p>
       )}
 
-      {plan && plan.warnings.length > 0 && (
+      {plan && (plan.warnings.length > 0 || plan.bannedMembers.length > 0) && (
         <div className="space-y-2 rounded-[9px] border border-amber-500/40 p-3">
           <h3 className="text-sm font-medium">{t("rotation.generator.warnings")}</h3>
+          {/* [fork] SPEC 12.50: banned Teilnehmer still get Plätze and Outlook invitations */}
+          {plan.bannedMembers.map((b) => (
+            <p key={`banned-${b.userId}`} className="text-sm">
+              {b.until
+                ? t("rotation.generator.bannedUntil", { user: plainName(b.userId), date: day(b.until) })
+                : t("rotation.generator.banned", { user: plainName(b.userId) })}
+            </p>
+          ))}
           {plan.warnings.map((w) => (
             <div
               key={/* [fork] understaffed may have no shiftId */ `${w.kind}-${w.date}-${w.shiftId ?? ""}-${w.kind === "lockedNonMember" ? w.userId : ""}`}
@@ -173,7 +185,7 @@ export function RotationGenerator({
               <span className="flex-1">
                 {t(`rotation.generator.warning.${w.kind}`, {
                   date: day(w.date),
-                  user: w.kind === "lockedNonMember" ? name(w.userId) : "",
+                  user: w.kind === "lockedNonMember" ? plainName(w.userId) : "",
                   count: "userIds" in w ? w.userIds.length : 0,
                   filled: w.kind === "understaffed" ? w.filled : 0, // [fork] Urlaub
                   capacity: w.kind === "understaffed" ? w.capacity : 0, // [fork] Urlaub

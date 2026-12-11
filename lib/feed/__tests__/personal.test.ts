@@ -9,6 +9,7 @@ import { reconcileRotation } from "@/lib/dayoff/service";
 import { rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema";
 import { acceptOffer, createOffer } from "@/lib/swap/service";
+import { setNames } from "@/lib/people/service";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 
 let s: Awaited<ReturnType<typeof seedDuties>>;
@@ -74,7 +75,7 @@ describe("buildPersonalFeed", () => {
   });
 
   it("titles each own duty with the Eintragsvorlage and keeps the real times", async () => {
-    db.update(rotations).set({ entryTitle: "{Vorname} hat {Dienst}" }).where(eq(rotations.id, s.rotation.id)).run();
+    db.update(rotations).set({ entryTitle: "{Nickname} hat {Dienst}" }).where(eq(rotations.id, s.rotation.id)).run();
     const ics = await buildPersonalFeed(s.m0, now);
     const first = db.select({ name: user.name }).from(user).where(eq(user.id, s.m0)).get()!.name!.split(" ")[0];
     expect(ics).toContain(`SUMMARY:${first} hat Samstagsdienst`);
@@ -99,6 +100,19 @@ describe("buildPersonalFeed", () => {
     db.transaction((tx) => reconcileRotation(tx, s.rotation.id, now));
     db.update(dayOffs).set({ shiftId: null }).where(and(eq(dayOffs.userId, s.m0), eq(dayOffs.dutyDate, "2026-11-07"))).run();
     expect((await loadPersonalDayOffs(s.m0, now)).map((d) => d.date)).toEqual(["2026-12-14"]);
+  });
+
+  it("[fork] SPEC 12.49: titles duty, Dienstfrei and vacation by the nickname, partners by full name", async () => {
+    db.update(rotations).set({ dayOffEnabled: true }).where(eq(rotations.id, s.rotation.id)).run();
+    db.transaction((tx) => reconcileRotation(tx, s.rotation.id, now));
+    db.insert(vacations).values({ userId: s.m0, startDate: "2026-12-07", endDate: "2026-12-11", status: "approved", requestedBy: s.m0 }).run();
+    setNames(s.m0, { firstName: "Thomas", lastName: "Maier", nickname: "Tom" });
+    setNames(s.m1, { firstName: "Petra", lastName: "Gruber", nickname: null });
+    const ics = await buildPersonalFeed(s.m0, now);
+    expect(ics).toContain("SUMMARY:Tom Dienst");
+    expect(ics).toContain("SUMMARY:Tom dienstfrei");
+    expect(ics).toContain("SUMMARY:Tom Urlaub");
+    expect(ics).toContain("Mit: Petra Gruber");
   });
 
   it("[fork] lists approved vacations as one multi-day event", async () => {

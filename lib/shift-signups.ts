@@ -3,6 +3,13 @@ import { shifts, shiftSignups } from "@/lib/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { getShiftSignupPermission, canViewCalendar } from "@/lib/auth/permissions";
 import type { CalendarMember, ShiftSignupUser } from "@/lib/types";
+import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
+
+/** [fork] SPEC 12.49: fork tables are not in the relational API (ADR 0002), so names are merged in after the query. */
+function namesMerger(userIds: string[]) {
+  const names = loadNames(userIds);
+  return (u: { id: string }) => ({ firstName: names.get(u.id)?.firstName ?? null, nickname: names.get(u.id)?.nickname ?? null });
+}
 
 export type AddShiftSignupResult =
   | { ok: true }
@@ -40,7 +47,8 @@ export async function getShiftSignupUsers(
     },
     orderBy: (signups, { asc }) => [asc(signups.createdAt)],
   });
-  return rows.map((row) => row.user);
+  const withNames = namesMerger(rows.map((row) => row.user.id)); // [fork] SPEC 12.49
+  return rows.map((row) => ({ ...row.user, ...withNames(row.user) }));
 }
 
 /** Whether requestingUserId may add/remove targetUserId's signup, given a resolved signup permission. */
@@ -130,10 +138,11 @@ export async function withSignups<T extends { id: string }>(
     orderBy: (signups, { asc }) => [asc(signups.createdAt)],
   });
 
+  const withNames = namesMerger(rows.map((row) => row.user.id)); // [fork] SPEC 12.49
   const byShiftId = new Map<string, CalendarMember[]>();
   for (const row of rows) {
     const list = byShiftId.get(row.shiftId) ?? [];
-    list.push(row.user);
+    list.push({ ...row.user, ...withNames(row.user) });
     byShiftId.set(row.shiftId, list);
   }
 

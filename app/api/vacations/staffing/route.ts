@@ -15,6 +15,7 @@ export async function POST(request: NextRequest) {
     const body = await readJson(request);
     const parsed = parseRangeBody(body);
     if (!parsed.ok) return vacationError("invalid");
+    if (parsed.value.startTime) return NextResponse.json({ gaps: [] }); // [fork] SPEC 12.46: timed absences leave no gap
     const raw = (body as { userId?: unknown }).userId;
     const userId = typeof raw === "string" && raw !== "" ? raw : session.userId;
     if (userId !== session.userId) {

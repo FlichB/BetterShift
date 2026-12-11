@@ -8,6 +8,8 @@ export class FakeGraph implements GraphClient {
   mails: MailInput[] = [];
   transactionIds: string[] = [];
   failures: Error[] = [];
+  /** Comment of each successful cancel, by event id. */
+  cancelComments = new Map<string, string>();
   /** The next create stores the event but its response is lost (throws afterwards). */
   loseNextCreateResponse = false;
   private txIds = new Map<string, string>();
@@ -51,11 +53,12 @@ export class FakeGraph implements GraphClient {
     this.store(id, input);
   }
 
-  async cancelEvent(id: string) {
+  async cancelEvent(id: string, comment: string) {
     this.step(`cancel:${id}`);
     const event = this.events.get(id);
     if (!event) throw new GraphError(404, "404 ErrorItemNotFound");
     this.events.set(id, { ...event, isCancelled: true });
+    this.cancelComments.set(id, comment);
   }
 
   async deleteEvent(id: string) {

@@ -56,6 +56,9 @@ export const queryKeys = {
       lists: ["admin", "users", "list"] as const,
       list: (params: object) => ["admin", "users", "list", params] as const,
       detail: (userId: string) => ["admin", "users", "detail", userId] as const,
+      // [fork] SPEC 12.49: other users with the same call name
+      sameCallName: (call: string, excludeId: string | null) =>
+        ["admin", "users", "call-name", call, excludeId] as const,
     },
     calendars: {
       all: ["admin", "calendars"] as const,
@@ -90,6 +93,13 @@ export const queryKeys = {
   },
   subscriptions: {
     all: ["subscriptions"] as const,
+  },
+
+  // [fork] SPEC 12.49: the signed-in user's own first name, last name and nickname
+  people: {
+    mine: (userId: string) => ["people", "mine", userId] as const,
+    // [fork] SPEC 12.50: rotations and calendars that block deleting the own account
+    removalBlockers: (userId: string) => ["people", "removal-blockers", userId] as const,
   },
 
   // Per-account preferences

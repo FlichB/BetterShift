@@ -7,7 +7,8 @@ import { Field, inputClass } from "@/components/form-kit";
 import { AdminFormPanel } from "@/components/admin/admin-form-panel";
 import { RoleSelect } from "@/components/admin/role-select";
 import { PasswordFieldsGroup, usePasswordFields } from "@/components/admin/password-fields";
-import { useAdminUserActions } from "@/hooks/useAdminUsers";
+import { useAdminUserActions, useSameCallNameHint } from "@/hooks/useAdminUsers";
+import { NICKNAME_MAX, NAME_MAX, validateNames } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { useIsSuperAdmin } from "@/hooks/useAdminAccess";
 
 interface UserCreateSheetProps {
@@ -21,16 +22,23 @@ export function UserCreateSheet({ open, onOpenChange }: UserCreateSheetProps) {
   const isSuperAdmin = useIsSuperAdmin();
   const passwordFields = usePasswordFields();
 
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("user");
 
+  const sameCallName = useSameCallNameHint(nickname, firstName, null);
   const isValid =
-    name.trim().length > 0 && email.trim().length > 0 && passwordFields.isValid;
-  const hasChanges = !!(name || email || passwordFields.password || passwordFields.confirmPassword);
+    validateNames({ firstName, lastName, nickname }).ok &&
+    email.trim().length > 0 &&
+    passwordFields.isValid;
+  const hasChanges = !!(firstName || lastName || nickname || email || passwordFields.password || passwordFields.confirmPassword);
 
   const reset = () => {
-    setName("");
+    setFirstName("");
+    setLastName("");
+    setNickname("");
     setEmail("");
     setRole("user");
     passwordFields.reset();
@@ -39,7 +47,9 @@ export function UserCreateSheet({ open, onOpenChange }: UserCreateSheetProps) {
   const handleSave = async () => {
     if (!isValid) return;
     const success = await createUser({
-      name,
+      firstName,
+      lastName,
+      nickname: nickname || null,
       email,
       password: passwordFields.password,
       role: isSuperAdmin ? role : undefined,
@@ -65,12 +75,37 @@ export function UserCreateSheet({ open, onOpenChange }: UserCreateSheetProps) {
       saveLabel={t("common.create")}
       hasUnsavedChanges={hasChanges}
     >
-      <Field label={t("common.labels.name")} htmlFor="admin-create-user-name">
+      <Field label={t("common.labels.firstName")} htmlFor="admin-create-user-first-name">
         <Input
-          id="admin-create-user-name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t("admin.namePlaceholder")}
+          id="admin-create-user-first-name"
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          maxLength={NAME_MAX}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field label={t("common.labels.lastName")} htmlFor="admin-create-user-last-name">
+        <Input
+          id="admin-create-user-last-name"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          maxLength={NAME_MAX}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field
+        label={t("common.labels.nickname")}
+        htmlFor="admin-create-user-nickname"
+        optional
+        hint={sameCallName}
+      >
+        <Input
+          id="admin-create-user-nickname"
+          value={nickname}
+          onChange={(e) => setNickname(e.target.value)}
+          maxLength={NICKNAME_MAX}
           className={inputClass}
         />
       </Field>

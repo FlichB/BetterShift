@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { ToggleRow } from "@/components/form-kit";
+import { OutlookHorizonFields } from "@/components/rotation/outlook-horizon"; // [fork] SPEC 12.47
 import { useOutlookStatus, useOutlookSyncNow, useSetOutlookEnabled } from "@/hooks/useRotationOutlook";
 import { RotationApiError } from "@/hooks/useRotations";
 import { parseLocalDate } from "@/lib/date-utils";
@@ -32,6 +33,7 @@ export function OutlookPanel({ rotationId }: { rotationId: string }) {
   const onError = (error: unknown) => {
     if (error instanceof RotationApiError && error.status === 429) toast.error(t("rotation.outlook.errors.rateLimited"));
     else if (error instanceof RotationApiError && error.code === "outlookNotConfigured") toast.error(t("rotation.outlook.errors.outlookNotConfigured"));
+    else if (error instanceof RotationApiError && error.code === "outlookDisabled") toast.error(t("rotation.outlook.errors.outlookDisabled"));
     else toast.error(t("rotation.outlook.errors.generic"));
   };
   const toggle = (next: boolean) => {
@@ -49,10 +51,25 @@ export function OutlookPanel({ rotationId }: { rotationId: string }) {
         onCheckedChange={toggle}
         disabled={(!data.configured && !data.enabled) || setEnabled.isPending}
       />
+      {data.configured && (
+        <OutlookHorizonFields
+          rotationId={rotationId}
+          months={data.horizonMonths}
+          cadence={data.horizonCadence}
+          disabled={!data.enabled}
+          onError={onError}
+        />
+      )}
       {data.enabled && data.configured && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[13px] text-fg-secondary">
             {t("rotation.outlook.status", { synced: data.synced, total: data.total })}
+            {data.horizonEnd && (
+              <>
+                {" · "}
+                {t("rotation.outlook.sentUntil", { date: format(parseLocalDate(data.horizonEnd), "P", { locale: dateLocale }) })}
+              </>
+            )}
             {data.failed > 0 && (
               <>
                 {" · "}

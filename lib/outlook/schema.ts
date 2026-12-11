@@ -15,7 +15,8 @@ export const outlookEvents = sqliteTable(
     eventKey: text("event_key").primaryKey(),
     shiftId: text("shift_id").notNull(),
     userId: text("user_id"),
-    rotationId: text("rotation_id").notNull(),
+    // null for an Urlaub event (SPEC 12.45), which belongs to no rotation.
+    rotationId: text("rotation_id"),
     eventId: text("event_id"),
     icalUid: text("ical_uid"),
     // Graph transactionId of a create in flight, reused on retry so a lost response never duplicates an event.

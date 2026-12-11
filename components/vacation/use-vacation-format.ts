@@ -19,6 +19,13 @@ export function useVacationFormat() {
     short: (date: string) => format(parseLocalDate(date), "dd.MM.", { locale: dateLocale }),
     /** "Mo, 07.12.2026 – Fr, 11.12.2026"; a single day shows once. */
     formatRange: (start: string, end: string) => (start === end ? day(start) : `${day(start)} – ${day(end)}`),
+    /** SPEC 12.46: "Mi, 13.01.2027, 08:00–10:00" for a timed absence, the date range otherwise. */
+    formatSpan: (v: { startDate: string; endDate: string; startTime: string | null; endTime: string | null }) =>
+      v.startTime && v.endTime
+        ? `${day(v.startDate)}, ${v.startTime}–${v.endTime}`
+        : v.startDate === v.endDate
+          ? day(v.startDate)
+          : `${day(v.startDate)} – ${day(v.endDate)}`,
     statusLabel: (status: VacationStatus) => {
       switch (status) {
         case "pending":

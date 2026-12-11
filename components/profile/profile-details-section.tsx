@@ -13,27 +13,37 @@ import {
   ConnectedAccountList,
   type ConnectedAccount,
 } from "@/components/profile/connected-accounts";
+import { useMyNames } from "@/hooks/useMyNames";
 import type { ProfileForm } from "@/hooks/useProfileForm";
 import { cn, getUserInitials } from "@/lib/utils";
 
 const readOnlyInput = "read-only:bg-surface-panel read-only:text-fg-secondary";
 
 /**
- * Screen 11b. Only accounts with password auth may edit name, e-mail and
- * avatar; OAuth users see their provider's data read-only.
+ * Screen 11b. Only accounts with password auth may edit e-mail and avatar;
+ * OAuth users see their provider's data read-only. [fork] SPEC 12.49: the
+ * names are read-only for everyone, administrators change them.
  */
 export function ProfileDetailsSection({
   form,
   canEdit,
   accounts,
+  userId,
 }: {
   form: ProfileForm;
   canEdit: boolean;
   accounts: ConnectedAccount[];
+  userId: string;
 }) {
   const t = useTranslations();
   const fileInput = useRef<HTMLInputElement>(null);
   const busy = form.isSaving || form.isUploadingAvatar;
+  const { data: names } = useMyNames(userId);
+  const nameRows = [
+    { id: "profile-first-name", label: t("common.labels.firstName"), value: names?.firstName },
+    { id: "profile-last-name", label: t("common.labels.lastName"), value: names?.lastName },
+    { id: "profile-nickname", label: t("common.labels.nickname"), value: names?.nickname },
+  ];
 
   return (
     <form
@@ -97,18 +107,17 @@ export function ProfileDetailsSection({
             )}
           </div>
 
-          <Field label={t("common.labels.name")} htmlFor="profile-name">
-            <Input
-              id="profile-name"
-              value={form.name}
-              onChange={(e) => form.setName(e.target.value)}
-              readOnly={!canEdit}
-              disabled={busy}
-              autoComplete="name"
-              required
-              className={cn(inputClass, readOnlyInput)}
-            />
-          </Field>
+          {nameRows.map((row) => (
+            <Field key={row.id} label={row.label} htmlFor={row.id}>
+              <Input
+                id={row.id}
+                value={row.value || "–"}
+                readOnly
+                className={cn(inputClass, readOnlyInput)}
+              />
+            </Field>
+          ))}
+          <InfoNote icon={Info}>{t("profile.namesByAdmin")}</InfoNote>
           <Field label={t("common.labels.email")} htmlFor="profile-email">
             <Input
               id="profile-email"

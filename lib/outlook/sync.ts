@@ -9,13 +9,15 @@ import { formatDateToLocal } from "@/lib/date-utils";
 import type { OutlookSyncFailedMetadata } from "@/lib/outlook/audit";
 import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
-import { desiredDayOffEvent, desiredEvents, desiredVacationEvent, dutyStartsAt, fingerprint, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
+import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
+import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, dutyStartsAt, fingerprint, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
+import { isWithinHorizon } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
 import { GraphError, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
 import { outlookEvents, type OutlookEvent } from "@/lib/outlook/schema";
 import { hasStarted } from "@/lib/rotation/dates";
-import { rotationDuties, rotationMembers, rotations } from "@/lib/rotation/schema"; // [fork] rotationMembers
+import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
-import { vacationTitle } from "@/lib/vacation/title"; // [fork]
+import { absenceTitle, vacationTitle } from "@/lib/vacation/title"; // [fork]
 
 export const MAX_CALLS_PER_RUN = 50;
 const BACKOFF_MINUTES = [1, 5, 15, 60];
@@ -31,6 +33,8 @@ export type SyncFailure = OutlookSyncFailedMetadata;
 export interface SyncOptions {
   renderBody: (event: DesiredEvent) => string;
   cancelComment: string;
+  /** [fork] SPEC 12.47: text for an event that only left the Outlook horizon; falls back to cancelComment. */
+  horizonCancelComment?: (months: number) => string;
   rotationId?: string;
   limit?: number;
 }
@@ -45,12 +49,16 @@ export interface SyncResult {
 }
 
 type UpsertJob = { kind: "upsert"; place: PlaceEvent; fp: string; row: OutlookEvent | undefined };
-type CancelJob = { kind: "cancel"; row: OutlookEvent };
+type CancelJob = { kind: "cancel"; row: OutlookEvent; horizonMonths: number | null }; // [fork] SPEC 12.47
 type Job = UpsertJob | CancelJob;
 
-/** Not-yet-begun duties of Outlook-enabled rotations with their holders' addresses. */
-export function loadDesiredDuties(now: Date, rotationId?: string): DutyForSync[] {
+/** [fork] SPEC 12.47: event keys left out only because they lie beyond their rotation's Outlook horizon → that rotation's months. */
+export type HorizonSkips = Map<string, number>;
+
+/** Not-yet-begun duties of Outlook-enabled rotations up to each rotation's horizon (SPEC 12.47), with their holders' addresses. */
+export function loadDesiredDuties(now: Date, rotationId?: string, skipped?: HorizonSkips): DutyForSync[] {
   const enabled = eq(rotations.outlookEnabled, true);
+  const today = formatDateToLocal(now); // [fork] SPEC 12.47
   const rows = db
     .select({
       shiftId: rotationDuties.shiftId,
@@ -62,6 +70,8 @@ export function loadDesiredDuties(now: Date, rotationId?: string): DutyForSync[]
       isAllDay: shifts.isAllDay,
       title: shifts.title,
       entryTitle: rotations.entryTitle,
+      horizonMonths: rotations.outlookHorizonMonths, // [fork] SPEC 12.47
+      horizonCadence: rotations.outlookHorizonCadence,
     })
     .from(rotationDuties)
     .innerJoin(rotations, eq(rotations.id, rotationDuties.rotationId))
@@ -74,20 +84,28 @@ export function loadDesiredDuties(now: Date, rotationId?: string): DutyForSync[]
   if (rows.length === 0) return [];
 
   const holders = db
-    .select({ shiftId: shiftSignups.shiftId, userId: shiftSignups.userId, email: user.email, name: user.name })
+    .select({ shiftId: shiftSignups.shiftId, userId: shiftSignups.userId, email: user.email, name: user.name, firstName: userNames.firstName, nickname: userNames.nickname })
     .from(shiftSignups)
     .innerJoin(user, eq(user.id, shiftSignups.userId))
+    .leftJoin(userNames, eq(userNames.userId, user.id)) // [fork] SPEC 12.49
     .where(inArray(shiftSignups.shiftId, rows.map((r) => r.shiftId)))
     .all();
-  return rows.map((r) => ({
-    ...r,
-    isAllDay: Boolean(r.isAllDay),
-    holders: holders.filter((h) => h.shiftId === r.shiftId).map(({ userId, email, name }) => ({ userId, email, name })),
-  }));
+  const result: DutyForSync[] = [];
+  for (const { horizonMonths, horizonCadence, ...r } of rows) {
+    const duty: DutyForSync = {
+      ...r,
+      isAllDay: Boolean(r.isAllDay),
+      holders: holders.filter((h) => h.shiftId === r.shiftId).map(({ userId, email, name, firstName, nickname }) => ({ userId, email, name, firstName, nickname })),
+    };
+    if (isWithinHorizon(duty.date, today, horizonMonths, horizonCadence)) result.push(duty);
+    // [fork] SPEC 12.47: Platz and Schließeintrag keys, so their cancellation can say when they come back.
+    else if (skipped && horizonMonths !== null) for (const place of desiredEvents(duty)) skipped.set(place.key, horizonMonths);
+  }
+  return result;
 }
 
-/** [fork] Dated, not yet begun Dienstfreie of Outlook-enabled rotations (undated rows are not desired, so their events get cancelled). */
-export function loadDesiredDayOffs(now: Date, rotationId?: string): PlaceEvent[] {
+/** [fork] Dated, not yet begun Dienstfreie of Outlook-enabled rotations up to the horizon (undated rows are not desired, so their events get cancelled). */
+export function loadDesiredDayOffs(now: Date, rotationId?: string, skipped?: HorizonSkips): PlaceEvent[] {
   const today = formatDateToLocal(now);
   const enabled = and(eq(rotations.outlookEnabled, true), eq(rotations.dayOffEnabled, true));
   const rows = db
@@ -102,19 +120,31 @@ export function loadDesiredDayOffs(now: Date, rotationId?: string): PlaceEvent[]
       dutyTitle: shifts.title,
       email: user.email,
       name: user.name,
+      firstName: userNames.firstName, // [fork] SPEC 12.49
+      nickname: userNames.nickname,
+      horizonMonths: rotations.outlookHorizonMonths, // [fork] SPEC 12.47
+      horizonCadence: rotations.outlookHorizonCadence,
     })
     .from(dayOffs)
     .innerJoin(rotations, eq(rotations.id, dayOffs.rotationId))
     .innerJoin(user, eq(user.id, dayOffs.userId))
+    .leftJoin(userNames, eq(userNames.userId, user.id))
     .leftJoin(shifts, eq(shifts.id, dayOffs.shiftId))
     .where(rotationId ? and(enabled, eq(rotations.id, rotationId)) : enabled)
-    .all();
-  return rows
+    .all()
     .filter((r) => r.shiftId && r.date && r.date > today && ["standard", "moved", "agreed"].includes(r.status) && r.email?.trim())
-    .sort((a, b) => a.date!.localeCompare(b.date!))
-    .map((r) => {
-      const holder = { userId: r.userId, email: r.email, name: r.name };
-      return desiredDayOffEvent({
+    .sort((a, b) => a.date!.localeCompare(b.date!));
+
+  const result: PlaceEvent[] = [];
+  for (const r of rows) {
+    // [fork] SPEC 12.47: a Dienstfrei counts by its own date.
+    if (!isWithinHorizon(r.date!, today, r.horizonMonths, r.horizonCadence)) {
+      if (skipped && r.horizonMonths !== null) skipped.set(dayOffKey(r.id, r.userId), r.horizonMonths);
+      continue;
+    }
+    const holder = { userId: r.userId, email: r.email, name: r.name, firstName: r.firstName, nickname: r.nickname };
+    result.push(
+      desiredDayOffEvent({
         id: r.id,
         shiftId: r.shiftId!,
         rotationId: r.rotationId,
@@ -122,45 +152,43 @@ export function loadDesiredDayOffs(now: Date, rotationId?: string): PlaceEvent[]
         date: r.date!,
         title: entryTitle(r.template, holder, r.dutyTitle ?? ""),
         holder,
-      });
-    });
+      })
+    );
+  }
+  return result;
 }
 
-/** [fork] Urlaub: approved vacations of Teilnehmer of Outlook-enabled rotations up to their last day (a running one can still change its end); one event each. */
+/** [fork] Urlaub (SPEC 12.45): approved vacations of everyone with an email up to their last day, one event each; they belong to no rotation. */
 export function loadDesiredVacations(now: Date, rotationId?: string): PlaceEvent[] {
+  if (rotationId) return [];
   const today = formatDateToLocal(now);
-  const owners = db
-    .select({ userId: rotationMembers.userId, rotationId: rotations.id, name: rotations.name })
-    .from(rotationMembers)
-    .innerJoin(rotations, eq(rotations.id, rotationMembers.rotationId))
-    .where(eq(rotations.outlookEnabled, true))
-    .all()
-    .sort((a, b) => a.name.localeCompare(b.name) || a.rotationId.localeCompare(b.rotationId));
-  // A person belongs to their first Outlook-enabled rotation by name.
-  const rotationOf = new Map<string, string>();
-  for (const o of owners) if (!rotationOf.has(o.userId)) rotationOf.set(o.userId, o.rotationId);
-  const rows = db
-    .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, email: user.email, name: user.name })
+  return db
+    .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime, email: user.email, name: user.name, firstName: userNames.firstName, nickname: userNames.nickname })
     .from(vacations)
     .innerJoin(user, eq(user.id, vacations.userId))
+    .leftJoin(userNames, eq(userNames.userId, user.id)) // [fork] SPEC 12.49
     .where(and(eq(vacations.status, "approved"), gte(vacations.endDate, today)))
-    .all();
-  return rows
-    .filter((r) => rotationOf.has(r.userId) && r.email?.trim() && (!rotationId || rotationOf.get(r.userId) === rotationId))
+    .all()
+    .filter((r) => r.email?.trim())
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
     .map((r) => {
-      const holder = { userId: r.userId, email: r.email, name: r.name };
-      return desiredVacationEvent({ id: r.id, rotationId: rotationOf.get(r.userId)!, userId: r.userId, startDate: r.startDate, endDate: r.endDate, title: vacationTitle(holder), holder });
+      const holder = { userId: r.userId, email: r.email, name: r.name, firstName: r.firstName, nickname: r.nickname };
+      return desiredVacationEvent({ id: r.id, userId: r.userId, startDate: r.startDate, endDate: r.endDate, startTime: r.startTime, endTime: r.endTime, title: r.startTime ? absenceTitle(holder) : vacationTitle(holder), holder });
     });
 }
 
-/** Every office@ event the enabled rotations want, nearest first. */
-export function loadDesiredPlaces(now: Date, rotationId?: string): PlaceEvent[] {
+/** Every office@ event the enabled rotations want up to their horizon plus every approved vacation (SPEC 12.45), nearest first. */
+export function loadDesiredPlaces(now: Date, rotationId?: string, skipped?: HorizonSkips): PlaceEvent[] {
   return [
-    ...loadDesiredDuties(now, rotationId).flatMap(desiredEvents),
-    ...loadDesiredDayOffs(now, rotationId), // [fork] Dienstfreie
-    ...loadDesiredVacations(now, rotationId), // [fork] Urlaub
+    ...loadDesiredDuties(now, rotationId, skipped).flatMap(desiredEvents),
+    ...loadDesiredDayOffs(now, rotationId, skipped), // [fork] Dienstfreie
+    ...loadDesiredVacations(now, rotationId), // [fork] Urlaub, never limited by the horizon (SPEC 12.47)
   ];
+}
+
+/** [fork] SPEC 12.47: an event that only left the horizon says when it comes back. */
+function cancelCommentFor(job: CancelJob, options: SyncOptions): string {
+  return job.horizonMonths !== null && options.horizonCancelComment ? options.horizonCancelComment(job.horizonMonths) : options.cancelComment;
 }
 
 function markSynced(key: string, values: Partial<OutlookEvent>, now: Date): void {
@@ -247,7 +275,8 @@ function recordFailure(job: Job, error: unknown, now: Date): SyncFailure | null 
 
 export async function syncOutlook(client: GraphClient, now: Date, options: SyncOptions): Promise<SyncResult> {
   const result: SyncResult = { created: 0, updated: 0, cancelled: 0, failures: [], authError: null, remaining: 0 };
-  const places = loadDesiredPlaces(now, options.rotationId);
+  const skipped: HorizonSkips = new Map(); // [fork] SPEC 12.47
+  const places = loadDesiredPlaces(now, options.rotationId, skipped);
   const rows = new Map(
     db
       .select()
@@ -263,13 +292,13 @@ export async function syncOutlook(client: GraphClient, now: Date, options: SyncO
     desiredKeys.add(place.key);
     const fp = fingerprint(place.event);
     const row = rows.get(place.key);
-    if (row?.state === "active" && row.eventId && row.fingerprint === fp) continue;
+    if (row?.state === "active" && row.eventId && !row.lastError && row.fingerprint === fp) continue; // [fork] a stale error is cleared by the upsert
     jobs.push({ kind: "upsert", place, fp, row });
   }
   for (const row of rows.values()) {
     if (row.state !== "active" || desiredKeys.has(row.eventKey)) continue;
     if (row.startsAt.getTime() <= now.getTime()) continue; // begun duties are never touched
-    jobs.push({ kind: "cancel", row });
+    jobs.push({ kind: "cancel", row, horizonMonths: skipped.get(row.eventKey) ?? null });
   }
 
   const due = jobs.filter((job) => !job.row?.nextAttemptAt || job.row.nextAttemptAt.getTime() <= now.getTime());
@@ -279,7 +308,7 @@ export async function syncOutlook(client: GraphClient, now: Date, options: SyncO
   for (const job of due.slice(0, limit)) {
     try {
       if (job.kind === "upsert") await upsert(client, job, now, options.renderBody, result);
-      else await cancel(client, job.row, now, options.cancelComment, result);
+      else await cancel(client, job.row, now, cancelCommentFor(job, options), result);
     } catch (error) {
       if (error instanceof GraphError && error.isAuth) {
         result.authError = error.message;

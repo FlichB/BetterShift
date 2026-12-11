@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/lib/db";
 import { auditLogs } from "@/lib/db/schema";
 import { GraphError } from "@/lib/outlook/graph-client";
-import { isFullRunDue, outlookWorker } from "@/lib/outlook/worker";
+import { getMailTranslator } from "@/lib/notify/translator";
+import { isFullRunDue, outlookWorker, syncTexts } from "@/lib/outlook/worker";
 import { rotations } from "@/lib/rotation/schema";
 import { seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { FakeGraph } from "@/tests/helpers/fake-graph";
@@ -63,5 +64,17 @@ describe("outlookWorker", () => {
     expect(graph.calls).toEqual(callsBefore);
     expect(authRows()).toHaveLength(1);
     expect(vi.getTimerCount()).toBe(1); // the kick timer fired; only the interval is left
+  });
+});
+
+describe("syncTexts", () => {
+  it("names the horizon in the cancel text of an event beyond it (SPEC 12.47)", async () => {
+    const { t } = await getMailTranslator();
+    const texts = syncTexts(t, "https://bettershift.example");
+    expect(texts.horizonCancelComment!(1)).toBe(
+      "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als 1 Monat entfernt ist. Bis dahin findest du ihn im BetterShift-Kalender und im Kalender-Feed."
+    );
+    expect(texts.horizonCancelComment!(3)).toContain("weniger als 3 Monate entfernt");
+    expect(texts.cancelComment).toBe("Dieser Termin entfällt für dich – der Platz wurde getauscht, umbesetzt oder der Dienst gestrichen.");
   });
 });

@@ -120,6 +120,48 @@
       "when": 1793276803219,
       "tag": "0016_external_sync_windows",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796829901731,
+      "tag": "0017_shiny_bloodstorm",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796830660860,
+      "tag": "0018_classy_rage",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796835666453,
+      "tag": "0019_cynical_luckman",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796900359919,
+      "tag": "0020_narrow_miss_america",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796906120155,
+      "tag": "0021_mixed_quicksilver",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1796986628016,
+      "tag": "0022_bitter_sersi",
+      "breakpoints": true
     }
   ]
 }

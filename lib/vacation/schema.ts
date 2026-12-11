@@ -1,7 +1,7 @@
 // [fork] Urlaub tables (SPEC 12.43, design §2). Migrated through the fork track (drizzle/fork).
 import { sql } from "drizzle-orm";
 import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import { user } from "@/lib/db/schema";
+import { calendars, user } from "@/lib/db/schema";
 import type { NotificationStatus } from "@/lib/notify/schema";
 import type { ChangeKind, ChangeStatus, VacationNotificationKind, VacationStatus } from "@/lib/vacation/types";
 
@@ -17,6 +17,9 @@ export const vacations = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     startDate: text("start_date").notNull(),
     endDate: text("end_date").notNull(),
+    // [fork] SPEC 12.46: both null = whole days; otherwise one day from startTime to endTime (HH:MM).
+    startTime: text("start_time"),
+    endTime: text("end_time"),
     note: text("note"),
     status: text("status").$type<VacationStatus>().notNull(),
     requestedBy: text("requested_by").references(() => user.id, { onDelete: "set null" }),
@@ -46,6 +49,9 @@ export const vacationChanges = sqliteTable(
     kind: text("kind").$type<ChangeKind>().notNull(),
     startDate: text("start_date"),
     endDate: text("end_date"),
+    // [fork] SPEC 12.46: both null = whole days; otherwise one day from startTime to endTime (HH:MM).
+    startTime: text("start_time"),
+    endTime: text("end_time"),
     note: text("note"),
     status: text("status").$type<ChangeStatus>().notNull(),
     requestedBy: text("requested_by").references(() => user.id, { onDelete: "set null" }),
@@ -89,6 +95,14 @@ export const vacationOutbox = sqliteTable(
   },
   (table) => [index("vacation_outbox_due_idx").on(table.status, table.nextAttemptAt)]
 );
+
+/** [fork] SPEC 12.45: Urlaub switched on for a calendar. Calendars with a rotation have Urlaub without a row. */
+export const calendarVacationSettings = sqliteTable("calendar_vacation_settings", {
+  calendarId: text("calendar_id")
+    .primaryKey()
+    .references(() => calendars.id, { onDelete: "cascade" }),
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+});
 
 export type Vacation = typeof vacations.$inferSelect;
 export type VacationChange = typeof vacationChanges.$inferSelect;

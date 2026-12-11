@@ -78,8 +78,12 @@ _Avoid_: Fixiert, locked Shift
 Ein Teilnehmer hätte zur selben Zeit Plätze in zwei Diensten (derselben oder einer anderen Rotation).
 _Avoid_: Konflikt, Überschneidung
 
+**Rufname**:
+Der Name, der in Titeln steht: der Nickname, sonst der Vorname. Platzhalter `{Nickname}` in der Eintragsvorlage; `{Name}` ist der volle Name aus Vor- und Nachname. Namen und Nickname ändern nur Admins.
+_Avoid_: Spitzname, Anzeigename
+
 **Eintragsvorlage**:
-Der Text je Rotation, aus dem für jeden Platz der angezeigte Titel entsteht, z. B. „{Vorname} Dienst" → „Günther Dienst".
+Der Text je Rotation, aus dem für jeden Platz der angezeigte Titel entsteht, z. B. „{Nickname} Dienst" → „Günther Dienst".
 _Avoid_: Titelformat, Muster
 
 ## Tausch

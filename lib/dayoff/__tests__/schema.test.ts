@@ -29,7 +29,7 @@ describe("dayoff schema", () => {
   it("defaults the rotation settings", async () => {
     const s = await seedDuties();
     const r = db.select().from(rotations).where(eq(rotations.id, s.rotation.id)).get()!;
-    expect(r).toMatchObject({ dayOffEnabled: false, dayOffTitle: "{Vorname} dienstfrei" });
+    expect(r).toMatchObject({ dayOffEnabled: false, dayOffTitle: "{Nickname} dienstfrei" });
   });
 
   it("defaults dayOffTiming to after and keptOnSwap to false", async () => {

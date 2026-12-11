@@ -11,6 +11,7 @@ import {
 } from "@/lib/shift-custom-fields";
 import type { TimeRange } from "@/lib/time-ranges";
 import { reconcileRotation, type ReconcileEvent } from "@/lib/dayoff/service"; // [fork] Dienstfrei
+import { activeBans, type BannedMember } from "@/lib/people/bans"; // [fork] SPEC 12.50
 import { logReconcileEventsLater } from "@/lib/dayoff/audit"; // [fork] Dienstfrei
 import { CLOSURE_FIELDS, resolveClosedDates } from "@/lib/rotation/closures";
 import { hasStarted } from "@/lib/rotation/dates";
@@ -290,6 +291,9 @@ function configValues(input: RotationInput) {
     dayOffTiming: input.dayOffTiming, // [fork] Dienstfrei
     yearlyFairness: input.yearlyFairness, // [fork] Jahresausgleich
     minPresent: input.minPresent, // [fork] Mindestbesetzung
+    // [fork] SPEC 12.51: left out = keep the stored value (update) or the column default (create).
+    ...(input.autoExtendEnabled !== undefined ? { autoExtendEnabled: input.autoExtendEnabled } : {}),
+    ...(input.autoExtendMonths !== undefined ? { autoExtendMonths: input.autoExtendMonths } : {}),
   };
 }
 
@@ -659,9 +663,17 @@ export async function runGeneration(
   return summary;
 }
 
-export async function previewGeneration(id: string, from: string, to: string, now: Date): Promise<GenerationPlan> {
+/** [fork] SPEC 12.50: the preview also names Teilnehmer banned right now; generation still gives them Plätze. */
+export interface GenerationPreview extends GenerationPlan {
+  bannedMembers: BannedMember[];
+}
+
+export async function previewGeneration(id: string, from: string, to: string, now: Date): Promise<GenerationPreview> {
   const prepared = await prepareGeneration(id);
-  return db.transaction((tx) => planInTx(tx, prepared, from, to, now));
+  return db.transaction((tx) => ({
+    ...planInTx(tx, prepared, from, to, now),
+    bannedMembers: activeBans(tx, loadRotation(tx, id).memberIds, now),
+  }));
 }
 
 /** [fork] Urlaub: the date of the rotation's last written entry (the bisheriges Planende). */

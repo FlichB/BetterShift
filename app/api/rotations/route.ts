@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/sessions";
 import { logUserAction } from "@/lib/audit-log";
 import { rateLimit } from "@/lib/rate-limiter";
-import { canManageRotations } from "@/lib/rotation/permissions";
+import { canAdministerRotationMembership, canManageRotations } from "@/lib/rotation/permissions";
 import { calendarNameOf, checkRotationReferences } from "@/lib/rotation/references";
 import { createRotation, listRotations } from "@/lib/rotation/service";
 import { validateRotationInput } from "@/lib/rotation/validate";
@@ -33,8 +33,14 @@ export async function POST(request: NextRequest) {
     if (!(await canManageRotations(user?.id, input.calendarId))) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
+    // [fork] SPEC 12.48: only admins create rotations.
+    if (!(await canAdministerRotationMembership(user?.id, input.calendarId))) {
+      return NextResponse.json({ error: "adminOnly" }, { status: 403 });
+    }
     const rateLimitResponse = rateLimit(request, user?.id, "bundle-mutations", input.calendarId);
     if (rateLimitResponse) return rateLimitResponse;
+    // [fork] SPEC 12.51: a new rotation has no plan end yet, so the automatic extension cannot be on.
+    if (input.autoExtendEnabled) return NextResponse.json({ error: "autoExtendNoPlan" }, { status: 400 });
 
     const referenceError = await checkRotationReferences(input, user?.id);
     if (referenceError) return NextResponse.json({ error: referenceError }, { status: 400 });
@@ -51,6 +57,7 @@ export async function POST(request: NextRequest) {
         calendarName: calendarNameOf(input.calendarId),
         memberCount: input.memberIds.length,
         perShift: input.perShift,
+        memberIds: input.memberIds, // [fork] SPEC 12.48
       },
       request,
     });

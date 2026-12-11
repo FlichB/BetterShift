@@ -145,7 +145,9 @@ function SwapsContent() {
   const hasDayOffs = (dayOffBoard.data?.mine.length ?? 0) > 0 || (dayOffBoard.data?.manageCalendarIds.length ?? 0) > 0;
   const hasVacation = Boolean(vacationBoard.data?.canRequest || vacationBoard.data?.isManager); // [fork] Teilnehmer and Verwaltung
   const hasBoard = data.calendars.length > 0 || canManage || hasDayOffs || hasVacation; // [fork] hasDayOffs, hasVacation
-  const list = tab === "forMe" ? data.forMe : tab === "mine" ? data.mine : tab === "manage" ? data.manage : []; // [fork] dayOffs
+  const hasSwaps = data.calendars.length > 0 || canManage; // [fork] SPEC 12.45: people with only Urlaub see no swap tabs
+  const shownTab: Tab = !hasSwaps && (tab === "forMe" || tab === "mine" || tab === "manage") ? (hasDayOffs ? "dayOffs" : "vacation") : tab; // [fork]
+  const list = shownTab === "forMe" ? data.forMe : shownTab === "mine" ? data.mine : shownTab === "manage" ? data.manage : []; // [fork] dayOffs
 
   return (
     <div className="min-h-screen bg-background">
@@ -185,38 +187,42 @@ function SwapsContent() {
         ) : (
           <>
             <ChoiceChips<Tab>
-              value={tab}
+              value={shownTab}
               onChange={setTab}
               label={t("swap.title")}
               options={[
-                { value: "forMe", label: `${t("swap.tabs.forMe")} (${data.forMe.length + data.pendingCounters.length})` },
-                { value: "mine", label: t("swap.tabs.mine") },
+                ...(hasSwaps
+                  ? [
+                      { value: "forMe" as const, label: `${t("swap.tabs.forMe")} (${data.forMe.length + data.pendingCounters.length})` },
+                      { value: "mine" as const, label: t("swap.tabs.mine") },
+                    ]
+                  : []), // [fork] hasSwaps
                 ...(canManage ? [{ value: "manage" as const, label: `${t("swap.tabs.manage")} (${data.manage.length})` }] : []),
-                ...(hasDayOffs || tab === "dayOffs" ? [{ value: "dayOffs" as const, label: t("dayOff.tab") }] : []), // [fork]
-                ...(hasVacation || tab === "vacation" ? [{ value: "vacation" as const, label: t("vacation.tab") }] : []), // [fork]
+                ...(hasDayOffs || shownTab === "dayOffs" ? [{ value: "dayOffs" as const, label: t("dayOff.tab") }] : []), // [fork]
+                ...(hasVacation || shownTab === "vacation" ? [{ value: "vacation" as const, label: t("vacation.tab") }] : []), // [fork]
               ]}
             />
 
             {/* [fork] Dienstfrei tab */}
-            {tab === "dayOffs" && (
+            {shownTab === "dayOffs" && (
               <DayOffsPanel board={dayOffBoard.data} isError={dayOffBoard.isError} onRetry={() => dayOffBoard.refetch()} />
             )}
-            {tab === "vacation" && <VacationsPanel />} {/* [fork] Urlaub tab */}
-            {tab !== "dayOffs" && tab !== "vacation" && list.length === 0 && !(tab === "forMe" && data.pendingCounters.length > 0) && ( // [fork] tab !== "dayOffs"/"vacation"
+            {shownTab === "vacation" && <VacationsPanel />} {/* [fork] Urlaub tab */}
+            {shownTab !== "dayOffs" && shownTab !== "vacation" && list.length === 0 && !(shownTab === "forMe" && data.pendingCounters.length > 0) && ( // [fork] shownTab !== "dayOffs"/"vacation"
               <p className="rounded-[11px] border border-dashed border-control px-3.5 py-6 text-center text-[13px] text-fg-tertiary">
-                {tab === "forMe" ? t("swap.emptyForMe") : tab === "mine" ? t("swap.emptyMine") : t("swap.emptyManage")}
+                {shownTab === "forMe" ? t("swap.emptyForMe") : shownTab === "mine" ? t("swap.emptyMine") : t("swap.emptyManage")}
               </p>
             )}
             <div className="flex flex-col gap-2.5">
-              {tab === "forMe" &&
+              {shownTab === "forMe" &&
                 data.pendingCounters.map((entry) => (
                   <SwapCard key={entry.id} entry={entry} mode="counter" currentUserId={user.id} busy={busy} onAction={(action) => act(entry, action)} />
                 ))}
-              {tab !== "dayOffs" && tab !== "vacation" && list.map((entry) => ( // [fork] tab !== "dayOffs"/"vacation"
+              {shownTab !== "dayOffs" && shownTab !== "vacation" && list.map((entry) => ( // [fork] shownTab !== "dayOffs"/"vacation"
                 <SwapCard
                   key={entry.id}
                   entry={entry}
-                  mode={tab}
+                  mode={shownTab}
                   currentUserId={user.id}
                   busy={busy}
                   onAction={(action) => act(entry, action)}
@@ -224,7 +230,7 @@ function SwapsContent() {
               ))}
             </div>
 
-            {tab === "forMe" && (
+            {shownTab === "forMe" && (
               <div className="space-y-2.5">
                 <Button size="sm" variant="ghost" onClick={() => setShowHidden((v) => !v)}>
                   {showHidden ? t("swap.hideHidden") : t("swap.showHidden")}
@@ -260,7 +266,7 @@ function SwapsContent() {
           initial={{ calendarId: searchParams.get("calendar") ?? undefined, shiftId: offerShiftId }}
         />
       )}
-      <NotificationSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />
+      <NotificationSettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} vacationOnly={!hasSwaps && !hasDayOffs} />
       <PersonalFeedSheet open={feedOpen} onOpenChange={setFeedOpen} />
     </div>
   );

@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { vacations } from "@/lib/vacation/schema";
-import { isManagerOf, isParticipant, managedUserIds } from "@/lib/vacation/permissions";
+import { isManagerOf, canRequestVacation, managedUserIds } from "@/lib/vacation/permissions";
 import { previewAction, runWithReplan } from "@/lib/vacation/replan";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { createUser } from "@/tests/helpers/seed";
@@ -11,8 +11,8 @@ import { createUser } from "@/tests/helpers/seed";
 describe("permissions", () => {
   it("knows Teilnehmer and their Verwaltung", async () => {
     const s = await seedDuties();
-    expect(isParticipant(s.m1)).toBe(true);
-    expect(isParticipant(createUser("Fremd"))).toBe(false);
+    expect(canRequestVacation(s.m1)).toBe(true);
+    expect(canRequestVacation(createUser("Fremd"))).toBe(false);
     expect(await isManagerOf(s.team.ownerId, s.m1)).toBe(true);
     expect(await isManagerOf(s.m2, s.m1)).toBe(false);
     expect((await managedUserIds(s.team.ownerId)).has(s.m1)).toBe(true);
@@ -22,7 +22,7 @@ describe("permissions", () => {
 describe("previewAction", () => {
   it("shows the Plätze that change, without writing", async () => {
     const s = await seedDuties();
-    const preview = await previewAction({ kind: "enter", userId: s.m0, startDate: "2026-11-07", endDate: "2026-11-07" }, now);
+    const preview = await previewAction({ kind: "enter", userId: s.m0, startDate: "2026-11-07", endDate: "2026-11-07", startTime: null, endTime: null }, now);
     expect(preview.rotations).toHaveLength(1);
     const change = preview.rotations[0].changes.find((c) => c.date === "2026-11-07");
     expect(change?.before).toContain("M1");

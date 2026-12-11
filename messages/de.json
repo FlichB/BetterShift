@@ -56,6 +56,9 @@
     "viewDetails": "Details anzeigen",
     "labels": {
       "name": "Name",
+      "firstName": "Vorname",
+      "lastName": "Nachname",
+      "nickname": "Nickname",
       "email": "E-Mail",
       "password": "Passwort",
       "newPassword": "Neues Passwort",
@@ -401,7 +404,6 @@
     "currentPassword": "Aktuelles Passwort",
     "confirmPasswordLabel": "Passwortbestätigung",
     "enterPassword": "Passwort eingeben",
-    "namePlaceholder": "Dein Name",
     "continueAsGuest": "Als Gast fortfahren",
     "noAccountYet": "Noch kein Konto?",
     "changePassword": "Passwort ändern",
@@ -424,7 +426,8 @@
     "passwordChanged": "Passwort erfolgreich geändert",
     "accountDeleted": "Konto erfolgreich gelöscht",
     "emailRequired": "E-Mail ist erforderlich",
-    "nameRequired": "Name ist erforderlich",
+    "firstNameRequired": "Bitte Vorname eingeben",
+    "lastNameRequired": "Bitte Nachname eingeben",
     "emailAlreadyExists": "Diese E-Mail-Adresse wird bereits verwendet",
     "provider": {
       "google": "Google",
@@ -453,8 +456,10 @@
     "searchUserPlaceholder": "Name oder E-Mail eingeben...",
     "noSharesDescription": "Teile diesen Kalender mit anderen Benutzern zur Zusammenarbeit",
     "shareAdded": "Kalender erfolgreich geteilt",
+    "adminOnlyVacation": "In Kalendern mit Urlaub nehmen nur Admins neue Personen auf.",
     "shareUpdated": "Berechtigung erfolgreich aktualisiert",
     "shareRemoved": "Zugriff erfolgreich entfernt",
+    "inRotation": "Die Freigabe bleibt: Die Person ist Teilnehmer von {rotations}. Erst aus der Rotation austragen und neu generieren.",
     "removeAccess": "Zugriff entfernen",
     "removeShareConfirmTitle": "Kalenderzugriff entfernen?",
     "removeShareConfirmDesc": "Bist du sicher, dass du den Zugriff für {user} entfernen möchtest? Diese Person kann den Kalender dann nicht mehr sehen oder bearbeiten.",
@@ -583,11 +588,16 @@
     "confirmUnban": "Sperre aufheben",
     "deleteUser": "Benutzer löschen",
     "deleteUserConfirm": "Benutzer {name} löschen?",
-    "deleteWarning": "Dies wird alle Kalender, Schichten, Notizen und Freigaben dieses Benutzers dauerhaft löschen.",
+    "deleteWarning": "Das Konto wird endgültig gelöscht. Eigene Plätze, Tauschgeschichte, Dienstfrei und Urlaub der Person verschwinden mit. Plätze anderer, die sie eingetragen hat, gehen an die Kalenderbesitzer.",
     "deleteUnderstood": "Ich verstehe, dass diese Aktion nicht rückgängig gemacht werden kann",
     "deleteConfirmation": "Gebe \"{name}\" ein, um zu bestätigen",
     "deleteConfirmationHint": "Gebe den exakten Benutzernamen ein, um das Löschen zu bestätigen",
     "confirmDelete": "Benutzer löschen",
+    "removalBlocked": "{name} kann nicht gelöscht werden.",
+    "removalRotations": "Teilnehmer von {rotations} – erst austragen und neu generieren.",
+    "removalCalendars": "Besitzt {calendars} – erst übertragen.",
+    "removalAdvice": "Bei einem Austritt: aus der Rotation austragen, neu generieren und das Konto sperren statt löschen.",
+    "accountInUse": "Das Konto wird noch gebraucht (Rotation oder eigener Kalender).",
     "resetPassword": "Passwort zurücksetzen",
     "resetPasswordFor": "Passwort für {name} zurücksetzen",
     "passwordResetWarning": "Es wird keine E-Mail gesendet. Der User muss manuell über das neue Passwort informiert werden.",
@@ -600,7 +610,6 @@
     "bannedUntil": "Gesperrt bis {date}",
     "bannedPermanently": "Dauerhaft gesperrt",
     "userNotFound": "Benutzer nicht gefunden",
-    "namePlaceholder": "Vollständigen Namen eingeben",
     "emailPlaceholder": "benutzer@beispiel.de",
     "roleChangeWarning": "Eine Änderung der Benutzerrolle wirkt sich sofort auf die Berechtigungen aus",
     "calendars": {
@@ -754,6 +763,19 @@
       "deleteConfirmationLabel": "Titel zur Bestätigung eingeben",
       "deleteConfirmationHint": "Gib „{name}“ ein, um das Löschen freizuschalten.",
       "deleteConfirm": "Endgültig löschen"
+    },
+    "users": {
+      "missingLastName": "Nachname fehlt",
+      "filterNames": {
+        "all": "Alle Namen",
+        "missingLastName": "Nachname fehlt"
+      },
+      "sameCallName": "Den Rufnamen „{name}“ hat auch {people}.",
+      "invalidNames": {
+        "firstName": "Vorname fehlt oder ist zu lang (max. 50 Zeichen).",
+        "lastName": "Nachname fehlt oder ist zu lang (max. 50 Zeichen).",
+        "nickname": "Nickname ist zu lang (max. 30 Zeichen)."
+      }
     }
   },
   "appearance": {
@@ -777,7 +799,9 @@
     "language": "Sprache",
     "preferences": "Einstellungen",
     "viewSettings": "Meine Ansicht",
-    "settingsAndAccount": "Einstellungen und Konto"
+    "settingsAndAccount": "Einstellungen und Konto",
+    "about": "Über BetterShift",
+    "userGuide": "Benutzerhandbuch"
   },
   "calendarView": {
     "previousMonth": "Vorheriger Monat",
@@ -1058,7 +1082,8 @@
     "removeImage": "Entfernen",
     "appliesEverywhere": "Änderungen gelten sofort für alle Geräte.",
     "discard": "Verwerfen",
-    "managedByProvider": "Name und E-Mail kommen von deinem Anmeldeanbieter und lassen sich hier nicht ändern.",
+    "managedByProvider": "Die E-Mail kommt von deinem Anmeldeanbieter und lässt sich hier nicht ändern.",
+    "namesByAdmin": "Namen ändert die Verwaltung.",
     "accountsTitle": "Anmeldemethoden",
     "accountsHint": "Mit diesen Konten kannst du dich anmelden.",
     "connectedSince": "Verbunden seit {date}",
@@ -1068,10 +1093,13 @@
     "signOutOthers": "Alle anderen abmelden",
     "thisDevice": "dieses Gerät",
     "activeNow": "gerade aktiv",
+    "deleteBlockedRotations": "Du bist Teilnehmer von {rotations}. Wende dich an die Verwaltung: Sie trägt dich aus und generiert neu.",
+    "deleteBlockedCalendars": "Du besitzt {calendars}. Lass die Kalender erst von der Verwaltung übertragen.",
+    "accountInUse": "Dein Konto wird noch gebraucht (Rotation oder eigener Kalender).",
     "sessionRevoked": "Gerät abgemeldet",
     "unknownBrowser": "Unbekannter Browser",
     "unknownOs": "Unbekanntes System",
-    "deleteImpact": "Kalender, Schichten und Freigaben werden mitgelöscht.",
+    "deleteImpact": "Dein Konto, deine Plätze, deine Freigaben, Tauschgeschichte, Dienstfrei und Urlaub werden gelöscht.",
     "deleteNeedsPassword": "Verlangt dein Passwort.",
     "mustChangePasswordTitle": "Passwortänderung erforderlich",
     "mustChangePasswordDescription": "Ein Administrator hat dieses Konto erstellt. Bitte lege jetzt ein neues Passwort fest, um fortzufahren."
@@ -1131,6 +1159,7 @@
       "rotationGenerated": "Rotation „{name}“: Dienste {from} – {to} erzeugt",
       "rotationLockRemoved": "Rotation „{name}“: Sperre eines Platzes aufgehoben",
       "rotationYearDeltaSet": "Rotation „{name}“: Delta für {year} geändert",
+      "rotationAutoExtended": "Rotation „{name}“: Dienste {from} – {to} automatisch erzeugt",
       "swapOffered": "Dienst am {date} in „{calendar}“ angeboten",
       "swapAccepted": "Dienst am {date} in „{calendar}“ übernommen",
       "swapExchanged": "Dienste am {date} und {other} in „{calendar}“ getauscht",
@@ -1145,6 +1174,8 @@
       "outlookDisabled": "Outlook-Abgleich für Rotation „{name}“ in {calendar} ausgeschaltet",
       "outlookSyncFailed": "Outlook-Termin für den Dienst am {date} konnte nicht abgeglichen werden: {message}",
       "outlookAuthFailed": "Microsoft 365 hat die Zugangsdaten abgelehnt, Abgleich pausiert: {message}",
+      "outlookHorizonChanged": "Outlook-Termine der Rotation „{name}“ in {calendar}: {months, plural, one {# Monat} other {# Monate}} im Voraus, Rhythmus: {cadence}",
+      "outlookHorizonUnlimited": "Outlook-Termine der Rotation „{name}“ in {calendar}: unbegrenzt im Voraus",
       "notificationFailed": "Benachrichtigung konnte nicht versendet werden: {message}",
       "personalFeedCreated": "Persönlichen Kalender-Feed erstellt",
       "personalFeedRotated": "Persönlichen Kalender-Feed neu erzeugt",
@@ -1199,6 +1230,8 @@
       "telemetryAutoSent": "Telemetriedaten automatisch gesendet",
       "telemetryAutoSendFailed": "Automatisches Senden der Telemetriedaten fehlgeschlagen",
       "dayOffNotificationFailed": "Dienstfrei-Mail konnte nicht gesendet werden ({kind})",
+      "calendarVacationEnabled": "Urlaub im Kalender „{calendar}“ eingeschaltet",
+      "calendarVacationDisabled": "Urlaub im Kalender „{calendar}“ ausgeschaltet",
       "vacationRequested": "Urlaub {from}–{to} beantragt",
       "vacationApproved": "Urlaub {from}–{to} genehmigt",
       "vacationRejected": "Urlaub {from}–{to} abgelehnt",
@@ -1419,9 +1452,10 @@
     "subtitle": "Dienste reihum verteilen",
     "menu": "Rotationen",
     "calendar": "Kalender",
-    "noCalendars": "Du verwaltest keinen Kalender. Rotationen kann anlegen, wer Owner ist oder Kalendereinstellungen verwalten darf.",
+    "noCalendars": "Du verwaltest keinen Kalender. Rotationen verwaltet, wer Owner ist oder Kalendereinstellungen verwalten darf; neue Rotationen legt ein Admin an.",
     "signupsDisabled": "In diesem Kalender sind Anmeldungen ausgeschaltet. Schalte sie in den Kalendereinstellungen ein, damit Dienste Plätze haben können.",
     "empty": "Noch keine Rotation in diesem Kalender.",
+    "createAdminOnly": "Neue Rotationen legt ein Admin an.",
     "new": "Neue Rotation",
     "edit": "Rotation bearbeiten",
     "delete": "Rotation löschen",
@@ -1466,7 +1500,7 @@
       "yearlyFairness": "Gerecht pro Kalenderjahr",
       "yearlyFairnessHint": "Jedes Jahr beginnt eine neue Runde. Wer im Vorjahr mehr Dienste hatte, setzt am Jahresanfang entsprechend aus.",
       "entryTitleInfo": "Erklärung zur Eintragsvorlage",
-      "entryTitleHelp": "Platzhalter: '{Vorname}' = erstes Wort des Namens, '{Name}' = ganzer Name, '{Dienst}' = Titel des Dienstes. '{Vorname}' oder '{Name}' muss vorkommen. Beispiel: „'{Vorname}' Dienst“ → „Günther Dienst“.",
+      "entryTitleHelp": "Platzhalter: '{Nickname}' = Nickname, sonst Vorname, '{Name}' = Vor- und Nachname, '{Dienst}' = Titel des Dienstes. '{Nickname}' oder '{Name}' muss vorkommen. Beispiel: „'{Nickname}' Dienst“ → „Günther Dienst“.",
       "entryTitlePreview": "Vorschau: {title}",
       "holidayCalendar": "Feiertagskalender",
       "holidayCalendarNone": "Keiner",
@@ -1508,6 +1542,7 @@
     "moveDown": "Nach unten",
     "removeMember": "Entfernen",
     "addMember": "Teilnehmer hinzufügen",
+    "addMemberAdminOnly": "Teilnehmer nimmt ein Admin auf.",
     "memberHint": "Fehlt jemand? Teile den Kalender zuerst – am besten mit einem Bündel ohne „Sich selbst eintragen“, damit Plätze nur über die Tauschbörse wechseln.",
     "everyNDays": "alle {count} Tage",
     "restart": "Neustart ab Datum",
@@ -1543,6 +1578,8 @@
       "reinforced": "{count} Personen",
       "closeAgain": "Doch schließen",
       "warnings": "Hinweise",
+      "banned": "{user} ist gesperrt – vor dem Generieren aus der Rotation entfernen.",
+      "bannedUntil": "{user} ist bis {date} gesperrt – vor dem Generieren aus der Rotation entfernen.",
       "warning": {
         "lockedNonMember": "{date}: {user} ist kein Teilnehmer mehr, hat aber einen getauschten Platz.",
         "lockedWithoutDuty": "{date}: Kein Dienst mehr geplant, aber getauschte Plätze vorhanden – der Dienst bleibt bestehen.",
@@ -1566,10 +1603,50 @@
       "disableTitle": "Outlook-Abgleich ausschalten?",
       "disableConfirm": "Alle künftigen Termine dieser Rotation werden im office@-Kalender abgesagt; die Teilnehmer erhalten eine Absage.",
       "disable": "Ausschalten",
+      "horizon": "Termine im Voraus",
+      "horizonHint": "So weit im Voraus trägt office@ Plätze, Dienstfrei und Schließtage ein; spätere kommen automatisch nach. Urlaub und Abwesenheiten sind nicht begrenzt, der Kalender-Feed zeigt alles.",
+      "horizonMonths": "{count, plural, one {# Monat} other {# Monate}}",
+      "horizonUnlimited": "Unbegrenzt",
+      "cadenceLabel": "Grenze rückt weiter",
+      "sentUntil": "Termine verschickt bis {date}",
+      "shrinkTitle": "Weniger Termine im Voraus?",
+      "shrinkConfirm": "Dadurch werden {count, plural, one {# Termin} other {# Termine}} abgesagt. Sie werden automatisch neu eingeladen, sobald sie wieder im Zeitraum liegen.",
+      "shrink": "Absagen und speichern",
+      "horizonSaved": "Outlook-Zeitraum gespeichert",
+      "cadence": {
+        "daily": "Täglich",
+        "weekly": "Wöchentlich (montags)",
+        "monthly": "Monatlich (am 1.)"
+      },
       "errors": {
         "outlookNotConfigured": "Microsoft 365 ist auf diesem Server nicht eingerichtet.",
+        "outlookDisabled": "Schalte zuerst den Outlook-Abgleich ein.",
         "rateLimited": "Zu viele Abgleiche – bitte später erneut versuchen.",
         "generic": "Das hat nicht geklappt. Bitte erneut versuchen."
+      }
+    },
+    "autoExtend": {
+      "title": "Automatisch fortschreiben",
+      "hint": "Verlängert den Plan einmal am Tag bis zum Monatsende des Vorlaufs. Neue Plätze trägt der Kalenderbesitzer ein; bestehende Dienste, Tausche und Sperren bleiben unberührt.",
+      "needsPlan": "Erst einmal über „Dienste erzeugen“ mit Vorschau generieren, dann lässt sich die Automatik einschalten.",
+      "adminOnly": "Automatisch fortschreiben schaltet ein Admin ein.",
+      "months": "Vorlauf in Monaten",
+      "monthsHint": "1 bis 24. Der Plan reicht immer bis zum Monatsende von heute + Vorlauf.",
+      "savedHint": "Gilt für neue Dienste ab {date}. Bestehende Dienste passt „Dienste erzeugen“ an.",
+      "waiting": "An: Der Plan wird jeden Tag bis {target} fortgeschrieben.",
+      "extended": "Automatisch verlängert bis {to} (am {on})",
+      "failed": "Automatisch verlängern fehlgeschlagen: {reason}",
+      "holidayGap": "Der Feiertagskalender hat für {year} keine Einträge – trotzdem verlängert, Feiertage {year} sind nicht geschlossen. Nach dem Ergänzen „Dienste erzeugen“ ausführen.",
+      "warnings": "Hinweise des letzten Laufs",
+      "banned": "{name} ist gesperrt und hat trotzdem Plätze bekommen.",
+      "bannedUntil": "{name} ist bis {date} gesperrt und hat trotzdem Plätze bekommen.",
+      "errors": {
+        "noPlan": "Die Rotation hat keine generierten Dienste mehr. Einmal über „Dienste erzeugen“ generieren.",
+        "noOwner": "Der Kalender hat keinen Besitzer, der die neuen Plätze eintragen könnte.",
+        "noMembers": "Die Rotation hat keine Teilnehmer.",
+        "presetMissing": "Das Preset der Rotation existiert nicht mehr.",
+        "presetArchived": "Das Preset der Rotation ist archiviert.",
+        "signupsDisabled": "Anmeldungen sind im Kalender ausgeschaltet."
       }
     },
     "errors": {
@@ -1597,7 +1674,7 @@
       "holidayCalendar": "Feiertagskalender ungültig oder ohne Zugriff.",
       "holidayCalendarSame": "Der Feiertagskalender muss ein anderer Kalender sein.",
       "holidayOpenDates": "Geöffnete Feiertage ungültig.",
-      "entryTitle": "Eintragsvorlage ungültig: Sie braucht '{Vorname}' oder '{Name}' und darf nur '{Vorname}', '{Name}' und '{Dienst}' enthalten (max. 100 Zeichen).",
+      "entryTitle": "Eintragsvorlage ungültig: Sie braucht '{Nickname}' oder '{Name}' und darf nur '{Nickname}', '{Name}' und '{Dienst}' enthalten (max. 100 Zeichen).",
       "dayOffTitle": "Die Vorlage für Dienstfrei ist ungültig.",
       "dayOffTiming": "Ungültige Lage des Dienstfreis.",
       "minPresent": "Die Mindestbesetzung muss zwischen 1 und der Teilnehmerzahl minus 1 liegen.",
@@ -1605,7 +1682,12 @@
       "reinforcedDates": "Verstärkte Tage ungültig: Je Datum ein Eintrag, und künftige Tage brauchen mehr Personen als „Personen pro Dienst“, höchstens so viele wie Teilnehmer.",
       "yearlyFairness": "Ungültige Einstellung für den Jahresausgleich.",
       "yearDelta": "Ungültiger Wert für das Delta (0–52).",
-      "notMember": "Diese Person ist kein Teilnehmer der Rotation."
+      "notMember": "Diese Person ist kein Teilnehmer der Rotation.",
+      "adminOnly": "Rotationen anlegen und Teilnehmer aufnehmen dürfen nur Admins.",
+      "memberNotShared": "Neue Teilnehmer müssen den Kalender besitzen oder eine Freigabe dafür haben.",
+      "autoExtendEnabled": "Ungültige Einstellung für „Automatisch fortschreiben“.",
+      "autoExtendMonths": "Vorlauf: 1 bis 24 Monate.",
+      "autoExtendNoPlan": "„Automatisch fortschreiben“ lässt sich erst einschalten, wenn die Rotation einmal über „Dienste erzeugen“ generiert wurde."
     }
   },
   "swap": {
@@ -1929,7 +2011,9 @@
         "vacationChangeRejected": "Urlaubsänderung abgelehnt",
         "vacationEntered": "Urlaub eingetragen",
         "vacationChanged": "Urlaub geändert",
-        "vacationCancelled": "Urlaub storniert"
+        "vacationCancelled": "Urlaub storniert",
+        "autoExtendFailed": "Rotation „{rotation}“ nicht automatisch verlängert",
+        "autoExtendHolidaysMissing": "Feiertage {year} fehlen: Rotation „{rotation}“"
       },
       "lead": {
         "offerToAll": "{name} bietet den Dienst am {duty} an.",
@@ -1956,7 +2040,18 @@
         "vacationChangeRejected": "Deine Änderung zum Urlaub von {from} bis {to} wurde abgelehnt.",
         "vacationEntered": "Für dich wurde Urlaub von {from} bis {to} eingetragen. Deine Dienste in diesem Zeitraum wurden neu verteilt.",
         "vacationChanged": "Dein Urlaub wurde geändert: jetzt {from} bis {to} (vorher {previous}).",
-        "vacationCancelled": "Dein Urlaub von {from} bis {to} wurde storniert."
+        "vacationCancelled": "Dein Urlaub von {from} bis {to} wurde storniert.",
+        "vacationRequestedTimed": "{holder} beantragt Urlaub am {from}.",
+        "vacationChangeRequestedTimed": "{holder} möchte den Urlaub am {from} ändern oder stornieren.",
+        "vacationApprovedTimed": "Dein Urlaub am {from} ist genehmigt.",
+        "vacationRejectedTimed": "Dein Urlaubsantrag am {from} wurde abgelehnt.",
+        "vacationChangeApprovedTimed": "Deine Änderung ist genehmigt: Urlaub jetzt am {from} (vorher {previous}).",
+        "vacationChangeRejectedTimed": "Deine Änderung zum Urlaub am {from} wurde abgelehnt.",
+        "vacationEnteredTimed": "Für dich wurde Urlaub am {from} eingetragen.",
+        "vacationChangedTimed": "Dein Urlaub wurde geändert: jetzt am {from} (vorher {previous}).",
+        "vacationCancelledTimed": "Dein Urlaub am {from} wurde storniert.",
+        "autoExtendFailed": "Die Rotation „{rotation}“ im Kalender „{calendar}“ konnte nicht automatisch verlängert werden. Grund:",
+        "autoExtendHolidaysMissing": "Der Feiertagskalender der Rotation „{rotation}“ im Kalender „{calendar}“ hat für {year} keine Einträge. Die Rotation wurde trotzdem verlängert; Feiertage {year} sind darin nicht geschlossen."
       },
       "kind": {
         "give": "Abgabe – wer annimmt, übernimmt den Dienst.",
@@ -1971,14 +2066,18 @@
       "button": "Zur Tauschbörse",
       "footer": "Benachrichtigungen ändern",
       "someone": "Jemand",
-      "vacationRange": "{from} bis {to}"
+      "vacationRange": "{from} bis {to}",
+      "autoExtendFailedHint": "Es wurde nichts geändert. Sobald der Fehler behoben ist, verlängert der tägliche Lauf die Rotation von selbst.",
+      "autoExtendHolidaysHint": "Bitte den Feiertagskalender für {year} ergänzen und danach in der Rotation „Dienste erzeugen“ ausführen.",
+      "rotationsButton": "Zu den Rotationen"
     }
   },
   "outlook": {
     "eventBody": "Dieser Termin wird von BetterShift verwaltet. Dienste tauschst du in der Tauschbörse.",
     "eventTime": "Dienstzeit: {time}",
     "eventPartners": "Mit: {names}",
-    "cancelComment": "Dieser Termin entfällt für dich – der Platz wurde getauscht, umbesetzt oder der Dienst gestrichen."
+    "cancelComment": "Dieser Termin entfällt für dich – der Platz wurde getauscht, umbesetzt oder der Dienst gestrichen.",
+    "horizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist. Bis dahin findest du ihn im BetterShift-Kalender und im Kalender-Feed."
   },
   "personalFeed": {
     "calendarName": "Meine Dienste",
@@ -1991,15 +2090,25 @@
     "dismiss": "Ankündigung ausblenden"
   },
   "vacation": {
+    "outlookIssues": "Outlook: {count, plural, one {# Urlaubstermin fehlerhaft} other {# Urlaubstermine fehlerhaft}} – {message}",
     "entryTitle": "{name} Urlaub",
+    "absentTitle": "{name} abwesend",
     "calendarHint": "Urlaub – Details unter Urlaub",
+    "calendarSetting": {
+      "title": "Urlaub in diesem Kalender",
+      "hint": "Mitglieder können hier Urlaub beantragen; genehmigter Urlaub erscheint im Kalender.",
+      "forced": "Kalender mit Rotation haben Urlaub immer.",
+      "adminOnly": "Nur Admins können diesen Schalter ändern.",
+      "failed": "Die Einstellung konnte nicht gespeichert werden."
+    },
     "errors": {
       "notFound": "Urlaub nicht gefunden.",
       "forbidden": "Dafür fehlt dir die Berechtigung.",
       "invalid": "Bitte prüfe die Eingaben.",
       "reasonRequired": "Bitte gib eine Begründung an.",
+      "invalidTime": "Bitte gib für „Teil des Tages“ einen Tag und eine Uhrzeit von–bis an (Beginn vor Ende).",
       "tooLong": "Ein Urlaub darf höchstens 366 Tage dauern.",
-      "notParticipant": "Urlaub gibt es nur für Teilnehmer einer Rotation.",
+      "notEligible": "Urlaub gibt es nur für Mitglieder eines Kalenders mit Urlaub.",
       "begun": "Vergangene oder heutige Tage lassen sich nicht mehr ändern.",
       "overlap": "Der Zeitraum überschneidet sich mit einem anderen Urlaub.",
       "wrongStatus": "Das geht in diesem Status nicht mehr.",
@@ -2007,6 +2116,7 @@
       "rotationUnavailable": "Eine Rotation dieser Person kann gerade nicht neu geplant werden (Vorlage fehlt oder Anmeldungen sind aus). Bitte die Rotation prüfen."
     },
     "tab": "Urlaub",
+    "menu": "Urlaub",
     "mine": "Meine Urlaube",
     "requests": "Offene Anträge",
     "calendar": "Urlaubskalender",
@@ -2016,6 +2126,13 @@
     "person": "Person",
     "from": "Von",
     "to": "Bis",
+    "kind": {
+      "full": "Ganztägig",
+      "timed": "Teil des Tages"
+    },
+    "day": "Tag",
+    "timeFrom": "Von",
+    "timeTo": "Bis",
     "note": "Notiz",
     "reason": "Begründung",
     "emptyMine": "Noch kein Urlaub eingetragen.",
@@ -2058,15 +2175,20 @@
       "after": "Nachher",
       "understaffed": "Am {date} ist nur {filled} von {capacity} Plätzen besetzt.",
       "staffing": "Am {date} wären nur {present} von mindestens {minimum} anwesend.",
-      "hint": "Nach dem Bestätigen werden die Dienste ab dem Urlaub neu verteilt. Betroffene bekommen neue Outlook-Einladungen."
+      "hint": "Nach dem Bestätigen werden die Dienste ab dem Urlaub neu verteilt. Betroffene bekommen neue Outlook-Einladungen.",
+      "hintPlain": "Es werden keine Dienste neu verteilt."
     },
     "done": {
       "requested": "Urlaub beantragt.",
       "approved": "Urlaub genehmigt, Dienste neu verteilt.",
+      "approvedPlain": "Urlaub genehmigt.",
       "rejected": "Antrag abgelehnt.",
       "entered": "Urlaub eingetragen, Dienste neu verteilt.",
+      "enteredPlain": "Urlaub eingetragen.",
       "changed": "Urlaub geändert, Dienste neu verteilt.",
+      "changedPlain": "Urlaub geändert.",
       "cancelled": "Urlaub storniert, Dienste neu verteilt.",
+      "cancelledPlain": "Urlaub storniert.",
       "withdrawn": "Zurückgezogen.",
       "changeRequested": "Änderung beantragt."
     }

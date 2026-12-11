@@ -24,6 +24,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       changeKind: change.kind,
       previousStart: before.startDate,
       previousEnd: before.endDate,
+      previousStartTime: before.startTime,
+      previousEndTime: before.endTime,
     });
     outlookWorker.kick();
     return NextResponse.json(updated);
