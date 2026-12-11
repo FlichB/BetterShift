@@ -588,7 +588,7 @@
     "confirmUnban": "Desbanear usuario",
     "deleteUser": "Eliminar usuario",
     "deleteUserConfirm": "¿Eliminar al usuario {name}?",
-    "deleteWarning": "La cuenta se elimina definitivamente. El historial de intercambios, los días libres y las vacaciones de la persona desaparecen con ella. Las plazas de otros que esta persona asignó pasan a los propietarios de los calendarios.",
+    "deleteWarning": "La cuenta se elimina definitivamente. Las plazas propias, el historial de intercambios, los días libres y las vacaciones de la persona desaparecen con ella. Las plazas de otros que esta persona asignó pasan a los propietarios de los calendarios.",
     "deleteUnderstood": "Entiendo que esta acción no se puede deshacer",
     "deleteConfirmation": "Escribe \"{name}\" para confirmar",
     "deleteConfirmationHint": "Escribe el nombre de usuario exacto para confirmar la eliminación",
@@ -1099,7 +1099,7 @@
     "sessionRevoked": "Sesión del dispositivo cerrada",
     "unknownBrowser": "Navegador desconocido",
     "unknownOs": "Sistema desconocido",
-    "deleteImpact": "Se eliminan tu cuenta, tus compartidos, el historial de intercambios, los días libres y las vacaciones.",
+    "deleteImpact": "Se eliminan tu cuenta, tus plazas, tus compartidos, el historial de intercambios, los días libres y las vacaciones.",
     "deleteNeedsPassword": "Requiere tu contraseña.",
     "mustChangePasswordTitle": "Cambio de contraseña requerido",
     "mustChangePasswordDescription": "Un administrador creó esta cuenta. Establece una nueva contraseña ahora para continuar."

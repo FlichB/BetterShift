@@ -588,7 +588,7 @@
     "confirmUnban": "Rimuovi Ban",
     "deleteUser": "Elimina Utente",
     "deleteUserConfirm": "Eliminare utente {name}?",
-    "deleteWarning": "L'account viene eliminato definitivamente. Lo storico degli scambi, i giorni liberi e le ferie della persona scompaiono con esso. I posti di altri assegnati da questa persona passano ai proprietari dei calendari.",
+    "deleteWarning": "L'account viene eliminato definitivamente. I posti propri, lo storico degli scambi, i giorni liberi e le ferie della persona scompaiono con esso. I posti di altri assegnati da questa persona passano ai proprietari dei calendari.",
     "deleteUnderstood": "Comprendo che questa azione non può essere annullata",
     "deleteConfirmation": "Digita \"{name}\" per confermare",
     "deleteConfirmationHint": "Digita il nome utente esatto per confermare l'eliminazione",
@@ -1099,7 +1099,7 @@
     "sessionRevoked": "Dispositivo disconnesso",
     "unknownBrowser": "Browser sconosciuto",
     "unknownOs": "Sistema sconosciuto",
-    "deleteImpact": "Vengono eliminati il tuo account, le tue condivisioni, lo storico degli scambi, i giorni liberi e le ferie.",
+    "deleteImpact": "Vengono eliminati il tuo account, i tuoi posti, le tue condivisioni, lo storico degli scambi, i giorni liberi e le ferie.",
     "deleteNeedsPassword": "Richiede la tua password.",
     "mustChangePasswordTitle": "Cambio password richiesto",
     "mustChangePasswordDescription": "Un amministratore ha creato questo account. Imposta subito una nuova password per continuare."

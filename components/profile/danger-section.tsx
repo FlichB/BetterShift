@@ -115,7 +115,7 @@ export function DangerSection({ hasPasswordAuth }: { hasPasswordAuth: boolean })
               variant="outline"
               size="sm"
               className="h-9 border-danger-line bg-surface-card font-semibold text-danger hover:bg-danger-soft hover:text-danger"
-              disabled={blocked || blockersLoading}
+              disabled={blocked || blockersLoading || !user}
               onClick={() => setShowDeleteDialog(true)}
             >
               {t("common.delete")}

@@ -588,7 +588,7 @@
     "confirmUnban": "Odblokovat uživatele",
     "deleteUser": "Smazat uživatele",
     "deleteUserConfirm": "Smazat uživatele {name}?",
-    "deleteWarning": "Účet bude trvale smazán. Spolu s ním zmizí historie výměn, volna a dovolená této osoby. Místa jiných, která tato osoba zapsala, přejdou na vlastníky kalendářů.",
+    "deleteWarning": "Účet bude trvale smazán. Spolu s ním zmizí vlastní místa, historie výměn, volna a dovolená této osoby. Místa jiných, která tato osoba zapsala, přejdou na vlastníky kalendářů.",
     "deleteUnderstood": "Rozumím, že tuto akci nelze vrátit zpět",
     "deleteConfirmation": "Pro potvrzení napište „{name}“",
     "deleteConfirmationHint": "Pro potvrzení smazání napište přesné uživatelské jméno",
@@ -1099,7 +1099,7 @@
     "sessionRevoked": "Zařízení odhlášeno",
     "unknownBrowser": "Neznámý prohlížeč",
     "unknownOs": "Neznámý systém",
-    "deleteImpact": "Smaže se váš účet, vaše sdílení, historie výměn, volna a dovolená.",
+    "deleteImpact": "Smaže se váš účet, vaše místa, vaše sdílení, historie výměn, volna a dovolená.",
     "deleteNeedsPassword": "Vyžaduje vaše heslo.",
     "mustChangePasswordTitle": "Je vyžadována změna hesla",
     "mustChangePasswordDescription": "Tento účet vytvořil administrátor. Nastavte si nyní nové heslo, abyste mohli pokračovat."

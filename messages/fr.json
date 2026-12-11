@@ -588,7 +588,7 @@
     "confirmUnban": "Lever le bannissement",
     "deleteUser": "Supprimer l'utilisateur",
     "deleteUserConfirm": "Supprimer l'utilisateur {name} ?",
-    "deleteWarning": "Le compte est supprimé définitivement. L'historique des échanges, les jours de repos et les congés de la personne disparaissent avec lui. Les places d'autres personnes qu'elle a inscrites passent aux propriétaires des calendriers.",
+    "deleteWarning": "Le compte est supprimé définitivement. Les places propres, l'historique des échanges, les jours de repos et les congés de la personne disparaissent avec lui. Les places d'autres personnes qu'elle a inscrites passent aux propriétaires des calendriers.",
     "deleteUnderstood": "Je comprends que cette action est irréversible",
     "deleteConfirmation": "Saisissez \"{name}\" pour confirmer",
     "deleteConfirmationHint": "Saisissez le nom d'utilisateur exact pour confirmer la suppression",
@@ -1099,7 +1099,7 @@
     "sessionRevoked": "Appareil déconnecté",
     "unknownBrowser": "Navigateur inconnu",
     "unknownOs": "Système inconnu",
-    "deleteImpact": "Votre compte, vos partages, l'historique des échanges, les jours de repos et les congés sont supprimés.",
+    "deleteImpact": "Votre compte, vos places, vos partages, l'historique des échanges, les jours de repos et les congés sont supprimés.",
     "deleteNeedsPassword": "Nécessite votre mot de passe.",
     "mustChangePasswordTitle": "Changement de mot de passe requis",
     "mustChangePasswordDescription": "Un administrateur a créé ce compte. Définissez un nouveau mot de passe maintenant pour continuer."

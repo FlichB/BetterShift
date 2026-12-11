@@ -588,7 +588,7 @@
     "confirmUnban": "Unban User",
     "deleteUser": "Delete User",
     "deleteUserConfirm": "Delete user {name}?",
-    "deleteWarning": "The account is deleted permanently. The person's swap history, days off and vacation go with it. Places of others that this person assigned pass to the calendar owners.",
+    "deleteWarning": "The account is deleted permanently. The person's own places, swap history, days off and vacation go with it. Places of others that this person assigned pass to the calendar owners.",
     "deleteUnderstood": "I understand this action cannot be undone",
     "deleteConfirmation": "Type \"{name}\" to confirm",
     "deleteConfirmationHint": "Type the exact username to confirm deletion",
@@ -1099,7 +1099,7 @@
     "sessionRevoked": "Device signed out",
     "unknownBrowser": "Unknown browser",
     "unknownOs": "Unknown system",
-    "deleteImpact": "Your account, your shares, swap history, days off and vacation are deleted.",
+    "deleteImpact": "Your account, your places, your shares, swap history, days off and vacation are deleted.",
     "deleteNeedsPassword": "Requires your password.",
     "mustChangePasswordTitle": "Password change required",
     "mustChangePasswordDescription": "An administrator created this account. Please set a new password now to continue."

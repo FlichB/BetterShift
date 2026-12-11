@@ -588,7 +588,7 @@
     "confirmUnban": "Sperre aufheben",
     "deleteUser": "Benutzer löschen",
     "deleteUserConfirm": "Benutzer {name} löschen?",
-    "deleteWarning": "Das Konto wird endgültig gelöscht. Tauschgeschichte, Dienstfrei und Urlaub der Person verschwinden mit. Plätze anderer, die sie eingetragen hat, gehen an die Kalenderbesitzer.",
+    "deleteWarning": "Das Konto wird endgültig gelöscht. Eigene Plätze, Tauschgeschichte, Dienstfrei und Urlaub der Person verschwinden mit. Plätze anderer, die sie eingetragen hat, gehen an die Kalenderbesitzer.",
     "deleteUnderstood": "Ich verstehe, dass diese Aktion nicht rückgängig gemacht werden kann",
     "deleteConfirmation": "Gebe \"{name}\" ein, um zu bestätigen",
     "deleteConfirmationHint": "Gebe den exakten Benutzernamen ein, um das Löschen zu bestätigen",
@@ -1099,7 +1099,7 @@
     "sessionRevoked": "Gerät abgemeldet",
     "unknownBrowser": "Unbekannter Browser",
     "unknownOs": "Unbekanntes System",
-    "deleteImpact": "Dein Konto, deine Freigaben, Tauschgeschichte, Dienstfrei und Urlaub werden gelöscht.",
+    "deleteImpact": "Dein Konto, deine Plätze, deine Freigaben, Tauschgeschichte, Dienstfrei und Urlaub werden gelöscht.",
     "deleteNeedsPassword": "Verlangt dein Passwort.",
     "mustChangePasswordTitle": "Passwortänderung erforderlich",
     "mustChangePasswordDescription": "Ein Administrator hat dieses Konto erstellt. Bitte lege jetzt ein neues Passwort fest, um fortzufahren."
