@@ -1626,6 +1626,20 @@
       }
     },
     "autoExtend": {
+      "title": "Automaticky prodlužovat",
+      "hint": "Jednou denně prodlouží plán do konce měsíce podle předstihu. Nová místa zapisuje vlastník kalendáře; stávající služby, výměny a zámky zůstávají beze změny.",
+      "needsPlan": "Nejprve jednou vygenerujte přes „Vygenerovat služby“ s náhledem; pak lze automatiku zapnout.",
+      "adminOnly": "Automatické prodlužování zapíná administrátor.",
+      "months": "Předstih v měsících",
+      "monthsHint": "1 až 24. Plán sahá vždy do konce měsíce dneška + předstih.",
+      "savedHint": "Platí pro nové služby od {date}. Stávající služby upraví „Vygenerovat služby“.",
+      "waiting": "Zapnuto: plán se denně prodlužuje do {target}.",
+      "extended": "Automaticky prodlouženo do {to} (dne {on})",
+      "failed": "Automatické prodloužení selhalo: {reason}",
+      "holidayGap": "Kalendář svátků nemá pro rok {year} žádné záznamy – přesto prodlouženo, svátky roku {year} nejsou zavřené. Po doplnění spusťte „Vygenerovat služby“.",
+      "warnings": "Upozornění z posledního běhu",
+      "banned": "{name} je zablokován a přesto dostal místa.",
+      "bannedUntil": "{name} je zablokován do {date} a přesto dostal místa.",
       "errors": {
         "noPlan": "Rotace už nemá žádné vygenerované služby. Jednou vygenerujte přes „Vygenerovat služby“.",
         "noOwner": "Kalendář nemá vlastníka, který by zapsal nová místa.",

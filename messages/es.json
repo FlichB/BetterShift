@@ -1626,6 +1626,20 @@
       }
     },
     "autoExtend": {
+      "title": "Ampliar automáticamente",
+      "hint": "Amplía el plan una vez al día hasta el final del mes de la antelación. Las nuevas plazas las asigna el propietario del calendario; los turnos, intercambios y bloqueos existentes no se tocan.",
+      "needsPlan": "Genera primero una vez con “Generar turnos” y vista previa; después se puede activar la ampliación automática.",
+      "adminOnly": "La ampliación automática la activa un administrador.",
+      "months": "Antelación en meses",
+      "monthsHint": "De 1 a 24. El plan llega siempre hasta el final del mes de hoy + antelación.",
+      "savedHint": "Se aplica a los turnos nuevos a partir del {date}. Los turnos existentes se ajustan con “Generar turnos”.",
+      "waiting": "Activado: el plan se amplía cada día hasta el {target}.",
+      "extended": "Ampliado automáticamente hasta el {to} (el {on})",
+      "failed": "La ampliación automática falló: {reason}",
+      "holidayGap": "El calendario de festivos no tiene entradas para {year}: se amplió de todos modos y los festivos de {year} no están cerrados. Ejecuta “Generar turnos” después de completarlo.",
+      "warnings": "Avisos de la última ejecución",
+      "banned": "{name} está bloqueado y aun así ha recibido plazas.",
+      "bannedUntil": "{name} está bloqueado hasta el {date} y aun así ha recibido plazas.",
       "errors": {
         "noPlan": "La rotación ya no tiene turnos generados. Genera una vez con “Generar turnos”.",
         "noOwner": "El calendario no tiene propietario que pueda asignar las nuevas plazas.",

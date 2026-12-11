@@ -1626,6 +1626,20 @@
       }
     },
     "autoExtend": {
+      "title": "Prolonger automatiquement",
+      "hint": "Prolonge le planning une fois par jour jusqu'à la fin du mois de l'anticipation. Les nouvelles places sont attribuées par le propriétaire de l'agenda ; les services, échanges et verrouillages existants restent inchangés.",
+      "needsPlan": "Générez d'abord une fois via « Générer des services » avec aperçu ; ensuite la prolongation automatique peut être activée.",
+      "adminOnly": "La prolongation automatique est activée par un administrateur.",
+      "months": "Anticipation en mois",
+      "monthsHint": "De 1 à 24. Le planning va toujours jusqu'à la fin du mois d'aujourd'hui + anticipation.",
+      "savedHint": "S'applique aux nouveaux services à partir du {date}. Les services existants sont ajustés par « Générer des services ».",
+      "waiting": "Activé : le planning est prolongé chaque jour jusqu'au {target}.",
+      "extended": "Prolongé automatiquement jusqu'au {to} (le {on})",
+      "failed": "Échec de la prolongation automatique : {reason}",
+      "holidayGap": "Le calendrier des jours fériés n'a aucune entrée pour {year} : prolongé quand même, les jours fériés de {year} ne sont pas fermés. Lancez « Générer des services » après les avoir ajoutés.",
+      "warnings": "Remarques de la dernière exécution",
+      "banned": "{name} est bloqué et a quand même reçu des places.",
+      "bannedUntil": "{name} est bloqué jusqu'au {date} et a quand même reçu des places.",
       "errors": {
         "noPlan": "La rotation n'a plus de services générés. Générez une fois via « Générer des services ».",
         "noOwner": "L'agenda n'a pas de propriétaire pour attribuer les nouvelles places.",

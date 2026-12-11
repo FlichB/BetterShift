@@ -1626,6 +1626,20 @@
       }
     },
     "autoExtend": {
+      "title": "Automatisch fortschreiben",
+      "hint": "Verlängert den Plan einmal am Tag bis zum Monatsende des Vorlaufs. Neue Plätze trägt der Kalenderbesitzer ein; bestehende Dienste, Tausche und Sperren bleiben unberührt.",
+      "needsPlan": "Erst einmal über „Dienste erzeugen“ mit Vorschau generieren, dann lässt sich die Automatik einschalten.",
+      "adminOnly": "Automatisch fortschreiben schaltet ein Admin ein.",
+      "months": "Vorlauf in Monaten",
+      "monthsHint": "1 bis 24. Der Plan reicht immer bis zum Monatsende von heute + Vorlauf.",
+      "savedHint": "Gilt für neue Dienste ab {date}. Bestehende Dienste passt „Dienste erzeugen“ an.",
+      "waiting": "An: Der Plan wird jeden Tag bis {target} fortgeschrieben.",
+      "extended": "Automatisch verlängert bis {to} (am {on})",
+      "failed": "Automatisch verlängern fehlgeschlagen: {reason}",
+      "holidayGap": "Der Feiertagskalender hat für {year} keine Einträge – trotzdem verlängert, Feiertage {year} sind nicht geschlossen. Nach dem Ergänzen „Dienste erzeugen“ ausführen.",
+      "warnings": "Hinweise des letzten Laufs",
+      "banned": "{name} ist gesperrt und hat trotzdem Plätze bekommen.",
+      "bannedUntil": "{name} ist bis {date} gesperrt und hat trotzdem Plätze bekommen.",
       "errors": {
         "noPlan": "Die Rotation hat keine generierten Dienste mehr. Einmal über „Dienste erzeugen“ generieren.",
         "noOwner": "Der Kalender hat keinen Besitzer, der die neuen Plätze eintragen könnte.",

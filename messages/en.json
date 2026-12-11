@@ -1626,6 +1626,20 @@
       }
     },
     "autoExtend": {
+      "title": "Extend automatically",
+      "hint": "Extends the plan once a day to the end of the month of the lead time. New slots are assigned by the calendar owner; existing duties, swaps and locks stay untouched.",
+      "needsPlan": "Generate once via \"Generate duties\" with a preview first; then the automatic extension can be turned on.",
+      "adminOnly": "Extending automatically is switched on by an admin.",
+      "months": "Lead time in months",
+      "monthsHint": "1 to 24. The plan always reaches the end of the month of today + lead time.",
+      "savedHint": "Applies to new duties from {date}. Existing duties are adjusted by \"Generate duties\".",
+      "waiting": "On: the plan is extended daily up to {target}.",
+      "extended": "Extended automatically to {to} (on {on})",
+      "failed": "Automatic extension failed: {reason}",
+      "holidayGap": "The holiday calendar has no entries for {year} – extended anyway, holidays in {year} are not closed. Run \"Generate duties\" after adding them.",
+      "warnings": "Notes from the last run",
+      "banned": "{name} is banned and still got slots.",
+      "bannedUntil": "{name} is banned until {date} and still got slots.",
       "errors": {
         "noPlan": "The rotation has no generated duties any more. Generate once via \"Generate duties\".",
         "noOwner": "The calendar has no owner to assign the new slots.",

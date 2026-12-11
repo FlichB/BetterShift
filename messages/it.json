@@ -1626,6 +1626,20 @@
       }
     },
     "autoExtend": {
+      "title": "Prolunga automaticamente",
+      "hint": "Prolunga il piano una volta al giorno fino alla fine del mese dell'anticipo. I nuovi posti li assegna il proprietario del calendario; turni, scambi e blocchi esistenti restano invariati.",
+      "needsPlan": "Genera prima una volta con “Genera turni” e anteprima; poi si può attivare il prolungamento automatico.",
+      "adminOnly": "Il prolungamento automatico lo attiva un amministratore.",
+      "months": "Anticipo in mesi",
+      "monthsHint": "Da 1 a 24. Il piano arriva sempre alla fine del mese di oggi + anticipo.",
+      "savedHint": "Vale per i nuovi turni dal {date}. I turni esistenti si adeguano con “Genera turni”.",
+      "waiting": "Attivo: il piano viene prolungato ogni giorno fino al {target}.",
+      "extended": "Prolungato automaticamente fino al {to} (il {on})",
+      "failed": "Prolungamento automatico non riuscito: {reason}",
+      "holidayGap": "Il calendario delle festività non ha voci per il {year}: prolungato comunque, le festività del {year} non sono chiuse. Dopo averle aggiunte esegui “Genera turni”.",
+      "warnings": "Avvisi dell'ultima esecuzione",
+      "banned": "{name} è bloccato e ha comunque ricevuto dei posti.",
+      "bannedUntil": "{name} è bloccato fino al {date} e ha comunque ricevuto dei posti.",
       "errors": {
         "noPlan": "La rotazione non ha più turni generati. Genera una volta con “Genera turni”.",
         "noOwner": "Il calendario non ha un proprietario che possa assegnare i nuovi posti.",

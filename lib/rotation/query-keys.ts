@@ -5,4 +5,5 @@ export const rotationQueryKeys = {
   byCalendar: (calendarId: string) => ["rotations", "calendar", calendarId] as const,
   outlook: (rotationId: string) => ["rotations", "outlook", rotationId] as const,
   yearDeltas: (rotationId: string) => ["rotations", "yearDeltas", rotationId] as const,
+  autoExtend: (rotationId: string) => ["rotations", "autoExtend", rotationId] as const, // [fork] SPEC 12.51
 };

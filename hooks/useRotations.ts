@@ -7,6 +7,7 @@ import type { CalendarMember } from "@/lib/types";
 import type { GenerationPreview } from "@/lib/rotation/service"; // [fork] SPEC 12.50
 import type { GenerationSummary, RotationDetail } from "@/lib/rotation/service";
 import type { RotationInput } from "@/lib/rotation/validate";
+import type { AutoExtendInfo } from "@/lib/rotation/auto-extend-types"; // [fork] SPEC 12.51
 
 export interface RotationCalendar {
   id: string;
@@ -87,7 +88,10 @@ export function useGenerateRotation() {
   return useMutation<GenerationSummary, RotationApiError, { id: string; from: string; to: string }>({
     mutationFn: ({ id, from, to }) =>
       request(`/api/rotations/${id}/generate`, { method: "POST", body: JSON.stringify({ from, to }) }),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all }),
+    onSettled: (_data, _error, { id }) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
+      queryClient.invalidateQueries({ queryKey: rotationQueryKeys.autoExtend(id) }); // [fork] SPEC 12.51: new plan end
+    },
   });
 }
 
@@ -102,4 +106,13 @@ export async function fetchSuggestedOffset(id: string, date: string, memberIds: 
   const params = new URLSearchParams({ date, memberIds: memberIds.join(",") });
   const { startOffset } = await request<{ startOffset: number }>(`/api/rotations/${id}/suggest-offset?${params}`);
   return startOffset;
+}
+
+/** [fork] SPEC 12.51: switch, lead, plan end and the last run of "Automatisch fortschreiben". */
+export function useRotationAutoExtend(rotationId: string | undefined) {
+  return useQuery({
+    queryKey: rotationQueryKeys.autoExtend(rotationId ?? ""),
+    queryFn: () => request<AutoExtendInfo>(`/api/rotations/${rotationId}/auto-extend`),
+    enabled: Boolean(rotationId),
+  });
 }
