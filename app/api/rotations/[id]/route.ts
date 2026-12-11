@@ -3,6 +3,7 @@ import { getSessionUser } from "@/lib/auth/sessions";
 import { logUserAction } from "@/lib/audit-log";
 import { rateLimit } from "@/lib/rate-limiter";
 import { outlookWorker } from "@/lib/outlook/worker";
+import { hasPlanEnd, resetAutoExtendCheck } from "@/lib/rotation/auto-extend"; // [fork] SPEC 12.51
 import { canAdministerRotationMembership, canManageRotations } from "@/lib/rotation/permissions";
 import { calendarNameOf, checkRotationReferences } from "@/lib/rotation/references";
 import { deleteRotation, getRotation, updateRotation } from "@/lib/rotation/service";
@@ -61,8 +62,22 @@ export async function PUT(request: NextRequest, { params }: Context) {
     if (pastError) return NextResponse.json({ error: pastError }, { status: 400 });
     const referenceError = await checkRotationReferences(input, user?.id, existing.holidayCalendarId, existing.memberIds);
     if (referenceError) return NextResponse.json({ error: referenceError }, { status: 400 });
+    // [fork] SPEC 12.51: only admins change switch or lead; omitted or unchanged values pass for the Verwaltung.
+    const autoChanged =
+      (input.autoExtendEnabled !== undefined && input.autoExtendEnabled !== existing.autoExtendEnabled) ||
+      (input.autoExtendMonths !== undefined && input.autoExtendMonths !== existing.autoExtendMonths);
+    if (autoChanged && !(await canAdministerRotationMembership(user?.id, existing.calendarId))) {
+      return NextResponse.json({ error: "adminOnly" }, { status: 403 });
+    }
+    // [fork] SPEC 12.51: switching "Automatisch fortschreiben" on needs a plan end (one generation with preview).
+    const autoTurnsOn = input.autoExtendEnabled === true && !existing.autoExtendEnabled;
+    if (autoTurnsOn && !hasPlanEnd(id)) return NextResponse.json({ error: "autoExtendNoPlan" }, { status: 400 });
 
     const rotation = updateRotation(id, input);
+    // [fork] SPEC 12.51: switched on or a new lead → the next hourly run checks the rotation again today.
+    if (rotation.autoExtendEnabled && (autoTurnsOn || rotation.autoExtendMonths !== existing.autoExtendMonths)) {
+      resetAutoExtendCheck(id);
+    }
     await logUserAction<RotationUpdatedMetadata>({
       action: "rotation.updated",
       userId: user?.id,

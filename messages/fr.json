@@ -1670,7 +1670,10 @@
       "yearDelta": "Delta invalide (0–52).",
       "notMember": "Cette personne ne participe pas à la rotation.",
       "adminOnly": "Seuls les administrateurs peuvent créer des rotations et ajouter des participants.",
-      "memberNotShared": "Les nouveaux participants doivent être propriétaires de l'agenda ou y avoir un partage."
+      "memberNotShared": "Les nouveaux participants doivent être propriétaires de l'agenda ou y avoir un partage.",
+      "autoExtendEnabled": "Réglage non valide pour « Prolonger automatiquement ».",
+      "autoExtendMonths": "Anticipation : de 1 à 24 mois.",
+      "autoExtendNoPlan": "« Prolonger automatiquement » ne peut être activé qu'après une première génération via « Générer des services »."
     }
   },
   "swap": {

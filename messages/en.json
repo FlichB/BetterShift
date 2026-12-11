@@ -1670,7 +1670,10 @@
       "yearDelta": "Invalid delta (0–52).",
       "notMember": "This person is not a participant of the rotation.",
       "adminOnly": "Only admins can create rotations and add participants.",
-      "memberNotShared": "New participants must own the calendar or have it shared with them."
+      "memberNotShared": "New participants must own the calendar or have it shared with them.",
+      "autoExtendEnabled": "Invalid setting for \"Extend automatically\".",
+      "autoExtendMonths": "Lead time: 1 to 24 months.",
+      "autoExtendNoPlan": "\"Extend automatically\" can only be turned on once the rotation has been generated via \"Generate duties\"."
     }
   },
   "swap": {

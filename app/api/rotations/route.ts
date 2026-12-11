@@ -39,6 +39,8 @@ export async function POST(request: NextRequest) {
     }
     const rateLimitResponse = rateLimit(request, user?.id, "bundle-mutations", input.calendarId);
     if (rateLimitResponse) return rateLimitResponse;
+    // [fork] SPEC 12.51: a new rotation has no plan end yet, so the automatic extension cannot be on.
+    if (input.autoExtendEnabled) return NextResponse.json({ error: "autoExtendNoPlan" }, { status: 400 });
 
     const referenceError = await checkRotationReferences(input, user?.id);
     if (referenceError) return NextResponse.json({ error: referenceError }, { status: 400 });

@@ -1670,7 +1670,10 @@
       "yearDelta": "Delta no válido (0–52).",
       "notMember": "Esta persona no participa en la rotación.",
       "adminOnly": "Solo los administradores pueden crear rotaciones y añadir participantes.",
-      "memberNotShared": "Los nuevos participantes deben ser propietarios del calendario o tenerlo compartido."
+      "memberNotShared": "Los nuevos participantes deben ser propietarios del calendario o tenerlo compartido.",
+      "autoExtendEnabled": "Ajuste no válido para “Ampliar automáticamente”.",
+      "autoExtendMonths": "Antelación: de 1 a 24 meses.",
+      "autoExtendNoPlan": "“Ampliar automáticamente” solo se puede activar cuando la rotación se haya generado una vez con “Generar turnos”."
     }
   },
   "swap": {
