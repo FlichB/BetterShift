@@ -1,3 +1,4 @@
+import type { RotationInput } from "@/lib/rotation/validate";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -87,4 +88,45 @@ export function seedHolidays(ownerId: string, entries: { date: string; title: st
       .run();
   }
   return calendarId;
+}
+
+/** [fork] A weekly Saturday rotation with 2 Plätze from 2026-11-02, as in lib/rotation/__tests__/service.test.ts. */
+export function rotationInputFor(
+  team: { calendarId: string; presetId: string },
+  memberIds: string[],
+  name = "Samstagsdienst"
+): RotationInput {
+  return {
+    name,
+    calendarId: team.calendarId,
+    presetId: team.presetId,
+    memberIds,
+    perShift: 2,
+    period: "week",
+    periodDays: null,
+    startDate: "2026-11-02",
+    startOffset: 0,
+    weekdays: [6],
+    skipDates: [],
+    closedTitle: "Geschlossen",
+    holidayCalendarId: null,
+    holidayOpenDates: [],
+    entryTitle: "{Nickname} Dienst",
+    dayOffEnabled: false,
+    dayOffTitle: "{Nickname} dienstfrei",
+    dayOffTiming: "after",
+    dayOffExcludedIds: [],
+    yearlyFairness: false,
+    minPresent: null,
+    reinforcedDates: [],
+  };
+}
+
+/** [fork] A plain shift in the calendar; returns its id. */
+export function insertShift(calendarId: string, date = "2026-11-07"): string {
+  return db
+    .insert(shifts)
+    .values({ calendarId, date: parseLocalDate(date), startTime: "09:30", endTime: "15:00", title: "Dienst" })
+    .returning({ id: shifts.id })
+    .get().id;
 }
