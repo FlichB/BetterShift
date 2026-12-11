@@ -143,14 +143,18 @@ Banned users:
 
 ### Deleting Users
 
-Deleting a user permanently removes:
+Only superadmins delete users. Deleting is refused (HTTP 409; the dialog lists the reasons instead of the delete button) while the person
 
-- User account and profile
-- All sessions
-- All owned calendars (including shifts, presets, notes)
-- All calendar shares they created
+- is a participant of a rotation – remove them from the rotation and regenerate first, or
+- owns calendars – transfer them first (Calendar Management → Transfer).
 
-This action cannot be undone. A confirmation dialog requires typing the user's email.
+This holds for every way an account can be deleted: this dialog, "Delete account" in the profile (greyed out with a hint for these people), and better-auth's own `/delete-user` and `/admin/remove-user` endpoints.
+
+Deleting permanently removes the account, its sessions and linked logins, the person's own shares and subscriptions, and with the account their swap history, days off (Dienstfrei) and vacations. Places of other people that the account assigned (for example by generating a rotation) and shares and share links it created are first handed to the owner of the calendar (places and shares fall back to their holder if the calendar has no owner; share links of an ownerless calendar go with the account), so nobody else loses a place or a share. Shifts, presets and notes the account created stay; their creator becomes unknown.
+
+When someone leaves the team, prefer: remove them from the rotation, regenerate, ban the account. See [`ROTATION_AND_SWAPS.md`](ROTATION_AND_SWAPS.md).
+
+This action cannot be undone. The dialog asks you to tick a box and type the user's name.
 
 ---
 
