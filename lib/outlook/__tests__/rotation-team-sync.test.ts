@@ -89,7 +89,7 @@ describe("cancelling and counting team copies", () => {
     expect(graph.cancelComments.get(team.eventId!)).toBe("Team");
   });
 
-  it("counts team copies, Schließtag copies included, for a smaller horizon but keeps the status on the holder events", async () => {
+  it("counts team copies, SchlieÃŸtag copies included, for a smaller horizon but keeps the status on the holder events", async () => {
     const s = await setup();
     const graph = new FakeGraph();
     const options = { renderBody: () => "<p>b</p>", cancelComment: "x", rotationId: s.rotation.id, limit: 1000 };

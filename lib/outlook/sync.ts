@@ -39,7 +39,7 @@ export interface SyncOptions {
   horizonCancelComment?: (months: number) => string;
   /** [fork] SPEC 12.52: text for a cancelled vacation event (own or team); falls back to cancelComment. */
   vacationCancelComment?: string;
-  /** [fork] SPEC 12.53: text for a cancelled team copy of a duty, Dienstfrei or Schlieﬂtag; falls back to cancelComment. */
+  /** [fork] SPEC 12.53: text for a cancelled team copy of a duty, Dienstfrei or Schlie√ütag; falls back to cancelComment. */
   teamCancelComment?: string;
   rotationId?: string;
   limit?: number;
