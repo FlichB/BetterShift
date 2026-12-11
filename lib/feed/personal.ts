@@ -1,5 +1,6 @@
 // [fork] Personal ICS feed "nur meine Dienste" (spec 12.20): every duty the user currently holds a
 // Platz in, across calendars, so swaps show up on the next client refresh without further action.
+import { isBanActive } from "@/lib/people/bans"; // [fork] SPEC 12.50
 import { and, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { calendars as calendarsTable, shiftSignups, shifts, user } from "@/lib/db/schema";
@@ -30,8 +31,7 @@ export interface PersonalDuty {
 /** Same rule as canReadFeed() and better-auth's admin plugin: an expired ban no longer counts. */
 export function isUserBanned(userId: string, now: Date): boolean {
   const row = db.select({ banned: user.banned, banExpires: user.banExpires }).from(user).where(eq(user.id, userId)).get();
-  if (!row?.banned) return false;
-  return !row.banExpires || row.banExpires.getTime() > now.getTime();
+  return row ? isBanActive(row, now) : false;
 }
 
 export async function loadPersonalDuties(

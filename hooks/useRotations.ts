@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/query-keys";
 import { rotationQueryKeys } from "@/lib/rotation/query-keys";
 import type { CalendarMember } from "@/lib/types";
-import type { GenerationPlan } from "@/lib/rotation/plan";
+import type { GenerationPreview } from "@/lib/rotation/service"; // [fork] SPEC 12.50
 import type { GenerationSummary, RotationDetail } from "@/lib/rotation/service";
 import type { RotationInput } from "@/lib/rotation/validate";
 
@@ -76,7 +76,7 @@ export function useDeleteRotation() {
 }
 
 export function usePreviewRotation() {
-  return useMutation<GenerationPlan, RotationApiError, { id: string; from: string; to: string }>({
+  return useMutation<GenerationPreview, RotationApiError, { id: string; from: string; to: string }>({
     mutationFn: ({ id, from, to }) =>
       request(`/api/rotations/${id}/preview`, { method: "POST", body: JSON.stringify({ from, to }) }),
   });

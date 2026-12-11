@@ -1577,6 +1577,8 @@
       "reinforced": "{count} persone",
       "closeAgain": "Richiudi",
       "warnings": "Avvisi",
+      "banned": "{user} è bloccato: rimuovilo dalla rotazione prima di generare.",
+      "bannedUntil": "{user} è bloccato fino al {date}: rimuovilo dalla rotazione prima di generare.",
       "warning": {
         "lockedNonMember": "{date}: {user} non è più un partecipante ma ha un posto scambiato.",
         "lockedWithoutDuty": "{date}: nessun turno è più previsto, ma esistono posti scambiati – il turno resta.",

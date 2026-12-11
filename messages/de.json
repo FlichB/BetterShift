@@ -1577,6 +1577,8 @@
       "reinforced": "{count} Personen",
       "closeAgain": "Doch schließen",
       "warnings": "Hinweise",
+      "banned": "{user} ist gesperrt – vor dem Generieren aus der Rotation entfernen.",
+      "bannedUntil": "{user} ist bis {date} gesperrt – vor dem Generieren aus der Rotation entfernen.",
       "warning": {
         "lockedNonMember": "{date}: {user} ist kein Teilnehmer mehr, hat aber einen getauschten Platz.",
         "lockedWithoutDuty": "{date}: Kein Dienst mehr geplant, aber getauschte Plätze vorhanden – der Dienst bleibt bestehen.",

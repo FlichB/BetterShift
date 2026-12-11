@@ -1577,6 +1577,8 @@
       "reinforced": "{count, plural, one {# osoba} few {# osoby} other {# osob}}",
       "closeAgain": "Přece zavřít",
       "warnings": "Upozornění",
+      "banned": "{user} je zablokován – před generováním odeberte z rotace.",
+      "bannedUntil": "{user} je zablokován do {date} – před generováním odeberte z rotace.",
       "warning": {
         "lockedNonMember": "{date}: {user} už není účastník, ale má vyměněné místo.",
         "lockedWithoutDuty": "{date}: Žádná služba už není naplánovaná, ale existují vyměněná místa – služba zůstane.",

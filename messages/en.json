@@ -1577,6 +1577,8 @@
       "reinforced": "{count} people",
       "closeAgain": "Close after all",
       "warnings": "Notes",
+      "banned": "{user} is banned – remove them from the rotation before generating.",
+      "bannedUntil": "{user} is banned until {date} – remove them from the rotation before generating.",
       "warning": {
         "lockedNonMember": "{date}: {user} is no longer a participant but has a swapped slot.",
         "lockedWithoutDuty": "{date}: No duty planned any more, but swapped slots exist – the duty stays.",
