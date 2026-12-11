@@ -24,7 +24,7 @@ Die Bedienung von Rotationen, Tauschbörse und persönlichem Kalender-Feed sowie
 - **Urlaubstermine:** Jeder genehmigte Urlaub wird ein ganztägiger Termin mit der Person als einzigem Teilnehmer und Status „Abwesend". Sie gehören zu keiner Rotation und entstehen für jede Person mit E-Mail-Adresse, sobald Outlook eingerichtet ist, unabhängig vom Schalter einer Rotation. Nach dem Update auf diese Version bekommen Personen ohne Outlook-fähige Rotation beim ersten Abgleich eine Einladung je künftigem genehmigtem Urlaub. Informiere das Team vorher. Einzelheiten in [`ROTATION_AND_SWAPS.md`](ROTATION_AND_SWAPS.md), Abschnitt 4b.
 - Abwesenheiten mit Uhrzeit erscheinen als Termin mit Uhrzeit (Status Abwesend).
 - **Termine ans Team:** Ist in einem Kalender „Termine in Outlook ans Team schicken“ eingeschaltet, bekommt das Team zusätzlich einen eigenen Team-Termin (Status Frei, ohne Erinnerung) zu jedem Dienst-Platz, jedem Dienstfrei, jedem Schließtag der Rotationen mit „In Outlook (office@) eintragen“ und zu jedem genehmigten Urlaub („{Nickname} frei“). Eingeladen sind Besitzer und alle mit Zuweisung, nie der Inhaber des Eintrags selbst. Das sind pro Eintrag und pro Änderung zusätzliche Einladungen bzw. Aktualisierungen für jedes Mitglied; beim Einschalten nennt die App die Zahlen und fragt nach. office@ schickt höchstens 50 Aufrufe pro Minute. Einzelheiten in [`ROTATION_AND_SWAPS.md`](ROTATION_AND_SWAPS.md), Abschnitt 4b.
-- **Wie weit im Voraus:** Pro Rotation werden Plätze, Dienstfrei und Schließtage nur bis zu einer Grenze eingetragen (Standard 3 Monate, einstellbar 1–24 Monate oder unbegrenzt, siehe [`ROTATION_AND_SWAPS.md`](ROTATION_AND_SWAPS.md) Abschnitt 6); Urlaubstermine sind nicht begrenzt. Nach dem Update auf diese Version sagt der erste Abgleich alle schon verschickten Termine hinter 3 Monaten ab (Absagetext: Der Termin kommt automatisch neu, sobald er weniger als 3 Monate entfernt ist); je Rotation mit einem Jahr Vorlauf sind das mehrere Dutzend Absagen pro Person. Informiere das Team vorher.
+- **Wie weit im Voraus:** Pro Rotation werden Plätze, Dienstfrei und Schließtage nur bis zu einer Grenze eingetragen (Standard 3 Monate, einstellbar 1–24 Monate oder unbegrenzt, siehe [`ROTATION_AND_SWAPS.md`](ROTATION_AND_SWAPS.md) Abschnitt 7); Urlaubstermine sind nicht begrenzt. Nach dem Update auf diese Version sagt der erste Abgleich alle schon verschickten Termine hinter 3 Monaten ab (Absagetext: Der Termin kommt automatisch neu, sobald er weniger als 3 Monate entfernt ist); je Rotation mit einem Jahr Vorlauf sind das mehrere Dutzend Absagen pro Person. Informiere das Team vorher.
 - **Exchange verschickt den Rest**: Einladungen, Aktualisierungen und Absagen kommen von Exchange selbst, die App sendet sie nicht.
 - **Benachrichtigungs-Mails** werden über Graph `sendMail` von office@ verschickt: Tausch (neues Angebot, Direktanfrage, angenommen, abgelehnt, erzwungener Tausch, Ausgleich), Dienstfrei (Sperre, Vorschläge, Antworten, Erinnerung) und Urlaub (Anträge, Entscheidungen, direkte Einträge). Jeder Benutzer kann die Arten auf `/swaps` unter „Benachrichtigungen" einzeln abschalten.
 - Benötigt wird **eine** Entra-App mit Anwendungsberechtigungen (kein Benutzer-Login, kein Redirect).
@@ -104,14 +104,6 @@ Die Anmelde-E-Mail eines Benutzers muss seine Microsoft-365-Adresse sein; sie wi
 ## Testen
 
 1. **Trockenlauf**: `OUTLOOK_ORGANIZER=office@example.test`, `OUTLOOK_DRY_RUN=true`, `OUTLOOK_SYNC_INTERVAL_SECONDS=15` setzen. Beim Einschalten des Schalters einer Rotation erscheint im Server-Log je künftigem Platz eine Zeile `[Outlook dry-run] create …` (ganztägig, Status Frei, ein Teilnehmer); ein Tausch erzeugt ein `cancel` an den bisherigen und ein `create` (Einladung) für den neuen Inhaber sowie ein `update` am Termin des Partners (Zeile „Mit: …"), dazu `mail "…"`; Ausschalten erzeugt `cancel`.
-
-   > **Warnung:** Der Trockenlauf legt Termin-IDs `dry-…` in `outlook_events` ab. Bevor du auf den echten Betrieb umstellst, den Container stoppen, `./data` sichern und diese Einträge löschen:
-   >
-   > ```bash
-   > docker compose run --rm --no-deps --entrypoint node bettershift -e "const D=require('better-sqlite3');const db=new D('/app/data/sqlite.db');console.log(db.prepare(\"delete from outlook_events where event_id like 'dry-%'\").run())"
-   > ```
-   >
-   > Erst danach `OUTLOOK_DRY_RUN=false` setzen. Sonst werden diese Termine nie wirklich verschickt, und spätere Änderungen daran schlagen fehl.
 2. **Echt**: Dry-Run abschalten und die vier Pflichtvariablen setzen. Den Schalter für **eine** Rotation aktivieren und prüfen:
    - Im office@-Kalender steht pro künftigem Platz ein ganztägiger Termin (Status Frei).
    - Ein Teilnehmer hat die Einladung im Posteingang.
@@ -124,6 +116,14 @@ Die Anmelde-E-Mail eines Benutzers muss seine Microsoft-365-Adresse sein; sie wi
    - Den Zeitraum der Rotation auf 1 Monat verkleinern: Die App nennt vorher die Zahl der Absagen; die Teilnehmer bekommen Absagen mit dem Hinweis „wird automatisch neu eingeladen …". Wieder auf 3 Monate stellen: Die Termine kommen als neue Einladungen.
    - Eine Rotation ausschalten, die Schließeinträge hat: Der Schließtermin (ohne Teilnehmer) muss aus dem Kalender verschwinden. Graph lehnt die Absage dafür mit 400 ab; die App löscht ihn dann stattdessen.
 3. Erst danach weitere Rotationen aktivieren.
+
+**Warnung zum Trockenlauf:** Der Trockenlauf legt Termin-IDs `dry-…` in `outlook_events` ab. Bevor du auf den echten Betrieb umstellst, den Container stoppen, `./data` sichern und diese Einträge löschen:
+
+```bash
+docker compose run --rm --no-deps --entrypoint node bettershift -e "const D=require('better-sqlite3');const db=new D('/app/data/sqlite.db');console.log(db.prepare(\"delete from outlook_events where event_id like 'dry-%'\").run())"
+```
+
+Erst danach `OUTLOOK_DRY_RUN=false` setzen. Sonst werden diese Termine nie wirklich verschickt, und spätere Änderungen daran schlagen fehl.
 
 ## Fehlerbilder
 
