@@ -29,6 +29,7 @@ describe("desiredEvents", () => {
       end: { dateTime: "2026-11-08T00:00:00", timeZone: "W. Europe Standard Time" },
       isAllDay: true,
       showAs: "free",
+      reminder: true,
       attendees: [{ address: "g.maier@example.at", name: "Günther Maier" }],
       details: { time: "09:30–15:00", partners: ["Anna Berger"] },
     });

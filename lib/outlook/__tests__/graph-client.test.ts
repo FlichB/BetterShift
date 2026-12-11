@@ -19,6 +19,7 @@ const input: EventInput = {
   end: { dateTime: "2026-11-07T15:00:00", timeZone: GRAPH_TIME_ZONE },
   isAllDay: false,
   showAs: "busy",
+  reminder: true,
   attendees: [{ address: "a@firma.at", name: "Anna" }],
   details: { time: null, partners: [] },
   bodyHtml: "<p>x</p>",
@@ -139,6 +140,15 @@ describe("createGraphClient", () => {
     const { calls, fetchImpl } = fakeFetch([token(), json(201, { id: "ev9" })]);
     await createGraphClient(config, fetchImpl).createEvent({ ...input, showAs: "free" }, "tx-9");
     expect(JSON.parse(String(calls[1].init.body))).toMatchObject({ showAs: "free" });
+  });
+
+  it("turns the reminder off only for an event that asks for it (SPEC 12.52)", async () => {
+    const { calls, fetchImpl } = fakeFetch([token(), json(201, { id: "ev1" }), json(200, {})]);
+    const client = createGraphClient(config, fetchImpl);
+    await client.createEvent(input, "tx-1");
+    await client.updateEvent("ev1", { ...input, reminder: false });
+    expect(JSON.parse(String(calls[1].init.body)).isReminderOn).toBe(true);
+    expect(JSON.parse(String(calls[2].init.body)).isReminderOn).toBe(false);
   });
 
   it("cancels an event with the comment in the body", async () => {
