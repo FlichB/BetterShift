@@ -2097,7 +2097,7 @@
     "calendarSetting": {
       "title": "Urlaub in diesem Kalender",
       "hint": "Mitglieder können hier Urlaub beantragen; genehmigter Urlaub erscheint im Kalender.",
-      "forced": "Kalender mit Rotation haben Urlaub immer.",
+      "withRotation": "Teilnehmer der Rotation haben hier immer Urlaub. Der Schalter gilt für alle anderen Mitglieder.",
       "adminOnly": "Nur Admins können diesen Schalter ändern.",
       "failed": "Die Einstellung konnte nicht gespeichert werden."
     },

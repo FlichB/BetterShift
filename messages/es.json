@@ -2097,7 +2097,7 @@
     "calendarSetting": {
       "title": "Vacaciones en este calendario",
       "hint": "Los miembros pueden solicitar vacaciones aquí; las vacaciones aprobadas aparecen en el calendario.",
-      "forced": "Los calendarios con rotación siempre tienen vacaciones.",
+      "withRotation": "Los participantes de la rotación siempre tienen vacaciones aquí. El interruptor se aplica a los demás miembros.",
       "adminOnly": "Solo los administradores pueden cambiar este interruptor.",
       "failed": "No se pudo guardar el ajuste."
     },

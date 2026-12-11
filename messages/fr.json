@@ -2097,7 +2097,7 @@
     "calendarSetting": {
       "title": "Congés dans ce calendrier",
       "hint": "Les membres peuvent demander des congés ici ; les congés approuvés apparaissent dans le calendrier.",
-      "forced": "Les calendriers avec rotation ont toujours les congés.",
+      "withRotation": "Les participants de la rotation ont toujours les congés ici. L'interrupteur s'applique aux autres membres.",
       "adminOnly": "Seuls les administrateurs peuvent modifier ce réglage.",
       "failed": "Le réglage n'a pas pu être enregistré."
     },

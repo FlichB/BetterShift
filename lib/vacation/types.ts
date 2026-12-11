@@ -106,8 +106,9 @@ export interface VacationPreview {
   rotations: RotationPreview[];
 }
 
-/** SPEC 12.45: the calendar's Urlaub switch; a calendar with a rotation always has Urlaub. */
+/** SPEC 12.45: the calendar's Urlaub switch. Rotation members always have Urlaub there; the switch covers everyone else. */
 export interface CalendarVacationSetting {
+  /** The explicit switch (SPEC 12.48), also in a calendar with a rotation. */
   enabled: boolean;
   hasRotation: boolean;
   /** [fork] SPEC 12.48: only admins with canManageRotations switch Urlaub on or off. */

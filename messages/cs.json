@@ -2097,7 +2097,7 @@
     "calendarSetting": {
       "title": "Dovolená v tomto kalendáři",
       "hint": "Členové zde mohou žádat o dovolenou; schválená dovolená se zobrazí v kalendáři.",
-      "forced": "Kalendáře s rotací mají dovolenou vždy.",
+      "withRotation": "Účastníci rotace tu mají dovolenou vždy. Přepínač platí pro všechny ostatní členy.",
       "adminOnly": "Tento přepínač mohou měnit jen administrátoři.",
       "failed": "Nastavení se nepodařilo uložit."
     },
