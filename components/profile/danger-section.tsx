@@ -11,12 +11,15 @@ import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { DangerZone, Field, inputClass, ListRow } from "@/components/form-kit";
 import { PanelBody } from "@/components/panel-dialog";
 import { accountContentClass } from "@/components/profile/account-layout";
+import { useAuth } from "@/hooks/useAuth";
+import { useRemovalBlockers } from "@/hooks/useRemovalBlockers"; // [fork] SPEC 12.50
 import { useSignOut } from "@/hooks/useSignOut";
 import { signOut } from "@/lib/auth/client";
 import {
   isRateLimitError,
   handleRateLimitError,
 } from "@/lib/rate-limit-client";
+import { ACCOUNT_IN_USE, calendarList, hasRemovalBlockers, rotationList } from "@/lib/people/removal-types"; // [fork] SPEC 12.50
 import { cn } from "@/lib/utils";
 
 export function DangerSection({ hasPasswordAuth }: { hasPasswordAuth: boolean }) {
@@ -26,6 +29,20 @@ export function DangerSection({ hasPasswordAuth }: { hasPasswordAuth: boolean })
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+
+  // [fork] SPEC 12.50: Teilnehmer and calendar owners cannot delete their account; the server refuses anyway
+  const { user } = useAuth();
+  const { data: blockers, isLoading: blockersLoading } = useRemovalBlockers(user?.id ?? "");
+  const blocked = blockers ? hasRemovalBlockers(blockers) : false;
+  const blockedHint =
+    blockers && blocked
+      ? [
+          blockers.rotations.length > 0 ? t("profile.deleteBlockedRotations", { rotations: rotationList(blockers) }) : null,
+          blockers.calendars.length > 0 ? t("profile.deleteBlockedCalendars", { calendars: calendarList(blockers) }) : null,
+        ]
+          .filter(Boolean)
+          .join(" ")
+      : null;
 
   const handleDeleteAccount = async () => {
     setIsDeleting(true);
@@ -43,6 +60,13 @@ export function DangerSection({ hasPasswordAuth }: { hasPasswordAuth: boolean })
       }
 
       const data = await response.json();
+
+      // [fork] SPEC 12.50: became a Teilnehmer or owner since the page loaded
+      if (response.status === 409 && data.error === ACCOUNT_IN_USE) {
+        toast.error(t("profile.accountInUse"));
+        setShowDeleteDialog(false);
+        return;
+      }
 
       if (!response.ok) {
         toast.error(data.error || t("common.error"));
@@ -81,15 +105,17 @@ export function DangerSection({ hasPasswordAuth }: { hasPasswordAuth: boolean })
           icon={TriangleAlert}
           title={t("auth.deleteAccount")}
           description={
-            hasPasswordAuth
+            blockedHint ??
+            (hasPasswordAuth
               ? `${t("profile.deleteImpact")} ${t("profile.deleteNeedsPassword")}`
-              : t("profile.deleteImpact")
+              : t("profile.deleteImpact"))
           }
           action={
             <Button
               variant="outline"
               size="sm"
               className="h-9 border-danger-line bg-surface-card font-semibold text-danger hover:bg-danger-soft hover:text-danger"
+              disabled={blocked || blockersLoading}
               onClick={() => setShowDeleteDialog(true)}
             >
               {t("common.delete")}

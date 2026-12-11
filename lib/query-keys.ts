@@ -98,6 +98,8 @@ export const queryKeys = {
   // [fork] SPEC 12.49: the signed-in user's own first name, last name and nickname
   people: {
     mine: (userId: string) => ["people", "mine", userId] as const,
+    // [fork] SPEC 12.50: rotations and calendars that block deleting the own account
+    removalBlockers: (userId: string) => ["people", "removal-blockers", userId] as const,
   },
 
   // Per-account preferences

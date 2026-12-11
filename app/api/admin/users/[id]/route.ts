@@ -136,6 +136,7 @@ export async function GET(
       sharesCount: sharesCount,
       accounts,
       sessionsCount: Number(sessionsCount?.count || 0),
+      removalBlockers: accountRemovalBlockers(targetUserId), // [fork] SPEC 12.50
     });
   } catch (error) {
     console.error("Failed to fetch user details:", error);

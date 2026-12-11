@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { callName, cleanName } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { queryKeys } from "@/lib/query-keys";
+import type { RemovalBlockers } from "@/lib/people/removal-types"; // [fork] SPEC 12.50
 import type { User } from "@/lib/auth";
 import { BACKGROUND_REFETCH_INTERVAL } from "@/lib/query-client";
 import {
@@ -74,6 +75,7 @@ export interface UserDetails extends AdminUser {
     createdAt: Date;
   }>;
   sessionsCount: number;
+  removalBlockers: RemovalBlockers; // [fork] SPEC 12.50
   ownedCalendars: Array<{
     id: string;
     name: string;
@@ -134,6 +136,7 @@ export async function fetchAdminUserDetails(userId: string): Promise<UserDetails
       createdAt: new Date(account.createdAt as string),
     })),
     sessionsCount: data.sessionsCount,
+    removalBlockers: data.removalBlockers ?? { rotations: [], calendars: [] }, // [fork] SPEC 12.50
   };
 }
 
@@ -266,6 +269,10 @@ async function deleteUserApi(
   });
 
   if (!response.ok) {
+    // [fork] SPEC 12.50: Teilnehmer or calendar owner
+    if (response.status === 409) {
+      throw new Error(t("admin.accountInUse"));
+    }
     if (response.status === 403) {
       throw new Error(t("admin.accessDenied"));
     }
