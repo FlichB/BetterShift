@@ -15,7 +15,7 @@ export function CalendarVacationSwitch({ calendarId }: { calendarId: string }) {
   if (!setting.data) return null;
   const { enabled, hasRotation, canToggle, teamOutlook } = setting.data;
   const noEffect = !enabled && !hasRotation; // the team switch does nothing in a calendar without Urlaub
-  const failed =() => toast.error(t("vacation.calendarSetting.failed"));
+  const failed = () => toast.error(t("vacation.calendarSetting.failed"));
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-4">
