@@ -51,6 +51,7 @@ export function rotationsInCalendarOf(
  * shift_signups.signed_up_by, calendar_shares.shared_by and calendar_access_tokens.created_by cascade on delete,
  * so deleting an account would take every Platz it generated and every share and link it created with it. Rows of other people move to the owner
  * of the row's calendar; without an owner (or if that is the person) to the row's own user.
+ * shifts, shift_presets and calendar_notes keep their rows and just lose the creator mark (see below).
  * Raw SQL keeps the correlated subqueries unambiguous.
  */
 export function releaseAuthoredRows(
@@ -82,5 +83,10 @@ export function releaseAuthoredRows(
     where calendar_access_tokens.created_by = ${userId}
       and exists (select 1 from calendars where calendars.id = calendar_access_tokens.calendar_id
                   and calendars.owner_id is not null and calendars.owner_id <> ${userId})`);
+  // Migration 0022 added created_by on these tables without ON DELETE (NO ACTION), although schema.ts says "set null".
+  // Null means "no known creator", so clear it here or the user row cannot be deleted.
+  for (const table of ["shifts", "shift_presets", "calendar_notes"]) {
+    writer.run(sql.raw(`update ${table} set created_by = null where created_by = '${userId.replace(/'/g, "''")}'`));
+  }
   return { signups: signups.changes, shares: shares.changes, links: links.changes };
 }

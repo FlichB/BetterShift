@@ -1,12 +1,15 @@
 // [fork] SPEC 12.50: removal blockers and handing over rows an account authored for others.
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { parseLocalDate } from "@/lib/date-utils";
 import { db } from "@/lib/db";
 import {
   calendarAccessTokens,
+  calendarNotes,
   calendarPermissionBundles,
   calendarShares,
   calendars,
+  shiftPresets,
   shiftSignups,
   shifts,
   user,
@@ -25,14 +28,6 @@ function signupsOf(calendarId: string) {
     .innerJoin(shifts, eq(shifts.id, shiftSignups.shiftId))
     .where(eq(shifts.calendarId, calendarId))
     .all();
-}
-
-/**
- * Migration 0022 added shifts.created_by with NO ACTION although the schema says "set null", so a user who created
- * shifts cannot be deleted in a migrated database. Not part of this task; the fixtures clear it to reach the cascade under test.
- */
-function clearShiftCreators(calendarId: string) {
-  db.update(shifts).set({ createdBy: null }).where(eq(shifts.calendarId, calendarId)).run();
 }
 
 const sharedByOf = (calendarId: string, userId: string) =>
@@ -101,7 +96,8 @@ describe("releaseAuthoredRows", () => {
     const rotation = createRotation(rotationInputFor(team, team.memberIds), team.ownerId);
     await runGeneration(rotation.id, "2026-11-02", "2026-11-30", admin, now);
     expect(signupsOf(team.calendarId).length).toBeGreaterThan(0);
-    clearShiftCreators(team.calendarId);
+    // Only the creator marks are cleared (migration 0022 left them NO ACTION), so the signup cascade is what remains.
+    db.update(shifts).set({ createdBy: null }).where(eq(shifts.calendarId, team.calendarId)).run();
     db.delete(user).where(eq(user.id, admin)).run();
     expect(signupsOf(team.calendarId)).toHaveLength(0);
   });
@@ -115,7 +111,6 @@ describe("releaseAuthoredRows", () => {
     expect(before.every((s) => s.signedUpBy === admin)).toBe(true);
 
     expect(db.transaction((tx) => releaseAuthoredRows(tx, admin))).toEqual({ signups: before.length, shares: 0, links: 0 });
-    clearShiftCreators(team.calendarId);
     db.delete(user).where(eq(user.id, admin)).run();
 
     const after = signupsOf(team.calendarId);
@@ -148,6 +143,33 @@ describe("releaseAuthoredRows", () => {
     db.update(calendars).set({ ownerId: null }).where(eq(calendars.id, team.calendarId)).run();
     releaseAuthoredRows(db, admin);
     expect(signupsOf(team.calendarId)).toEqual([{ userId: team.memberIds[0], signedUpBy: team.memberIds[0] }]);
+  });
+
+  it("clears creator marks on shifts, presets and notes so the account can be deleted", () => {
+    const team = seedTeam({ members: 0 });
+    const admin = createUser("Ada", "admin");
+    const shiftId = db
+      .insert(shifts)
+      .values({ calendarId: team.calendarId, date: parseLocalDate("2026-11-07"), startTime: "09:30", endTime: "15:00", title: "Dienst", createdBy: admin })
+      .returning({ id: shifts.id })
+      .get().id;
+    const presetId = db
+      .insert(shiftPresets)
+      .values({ calendarId: team.calendarId, title: "P", startTime: "08:00", endTime: "12:00", createdBy: admin })
+      .returning({ id: shiftPresets.id })
+      .get().id;
+    const noteId = db
+      .insert(calendarNotes)
+      .values({ calendarId: team.calendarId, date: parseLocalDate("2026-11-07"), note: "N", createdBy: admin })
+      .returning({ id: calendarNotes.id })
+      .get().id;
+
+    releaseAuthoredRows(db, admin);
+    db.delete(user).where(eq(user.id, admin)).run();
+
+    expect(db.select({ c: shifts.createdBy }).from(shifts).where(eq(shifts.id, shiftId)).get()).toEqual({ c: null });
+    expect(db.select({ c: shiftPresets.createdBy }).from(shiftPresets).where(eq(shiftPresets.id, presetId)).get()).toEqual({ c: null });
+    expect(db.select({ c: calendarNotes.createdBy }).from(calendarNotes).where(eq(calendarNotes.id, noteId)).get()).toEqual({ c: null });
   });
 
   it("hands shares the person created to the calendar owner", () => {
