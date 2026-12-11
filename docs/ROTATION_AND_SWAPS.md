@@ -11,11 +11,12 @@ Diese Anleitung beschreibt die Fork-Erweiterungen von BetterShift: Dienste reihu
    - [Dienstfrei](#4a-dienstfrei)
    - [Urlaub](#4b-urlaub)
    - [Mindestbesetzung an Werktagen](#4c-mindestbesetzung-an-werktagen)
-5. [Rechte](#5-rechte)
-6. [Benachrichtigungen und Outlook](#6-benachrichtigungen-und-outlook)
-7. [Persönlicher Kalender-Feed](#7-persönlicher-kalender-feed)
-8. [Betrieb](#8-betrieb)
-9. [Grenzen und bekannte Punkte](#9-grenzen-und-bekannte-punkte)
+5. [Neue Person aufnehmen und Person entfernen](#5-neue-person-aufnehmen-und-person-entfernen)
+6. [Rechte](#6-rechte)
+7. [Benachrichtigungen und Outlook](#7-benachrichtigungen-und-outlook)
+8. [Persönlicher Kalender-Feed](#8-persönlicher-kalender-feed)
+9. [Betrieb](#9-betrieb)
+10. [Grenzen und bekannte Punkte](#10-grenzen-und-bekannte-punkte)
 
 ---
 
@@ -60,7 +61,7 @@ Voraussetzungen im Teamkalender:
 
 - **Anmeldungen müssen eingeschaltet sein** (Kalendereinstellungen). Sonst haben Dienste keine Plätze, und die Seite weist darauf hin.
 - Ein **aktives Preset** legt Titel, Zeit und Farbe der Dienste fest. Beispiel Samstagsdienst: Preset „Samstagsdienst" von 09:30 bis 15:00.
-- Rotationen anlegen und Teilnehmer hinzufügen dürfen nur **Administratoren und Superadministratoren** der Instanz (siehe [Rechte](#5-rechte)). Alle Teilnehmer müssen im Kalender **Besitzer sein oder eine Freigabe haben**; ein öffentliches Abonnement oder ein Freigabelink reicht nicht. Fehlt jemand in der Auswahl, teile den Kalender zuerst mit ihm.
+- Rotationen anlegen und Teilnehmer hinzufügen dürfen nur **Administratoren und Superadministratoren** der Instanz (siehe [Rechte](#6-rechte)). Alle Teilnehmer müssen im Kalender **Besitzer sein oder eine Freigabe haben**; ein öffentliches Abonnement oder ein Freigabelink reicht nicht. Fehlt jemand in der Auswahl, teile den Kalender zuerst mit ihm.
 
 Unter `/rotations` den Kalender wählen und „Neue Rotation" anklicken. Die Felder:
 
@@ -139,7 +140,7 @@ Gut zu wissen:
 - **Hinweise:** „{user} ist kein Teilnehmer mehr, hat aber einen getauschten Platz" bzw. „Kein Dienst mehr geplant, aber getauschte Plätze vorhanden – der Dienst bleibt bestehen". Beim ersten Hinweis kannst du die Sperre mit „Sperre aufheben" lösen; beim zweiten bleibt der Dienst samt getauschten Plätzen bestehen.
 - **Gesperrte Teilnehmer:** Ist das Konto eines Teilnehmers gesperrt, steht unter „Hinweise“ „{user} ist gesperrt – vor dem Generieren aus der Rotation entfernen“ (bei befristeter Sperre mit Enddatum). Die Person wird nicht übersprungen: Sie bekommt weiter Plätze und Outlook-Einladungen, bis du sie austrägst. Abgelaufene Sperren zählen nicht.
 - **Ausfalltag aus der Vorschau.** „Fällt aus“ fragt nach dem Grund und trägt den Tag als Ausfalltag ein; die folgenden Besetzungen rücken nach.
-- **Teilnehmerwechsel:** Rotation bearbeiten, „Neustart ab Datum" setzen, speichern, ab diesem Datum neu generieren. Dienste vorher bleiben, wie sie waren.
+- **Teilnehmerwechsel:** Rotation bearbeiten, „Neustart ab Datum" setzen, speichern, ab diesem Datum neu generieren. Dienste vorher bleiben, wie sie waren. Die ganze Abfolge beim Aufnehmen und Entfernen steht in [Neue Person aufnehmen und Person entfernen](#5-neue-person-aufnehmen-und-person-entfernen).
 - **Löschen:** „Rotation löschen" fragt, ob die zukünftigen Dienste ebenfalls entfernt werden sollen („Zukünftige Dienste dieser Rotation ebenfalls löschen"). Vergangene Dienste bleiben als normale Schichten im Kalender stehen.
 
 ## 4. Tauschbörse
@@ -171,7 +172,7 @@ Die Status eines Angebots: „Offen", „Angenommen", „Abgelehnt", „Zurückg
 
 ### Erzwungener Tausch (Krankenstand)
 
-Fällt jemand kurzfristig aus, z. B. durch Krankenstand, kann die Rotations-Verwaltung (Besitzer, „Kalendereinstellungen verwalten" oder Administrator, siehe [Rechte](#5-rechte)) einen **erzwungenen Tausch** anlegen. Der Ausfallende braucht dafür kein Tauschrecht und muss nicht zustimmen.
+Fällt jemand kurzfristig aus, z. B. durch Krankenstand, kann die Rotations-Verwaltung (Besitzer, „Kalendereinstellungen verwalten" oder Administrator, siehe [Rechte](#6-rechte)) einen **erzwungenen Tausch** anlegen. Der Ausfallende braucht dafür kein Tauschrecht und muss nicht zustimmen.
 
 1. Im Dienst steht neben jedem Platzinhaber der Knopf „Tausch erzwingen: {Name}". Er öffnet das Fenster „Tausch erzwingen".
 2. Dort stehen „Ausfallend" (mit dem Platzinhaber vorbelegt), „Einspringer" und „Notiz" (z. B. „Krankenstand"). Beim Einspringer wählst du „Bestimmte Person" oder „Offen an alle".
@@ -337,7 +338,57 @@ Die **Mindestbesetzung** legt fest, wie viele Teilnehmer einer Rotation an jedem
 - Der Generator bleibt unverändert: Die Mindestbesetzung beeinflusst die Dienstplanung nicht, nur Dienstfrei und die Urlaubswarnung.
 - Nur Rotationen mit eingeschalteter Mindestbesetzung werden geprüft; Arbeitstage pro Person und Krankheit kennt die App nicht.
 
-## 5. Rechte
+## 5. Neue Person aufnehmen und Person entfernen
+
+Hier stehen die Schritte in der richtigen Reihenfolge; die Einzelheiten stehen in den verlinkten Abschnitten.
+
+### Neue Person aufnehmen
+
+Am besten legt ein Admin das Konto an: Namen, Nickname und Rolle stimmen dann von Anfang an, und die Registrierung kann ausgeschaltet bleiben. Alternativ registriert sich die Person selbst unter „Registrieren“ (nur wenn die Registrierung eingeschaltet ist); Nickname und Rolle ergänzt danach ein Admin.
+
+1. **Konto anlegen.** Im Admin-Panel unter „Benutzer“ auf „Benutzer erstellen“: „Vorname“, „Nachname“, bei Bedarf „Nickname“, „E-Mail“, „Rolle“ und ein Startpasswort unter „Passwort“. Die Person muss dieses Passwort beim ersten Login ändern.
+2. **Kalender teilen.** In den Kalendereinstellungen des Teamkalenders unter „Berechtigungen“ → „Zuweisungen“ die Person mit dem Bündel „Read“ einladen (siehe [Rechte](#6-rechte)). Ohne Freigabe fehlt sie in der Teilnehmerauswahl der Rotation.
+3. **In die Rotation aufnehmen.** Die Rotation bearbeiten, die Person an der gewünschten Stelle der Reihenfolge einfügen, „Neustart ab Datum“ auf den ersten Tag setzen, ab dem die neue Reihenfolge gelten soll, und speichern (siehe [Rotation anlegen](#2-rotation-anlegen)). Teilnehmer aufnehmen dürfen nur Administratoren und Superadministratoren.
+4. **Generieren.** Ab dem Neustart-Datum „Vorschau“ ansehen, dann „Übernehmen“ (siehe [Generieren](#3-generieren)). Erst jetzt bekommt die Person Plätze, Outlook-Einladungen und Einträge im Kalender-Feed.
+5. **Erster Login.** Die Person meldet sich mit ihrer E-Mail-Adresse und dem Startpasswort an; die App verlangt sofort ein neues Passwort („Passwortänderung erforderlich“). Danach bei Bedarf den [Kalender-Feed](#8-persönlicher-kalender-feed) einrichten (nicht nötig, wer Outlook-Einladungen von office@ bekommt) und auf `/swaps` unter „Benachrichtigungen“ die Mails einstellen (siehe [Benachrichtigungen und Outlook](#7-benachrichtigungen-und-outlook)).
+
+**Rolle wählen.** Die meisten im Team sind „Benutzer“. Wer Rotationen eines Kalenders ändern und generieren soll, braucht dafür keine Admin-Rolle, sondern ein Bündel mit „Kalendereinstellungen verwalten“ (siehe [Rechte](#6-rechte)).
+
+| Rolle | Darf |
+| --- | --- |
+| Benutzer | eigene Kalender anlegen und teilen; je nach Freigabe tauschen, Urlaub beantragen, den Kalender-Feed nutzen |
+| Admin | zusätzlich das Admin-Panel: Benutzer anlegen (nur mit Rolle „Benutzer“), Benutzer mit Rolle „Benutzer“ bearbeiten, Passwörter zurücksetzen (nicht bei Superadmins), Kalender übertragen, Audit-Logs lesen, Ankündigungen und Systemeinstellungen; außerdem Rotationen anlegen, Teilnehmer aufnehmen und den Schalter „Urlaub in diesem Kalender“ setzen |
+| Superadmin | zusätzlich Rollen ändern, Konten sperren und löschen, Admins bearbeiten, Audit-Logs löschen |
+
+**Nickname.** Nur setzen, wenn die Person anders gerufen wird als mit dem Vornamen oder wenn zwei Personen denselben Vornamen haben; im Dialog erscheint dann „Den Rufnamen „…“ hat auch …“. Der Rufname steht in allen Diensttiteln. Eine spätere Änderung schreibt die Titel um und verschickt Outlook-Aktualisierungen (siehe [Namen und Nickname](#namen-und-nickname)).
+
+**Startpasswort.** Gib es persönlich oder auf einem zweiten Weg weiter, z. B. per Anruf oder SMS, nie in derselben Nachricht wie Adresse und E-Mail. Vorlage für die Begrüßungsnachricht (Platzhalter ersetzen):
+
+```text
+Hallo <Vorname>,
+
+du hast jetzt ein Konto im Dienstplan: <BETTER_AUTH_URL>
+Du meldest dich mit deiner E-Mail-Adresse <E-Mail> an. Das Startpasswort bekommst du getrennt von mir;
+beim ersten Anmelden legst du ein eigenes fest.
+
+Wie Tauschbörse, Urlaub und Kalender-Abo funktionieren, steht im Benutzerhandbuch:
+<BETTER_AUTH_URL>/anleitung/benutzerhandbuch.html
+```
+
+### Person entfernen
+
+Verlässt jemand das Team, bleibt das Konto bestehen und wird gesperrt, nicht gelöscht: Vergangene Dienste, Tauschgeschichte und Urlaub bleiben so nachvollziehbar.
+
+1. **Austragen.** Die Rotation bearbeiten, die Person aus den Teilnehmern entfernen, „Neustart ab Datum“ auf den Tag nach ihrem letzten Arbeitstag setzen und speichern. Speichern allein ändert noch keinen Dienst.
+2. **Ab dann generieren.** Ab dem Neustart-Datum „Vorschau“ und „Übernehmen“. Erst das entfernt ihre künftigen Plätze, offenen Tauschangebote und ihr Dienstfrei, sagt ihre Outlook-Termine ab und nimmt die Dienste aus ihrem Feed.
+3. **Getauschte Plätze.** Künftige Plätze, die sie durch einen Tausch übernommen hat, bleiben gesperrt; unter „Hinweise“ steht „… ist kein Teilnehmer mehr, hat aber einen getauschten Platz“. Mit „Sperre aufheben“ gibst du den Platz frei; beim nächsten „Übernehmen“ wird er nach der Rotationsregel besetzt (siehe [Generieren](#3-generieren)).
+4. **Urlaub.** Austragen und Generieren lassen Urlaube stehen. Im Reiter „Urlaub“ offene Anträge der Person ablehnen und künftige Urlaube mit „Stornieren“ entfernen (siehe [Urlaub](#4b-urlaub)).
+5. **Freigabe entfernen.** In den Kalendereinstellungen unter „Berechtigungen“ → „Zuweisungen“ bei der Person „Zugriff entfernen“. Das geht erst, wenn sie in keiner Rotation dieses Kalenders mehr steht; sonst meldet die App „Die Freigabe bleibt: …“.
+6. **Konto sperren.** Im Admin-Panel unter „Benutzer“ bei der Person „Benutzer sperren“, einen „Sperrgrund“ eintragen und „Sperre läuft ab“ leer lassen, damit die Sperre dauerhaft gilt. Die Person wird sofort abgemeldet. Sperren dürfen nur Superadmins. Steht eine gesperrte Person noch in einer Rotation, warnt die Vorschau beim Generieren.
+
+**Konto löschen nur, wenn es nie im Dienstplan war**, z. B. nach einem Tippfehler beim Anlegen. Beim Löschen verschwinden eigene Plätze, Tauschgeschichte, Dienstfrei und Urlaub der Person endgültig; Plätze und Freigaben, die sie für andere eingetragen hat, gehen an den Kalenderbesitzer. Teilnehmer einer Rotation und Besitzer von Kalendern lassen sich nicht löschen: erst austragen und neu generieren bzw. die Kalender übertragen. Löschen dürfen nur Superadmins.
+
+## 6. Rechte
 
 | Wer | Was | Voraussetzung |
 | --- | --- | --- |
@@ -361,13 +412,13 @@ Das Teilen und die Bündel sind in [`PERMISSIONS.md`](PERMISSIONS.md) beschriebe
 
 ### Namen und Nickname
 
-Jede Person hat Vorname und Nachname (Pflicht) und optional einen Nickname (höchstens 30 Zeichen). Bei der Registrierung gibt man Vor- und Nachname selbst ein; danach ändern Namen und Nickname nur Admins unter **Verwaltung → Nutzer → Bearbeiten**. Der **Rufname** – Nickname, sonst Vorname – steht in allen Einträgen im Kalender, im Kalender-Feed und in Outlook, z. B. „Tom Dienst“. In Listen steht „Vorname Nachname (Nickname)“. Hat eine andere Person (in der ganzen Instanz) denselben Rufnamen, zeigt der Bearbeiten-Dialog einen Hinweis. Ändert sich Nickname oder Vorname, aktualisiert office@ die Outlook-Termine dieser Person; ändert sich der Nachname, wird zusätzlich die Partnerzeile in den Outlook-Terminen der Personen aktualisiert, die denselben Dienst teilen.
+Jede Person hat Vorname und Nachname (Pflicht) und optional einen Nickname (höchstens 30 Zeichen). Bei der Registrierung gibt man Vor- und Nachname selbst ein; danach ändern Namen und Nickname nur Admins unter **Admin-Panel → Benutzer → Benutzer bearbeiten**. Der **Rufname** – Nickname, sonst Vorname – steht in allen Einträgen im Kalender, im Kalender-Feed und in Outlook, z. B. „Tom Dienst“. In Listen steht „Vorname Nachname (Nickname)“. Hat eine andere Person (in der ganzen Instanz) denselben Rufnamen, zeigt der Bearbeiten-Dialog einen Hinweis. Ändert sich Nickname oder Vorname, aktualisiert office@ die Outlook-Termine dieser Person; ändert sich der Nachname, wird zusätzlich die Partnerzeile in den Outlook-Terminen der Personen aktualisiert, die denselben Dienst teilen.
 
 Platzhalter in Vorlagen: `{Nickname}` = Nickname, sonst Vorname; `{Name}` = Vor- und Nachname; `{Dienst}` = Titel des Dienstes.
 
 Bestehende Konten wurden beim Update am ersten Leerzeichen geteilt („Anna Maria Huber“ → Vorname „Anna“, Nachname „Maria Huber“). Doppelte Vornamen in der Nutzerverwaltung korrigieren; Konten mit nur einem Wort als Namen sind mit **Nachname fehlt** markiert und lassen sich danach filtern. Die Umstellung ändert keine Titel und verschickt keine Outlook-Updates; gespeicherte Vorlagen werden automatisch auf `{Nickname}` umgeschrieben.
 
-## 6. Benachrichtigungen und Outlook
+## 7. Benachrichtigungen und Outlook
 
 Kurzfassung; die vollständige Einrichtung steht in [`OUTLOOK_SETUP.md`](OUTLOOK_SETUP.md).
 
@@ -385,9 +436,9 @@ Kurzfassung; die vollständige Einrichtung steht in [`OUTLOOK_SETUP.md`](OUTLOOK
 - **Outlook-Termine.** Pro Rotation gibt es den Schalter „In Outlook (office@) eintragen". Jeder künftige Platz (und bei eingeschaltetem Dienstfrei jedes Dienstfrei, siehe [Dienstfrei](#4a-dienstfrei); dazu jeder genehmigte Urlaub, siehe [Urlaub](#4b-urlaub), und jeder Schließtag ohne Einladungen) wird ein ganztägiger Termin im Kalender von office@ (Status „Frei", Titel aus der Eintragsvorlage); eingeladen ist nur der Inhaber des Platzes. Dienstfrei-Termine haben dagegen den Status „Abwesend" und den Titel aus der Vorlage „Text für Dienstfrei". Bei Tausch oder Umbesetzung sagt die App den Termin des bisherigen Inhabers ab und lädt den neuen Inhaber ein; Exchange verschickt die Absage sowie Einladungen, Aktualisierungen und Absagen. Tausch, Umbesetzung und Ausfalltag werden binnen etwa einer Minute nachgezogen, ein nächtlicher Vollabgleich stellt gelöschte oder von Hand geänderte Termine wieder her.
 - **Wie weit im Voraus.** Im Outlook-Bereich jeder Rotation (Rotationsseite, unter dem Schalter) legt die Verwaltung fest, wie viele Monate im Voraus office@ Termine verschickt: 1 bis 24 Monate oder „Unbegrenzt", Standard 3 Monate. Der Rhythmus bestimmt, wann die Grenze weiterrückt: täglich (bis heute + N Monate), wöchentlich (montags, bis zu diesem Montag + N Monate) oder monatlich (am 1., bis zum Monatsende von diesem Monat + N). Die Grenze gilt für Plätze, Dienstfrei und Schließtage, jeweils nach ihrem eigenen Datum; Urlaub und Abwesenheiten werden immer eingetragen. Spätere Termine verschickt der Abgleich von selbst, sobald sie in den Zeitraum rücken. Schon verschickte Termine hinter einer verkleinerten Grenze werden abgesagt, mit dem Hinweis, dass sie automatisch neu kommen; Schließtermine werden gelöscht. Vor dem Verkleinern nennt die App die Zahl der Absagen. Die Outlook-Zeile zeigt „Termine verschickt bis …". Kalender-Feed und Benachrichtigungs-Mails sind nicht begrenzt; ein Tausch hinter der Grenze erzeugt erst mit Erreichen der Grenze einen Termin.
 - **Ohne Konfiguration** bleibt alles aus; die Rotationsseite zeigt den Schalter deaktiviert („nicht eingerichtet"), und die Tausch-Mails entfallen.
-- Wer die Einladungen von office@ erhält, braucht den [Kalender-Feed](#7-persönlicher-kalender-feed) nicht zusätzlich in Outlook.
+- Wer die Einladungen von office@ erhält, braucht den [Kalender-Feed](#8-persönlicher-kalender-feed) nicht zusätzlich in Outlook.
 
-## 7. Persönlicher Kalender-Feed
+## 8. Persönlicher Kalender-Feed
 
 Jeder Benutzer kann seine Dienste als Kalender-Abo (ICS) in Google Kalender, Apple Kalender oder Outlook beziehen. Tausche erscheinen von selbst, weil der Feed die aktuellen Plätze zeigt.
 
@@ -417,11 +468,11 @@ Der Link hat die Form `<BETTER_AUTH_URL>/api/feed/me/<Token>.ics`. Er gilt für 
 
 **Verzögerung.** Kalender-Apps aktualisieren Abos verzögert, Google nach eigenem Takt oft erst nach mehreren Stunden. Ein Tausch ist im Feed zwar sofort enthalten, im Kalender aber erst nach dem nächsten Abruf durch die App. Die App antwortet mit `Cache-Control: private, max-age=300`. Zuverlässig und aktuell ist die Ansicht in BetterShift selbst.
 
-**Verhältnis zu Outlook.** Bekommst du die Einladungen von office@ (siehe [Abschnitt 6](#6-benachrichtigungen-und-outlook)), abonniere den Feed nicht zusätzlich in Outlook, sonst stehen die Dienste doppelt im Kalender. Für Google oder Apple Kalender ist der Feed die richtige Wahl.
+**Verhältnis zu Outlook.** Bekommst du die Einladungen von office@ (siehe [Abschnitt 7](#7-benachrichtigungen-und-outlook)), abonniere den Feed nicht zusätzlich in Outlook, sonst stehen die Dienste doppelt im Kalender. Für Google oder Apple Kalender ist der Feed die richtige Wahl.
 
 **Hinweis für Betreiber:** Der Team-Feed aus [`CALENDAR_FEED.md`](CALENDAR_FEED.md) enthält keine Platzinhaber und bleibt unverändert; der persönliche Feed ist davon unabhängig. Bei `AUTH_ENABLED=false` gibt es keinen persönlichen Feed.
 
-## 8. Betrieb
+## 9. Betrieb
 
 BetterShift läuft als ein Container; das Image baut GitHub Actions und legt es in der GitHub Container Registry ab. **Images nur für linux/amd64.**
 
@@ -552,7 +603,7 @@ Alles, was seit dem Backup eingetragen oder getauscht wurde, ist danach verloren
 3. **Mindestbesetzung einschalten:** Das Speichern verschiebt Standard-Dienstfreie still von vollen Tagen weg.
 4. **Urlaub:** Der Reiter „Urlaub“ auf `/swaps` steht sofort allen Teilnehmern zur Verfügung. Jede Genehmigung plant die Rotationen der Person neu und kann viele Outlook-Mails auslösen. Die zwei neuen Mail-Schalter sind für alle eingeschaltet.
 
-**Besonderheit beim Update auf „Teilnahme nur durch Admins“ (Dezember 2026).** Keine Migration. Ab dieser Version legen nur Administratoren und Superadministratoren Rotationen an, nehmen Teilnehmer auf und schalten „Urlaub in diesem Kalender“ (siehe [Rechte](#5-rechte)). Bisherige Rotationen, Teilnehmer und Schalter bleiben. Vor dem Update eine Kopie von `./data/sqlite.db` ziehen und lokal `DATABASE_URL=file:<kopie> npx tsx scripts/check-rotation-membership.ts` laufen lassen; gelistete Fälle prüfen und bei Bedarf als Admin bereinigen.
+**Besonderheit beim Update auf „Teilnahme nur durch Admins“ (Dezember 2026).** Keine Migration. Ab dieser Version legen nur Administratoren und Superadministratoren Rotationen an, nehmen Teilnehmer auf und schalten „Urlaub in diesem Kalender“ (siehe [Rechte](#6-rechte)). Bisherige Rotationen, Teilnehmer und Schalter bleiben. Vor dem Update eine Kopie von `./data/sqlite.db` ziehen und lokal `DATABASE_URL=file:<kopie> npx tsx scripts/check-rotation-membership.ts` laufen lassen; gelistete Fälle prüfen und bei Bedarf als Admin bereinigen.
 
 Personen in keiner Rotation, deren Urlaub bisher nur über einen Kalender lief, der wegen seiner Rotation als Urlaubskalender zählt, können danach keinen Urlaub mehr beantragen, und ihre offenen Anträge haben keine Verwaltung, bis ein Admin dort „Urlaub in diesem Kalender“ einschaltet; bis dahin kann auch kein Admin über deren Urlaube entscheiden. Das Prüfskript listet diese Personen nicht, sondern nur Kalender mit eingeschaltetem Urlaubsschalter ohne Admin-Owner sowie Rotationskalender; wer betroffen ist, lässt sich daraus ableiten (Kalender mit Rotation, aber ohne eingeschalteten Schalter).
 
@@ -563,15 +614,15 @@ Der Container hat nur eine Instanz: Starte nie zwei Container auf dieselbe `./da
 1. Container starten und `BETTER_AUTH_URL` im Browser öffnen. Den **ersten Benutzer registrieren: Er wird automatisch Superadmin.**
 2. **Teamkalender anlegen** und in den Kalendereinstellungen die **Anmeldungen einschalten**.
 3. **Preset „Samstagsdienst"** anlegen: 09:30 bis 15:00 Uhr.
-4. **Teilnehmer einladen** bzw. registrieren lassen und den Kalender mit ihnen teilen, mit dem Bündel **„Read"** (siehe [Rechte](#5-rechte)).
+4. **Teilnehmer aufnehmen:** Konten anlegen und den Kalender mit dem Bündel **„Read"** teilen, wie unter [Neue Person aufnehmen](#neue-person-aufnehmen) beschrieben (Schritte 1 und 2; Rotation und Generieren folgen unten). Ist das Team geschlossen, die Selbst-Registrierung mit `ALLOW_USER_REGISTRATION=false` abschalten; neue Konten legt dann ein Admin an.
 5. **Feiertagskalender anlegen**: Kalender „Feiertage AT“ mit dem Abo `webcal://www.wien.gv.at/spezial/daten/ics/feiertage.ics` (siehe [Feiertage und Schließtage](#feiertage-und-schließtage)).
 6. Unter `/rotations` die **Rotation anlegen** (siehe [Rotation anlegen](#2-rotation-anlegen)): Preset wählen, Teilnehmer in Reihenfolge, 2 pro Dienst, Periode Woche, Diensttag Sa, „Feiertagskalender“ „Feiertage AT“ und „Text bei Schließung“ „HeimkinoWelt geschlossen“.
    Dabei gleich festlegen: „Gerecht pro Kalenderjahr“ (bei neuen Rotationen vorgeschlagen), „Dienstfrei zum Dienst“ mit „Dienstfrei liegt“ (nach oder vor dem Dienst) und bei Bedarf „Mindestbesetzung an Werktagen“ (siehe [Dienstfrei](#4a-dienstfrei) und [Mindestbesetzung](#4c-mindestbesetzung-an-werktagen)).
 7. Zeitraum wählen, „Vorschau" ansehen, dann „Übernehmen".
 8. Optional: **Outlook** nach [`OUTLOOK_SETUP.md`](OUTLOOK_SETUP.md) einrichten und den Schalter der Rotation einschalten, zuerst im Trockenlauf.
-9. Das Team auf den persönlichen [Kalender-Feed](#7-persönlicher-kalender-feed), die Tauschbörse und den Reiter „Urlaub“ hinweisen; die Anleitung für Mitarbeiter liegt in `docs/anleitung/`.
+9. Das Team auf den persönlichen [Kalender-Feed](#8-persönlicher-kalender-feed), die Tauschbörse und den Reiter „Urlaub“ hinweisen; die Anleitung für Mitarbeiter liegt in `docs/anleitung/`.
 
-## 9. Grenzen und bekannte Punkte
+## 10. Grenzen und bekannte Punkte
 
 - **Echter Microsoft-365-Tenant noch nicht getestet.** Die Outlook-Anbindung wurde per Trockenlauf und gegen einen simulierten Graph-Server nachgewiesen. Den Test gegen den echten Tenant erledigst du bei der Einrichtung ([`OUTLOOK_SETUP.md`](OUTLOOK_SETUP.md), Abschnitt „Testen").
 - **Nur eine Serverinstanz.** Sync-Worker, Ablauf-Timer und automatischer Abgleich laufen als Zeitgeber im Prozess. Mehrere Replikas würden doppelt arbeiten.
