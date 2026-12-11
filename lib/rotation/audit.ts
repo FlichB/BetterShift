@@ -24,3 +24,6 @@ export type RotationGeneratedMetadata = RotationAuditBase & {
 };
 export type RotationLockRemovedMetadata = RotationAuditBase & { shiftId: string; userId: string };
 export type RotationYearDeltaSetMetadata = RotationAuditBase & { year: number; userId: string; delta: number | null };
+
+// [fork] SPEC 12.51: an automatic extension (action "rotation.auto_extended"), same fields as a manual generation.
+export type RotationAutoExtendedMetadata = RotationGeneratedMetadata;
