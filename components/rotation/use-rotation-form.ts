@@ -176,8 +176,10 @@ export function useRotationForm(calendar: RotationCalendar, rotation: RotationDe
     dayOffExcludedIds: state.dayOffExcludedIds.filter((id) => state.memberIds.includes(id)), // [fork] Dienstfrei
     yearlyFairness: state.yearlyFairness, // [fork] Jahresausgleich
     minPresent: state.minPresent, // [fork] Mindestbesetzung
-    autoExtendEnabled: state.autoExtendEnabled, // [fork] SPEC 12.51
-    autoExtendMonths: state.autoExtendMonths, // [fork] SPEC 12.51
+    // [fork] SPEC 12.51: only admins send switch and lead; the server keeps omitted fields
+    ...(calendar.canAdministerMembership
+      ? { autoExtendEnabled: state.autoExtendEnabled, autoExtendMonths: state.autoExtendMonths }
+      : {}),
   });
 
   return {

@@ -10,6 +10,7 @@ import { outlookWorker } from "@/lib/outlook/worker";
 import { canManageRotations } from "@/lib/rotation/permissions";
 import { calendarNameOf } from "@/lib/rotation/references";
 import { getRotation, runGeneration } from "@/lib/rotation/service";
+import { resetAutoExtendCheck } from "@/lib/rotation/auto-extend"; // [fork] SPEC 12.51
 import { validateRange } from "@/lib/rotation/validate";
 import { readJson, rotationErrorResponse } from "@/lib/rotation/http";
 import type { RotationGeneratedMetadata } from "@/lib/rotation/audit";
@@ -42,6 +43,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!actorId) return NextResponse.json({ error: "actor" }, { status: 400 });
 
     const summary = await runGeneration(id, range.value.from, range.value.to, actorId, new Date());
+    if (rotation.autoExtendEnabled) resetAutoExtendCheck(id); // [fork] SPEC 12.51: re-check within the hour
     await logUserAction<RotationGeneratedMetadata>({
       action: "rotation.generated",
       userId: user?.id ?? actorId,

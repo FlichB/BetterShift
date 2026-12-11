@@ -184,5 +184,5 @@ export const rotationAutoOutbox = sqliteTable(
   (table) => [index("rotation_auto_outbox_due_idx").on(table.status, table.nextAttemptAt)]
 );
 
-export type Rotation =typeof rotations.$inferSelect;
+export type Rotation = typeof rotations.$inferSelect;
 export type NewRotation = typeof rotations.$inferInsert;

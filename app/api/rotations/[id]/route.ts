@@ -74,10 +74,8 @@ export async function PUT(request: NextRequest, { params }: Context) {
     if (autoTurnsOn && !hasPlanEnd(id)) return NextResponse.json({ error: "autoExtendNoPlan" }, { status: 400 });
 
     const rotation = updateRotation(id, input);
-    // [fork] SPEC 12.51: switched on or a new lead → the next hourly run checks the rotation again today.
-    if (rotation.autoExtendEnabled && (autoTurnsOn || rotation.autoExtendMonths !== existing.autoExtendMonths)) {
-      resetAutoExtendCheck(id);
-    }
+    // [fork] SPEC 12.51: every save of a switched-on rotation → the next hourly run checks it again (clears a fixed error).
+    if (rotation.autoExtendEnabled) resetAutoExtendCheck(id);
     await logUserAction<RotationUpdatedMetadata>({
       action: "rotation.updated",
       userId: user?.id,

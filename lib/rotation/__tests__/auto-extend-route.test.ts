@@ -52,10 +52,31 @@ describe("PUT /api/rotations/[id] (SPEC 12.51)", () => {
     db.update(rotationAutoExtend).set({ checkedOn: "2026-11-10" }).where(eq(rotationAutoExtend.rotationId, rotation.id)).run();
     expect((await put(rotation.id, bodyOf(rotation.id))).status).toBe(200);
     expect(getRotation(rotation.id)).toMatchObject({ autoExtendEnabled: true, autoExtendMonths: 3 });
-    expect(statusOf(rotation.id)?.checkedOn).toBe("2026-11-10"); // nothing about the automatic extension changed
+    expect(statusOf(rotation.id)?.checkedOn).toBeNull(); // every save of a switched-on rotation rechecks
 
+    db.update(rotationAutoExtend).set({ checkedOn: "2026-11-10" }).where(eq(rotationAutoExtend.rotationId, rotation.id)).run();
     expect((await put(rotation.id, bodyOf(rotation.id, { autoExtendMonths: 12 }))).status).toBe(200);
     expect(statusOf(rotation.id)?.checkedOn).toBeNull(); // a new lead is checked again today
+  });
+
+  it("rechecks a switched-on rotation after any save, and leaves checkedOn alone when the switch is off", async () => {
+    const { team, rotation } = await seedGenerated();
+    setRole(team.ownerId, "admin");
+    session.userId = team.ownerId;
+    const setChecked = () =>
+      db.insert(rotationAutoExtend).values({ rotationId: rotation.id, checkedOn: "2026-11-10" }).onConflictDoUpdate({
+        target: rotationAutoExtend.rotationId,
+        set: { checkedOn: "2026-11-10" },
+      }).run();
+
+    setChecked();
+    expect((await put(rotation.id, bodyOf(rotation.id, { name: "Nur Name" }))).status).toBe(200);
+    expect(statusOf(rotation.id)?.checkedOn).toBe("2026-11-10"); // switch off: untouched
+
+    expect((await put(rotation.id, bodyOf(rotation.id, { autoExtendEnabled: true }))).status).toBe(200);
+    setChecked();
+    expect((await put(rotation.id, bodyOf(rotation.id, { name: "Anderer Name" }))).status).toBe(200);
+    expect(statusOf(rotation.id)?.checkedOn).toBeNull(); // switch on: a name-only save clears the check
   });
 
   it("rejects a lead outside 1–24 months", async () => {
