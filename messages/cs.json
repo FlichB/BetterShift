@@ -459,6 +459,7 @@
     "adminOnlyVacation": "V kalendářích s dovolenou přidávají nové osoby pouze správci.",
     "shareUpdated": "Oprávnění bylo úspěšně aktualizováno",
     "shareRemoved": "Přístup byl úspěšně odebrán",
+    "inRotation": "Sdílení zůstává: tato osoba je účastníkem {rotations}. Nejdřív ji odeberte z rotace a znovu vygenerujte.",
     "removeAccess": "Odebrat přístup",
     "removeShareConfirmTitle": "Odebrat přístup ke kalendáři?",
     "removeShareConfirmDesc": "Opravdu chcete odebrat přístup uživateli {user}? Už nebude moci tento kalendář zobrazit ani upravovat.",

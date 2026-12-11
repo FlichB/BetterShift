@@ -459,6 +459,7 @@
     "adminOnlyVacation": "Nei calendari con ferie solo gli amministratori aggiungono nuove persone.",
     "shareUpdated": "Permesso aggiornato con successo",
     "shareRemoved": "Accesso rimosso con successo",
+    "inRotation": "La condivisione resta: questa persona è partecipante di {rotations}. Prima rimuoverla dalla rotazione e rigenerare.",
     "removeAccess": "Rimuovi Accesso",
     "removeShareConfirmTitle": "Rimuovere l'accesso al calendario?",
     "removeShareConfirmDesc": "Sei sicuro di voler rimuovere l'accesso per {user}? Non potrà più visualizzare o modificare questo calendario.",

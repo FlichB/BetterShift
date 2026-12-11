@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/api-error";
 import { generateTempId } from "@/lib/utils";
 import { useIsCalendarAccessible } from "@/hooks/useCalendars";
 import type { BundleRef } from "@/lib/permission-bundles";
+import { SHARE_IN_ROTATION } from "@/lib/people/removal-types"; // [fork] SPEC 12.50
 
 export interface CalendarShare {
   id: string;
@@ -124,6 +125,13 @@ async function updateShareApi(
   };
 }
 
+/** [fork] SPEC 12.50: the share's user is a Teilnehmer of these rotations in the calendar. */
+export class ShareInRotationError extends Error {
+  constructor(public readonly rotations: string[]) {
+    super(SHARE_IN_ROTATION);
+  }
+}
+
 /**
  * Remove a share via API
  */
@@ -139,6 +147,11 @@ async function removeShareApi(
   );
 
   if (!response.ok) {
+    // [fork] SPEC 12.50
+    if (response.status === 409) {
+      const body = await response.json().catch(() => null);
+      if (body?.error === SHARE_IN_ROTATION) throw new ShareInRotationError(body.rotations ?? []);
+    }
     throw new Error("Failed to remove share");
   }
 }
@@ -317,7 +330,11 @@ export function useCalendarShares(calendarId: string) {
         queryKeys.shares.byCalendar(calendarId),
         context?.previous
       );
-      toast.error(t("common.deleteError", { item: t("share.share") }));
+      toast.error(
+        err instanceof ShareInRotationError // [fork] SPEC 12.50
+          ? t("share.inRotation", { rotations: err.rotations.join(", ") })
+          : t("common.deleteError", { item: t("share.share") })
+      );
     },
     onSuccess: () => {
       toast.success(t("share.shareRemoved"));

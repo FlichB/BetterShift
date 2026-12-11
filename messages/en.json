@@ -459,6 +459,7 @@
     "adminOnlyVacation": "In calendars with vacation, only admins add new people.",
     "shareUpdated": "Permission updated successfully",
     "shareRemoved": "Access removed successfully",
+    "inRotation": "The share stays: this person is a participant of {rotations}. Remove them from the rotation and regenerate first.",
     "removeAccess": "Remove Access",
     "removeShareConfirmTitle": "Remove calendar access?",
     "removeShareConfirmDesc": "Are you sure you want to remove access for {user}? They will no longer be able to view or edit this calendar.",

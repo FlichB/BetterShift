@@ -459,6 +459,7 @@
     "adminOnlyVacation": "In Kalendern mit Urlaub nehmen nur Admins neue Personen auf.",
     "shareUpdated": "Berechtigung erfolgreich aktualisiert",
     "shareRemoved": "Zugriff erfolgreich entfernt",
+    "inRotation": "Die Freigabe bleibt: Die Person ist Teilnehmer von {rotations}. Erst aus der Rotation austragen und neu generieren.",
     "removeAccess": "Zugriff entfernen",
     "removeShareConfirmTitle": "Kalenderzugriff entfernen?",
     "removeShareConfirmDesc": "Bist du sicher, dass du den Zugriff für {user} entfernen möchtest? Diese Person kann den Kalender dann nicht mehr sehen oder bearbeiten.",
