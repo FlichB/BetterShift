@@ -4,13 +4,13 @@
 // One event per Platz (spec 12.32); a swap is one cancel plus one create.
 import { and, eq, gt, gte, inArray } from "drizzle-orm"; // [fork] gt, gte
 import { db } from "@/lib/db";
-import { calendarShares, calendars, shiftSignups, shifts, user } from "@/lib/db/schema"; // [fork] SPEC 12.52 calendars, calendarShares
+import { shiftSignups, shifts, user } from "@/lib/db/schema";
 import { formatDateToLocal } from "@/lib/date-utils";
 import type { OutlookSyncFailedMetadata } from "@/lib/outlook/audit";
 import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
 import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
-import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, desiredVacationTeamEvent, dutyStartsAt, fingerprint, type Attendee, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
+import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, desiredVacationTeamEvent, dutyStartsAt, fingerprint, isTeamKey, teamKeyOf, type Attendee, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
 import { isWithinHorizon } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
 import { GraphError, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
 import { outlookEvents, type OutlookEvent } from "@/lib/outlook/schema";
@@ -19,10 +19,10 @@ import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
 import { absenceTitle, teamFreeTitle, vacationTitle } from "@/lib/vacation/title"; // [fork]
 import { teamOutlookCalendarIds, vacationCalendarIds } from "@/lib/vacation/calendars"; // [fork] SPEC 12.52
-import { notificationPreferences } from "@/lib/notify/schema"; // [fork] SPEC 12.52
-import { isBanActive } from "@/lib/people/bans"; // [fork] SPEC 12.52
+import { loadDesiredRotationTeamEvents, loadTeamAudience } from "@/lib/outlook/team"; // [fork] SPEC 12.52/12.53
 
-export const MAX_CALLS_PER_RUN = 50;
+// [fork] SPEC 12.53: Exchange Online allows about 30 messages per minute per mailbox; one run per interval tick.
+export const MAX_CALLS_PER_RUN = 30;
 const BACKOFF_MINUTES = [1, 5, 15, 60];
 const MINUTE_MS = 60_000;
 
@@ -40,6 +40,10 @@ export interface SyncOptions {
   horizonCancelComment?: (months: number) => string;
   /** [fork] SPEC 12.52: text for a cancelled vacation event (own or team); falls back to cancelComment. */
   vacationCancelComment?: string;
+  /** [fork] SPEC 12.53: text for a cancelled team copy of a duty, Dienstfrei or Schließtag; falls back to cancelComment. */
+  teamCancelComment?: string;
+  /** [fork] SPEC 12.53: text for a team copy that only left the Outlook horizon; falls back to horizonCancelComment. */
+  teamHorizonCancelComment?: (months: number) => string;
   rotationId?: string;
   limit?: number;
 }
@@ -188,9 +192,8 @@ export function loadDesiredVacations(now: Date, rotationId?: string): PlaceEvent
  * calendars – without the person, banned accounts, accounts without e-mail and whoever switched "othersVacations" off.
  * Like loadDesiredVacations it belongs to no rotation and has no horizon (SPEC 12.47).
  */
-export function loadDesiredVacationTeamEvents(now: Date, rotationId?: string): PlaceEvent[] {
+export function loadDesiredVacationTeamEvents(now: Date, rotationId?: string, teamCalendars: string[] = teamOutlookCalendarIds()): PlaceEvent[] {
   if (rotationId) return [];
-  const teamCalendars = teamOutlookCalendarIds();
   if (teamCalendars.length === 0) return [];
   const today = formatDateToLocal(now);
   const rows = db
@@ -205,41 +208,18 @@ export function loadDesiredVacationTeamEvents(now: Date, rotationId?: string): P
   if (rows.length === 0) return [];
 
   // Memberships, accounts and preferences once per run, not per vacation.
-  const members = new Map<string, Set<string>>(teamCalendars.map((id) => [id, new Set<string>()]));
-  const owners = db.select({ calendarId: calendars.id, userId: calendars.ownerId }).from(calendars).where(inArray(calendars.id, teamCalendars)).all();
-  const shares = db.select({ calendarId: calendarShares.calendarId, userId: calendarShares.userId }).from(calendarShares).where(inArray(calendarShares.calendarId, teamCalendars)).all();
-  for (const { calendarId, userId } of [...owners, ...shares]) if (userId) members.get(calendarId)?.add(userId);
-  const memberIds = [...new Set([...members.values()].flatMap((ids) => [...ids]))];
-  if (memberIds.length === 0) return [];
-  const optedOut = new Set(
-    db
-      .select({ userId: notificationPreferences.userId })
-      .from(notificationPreferences)
-      .where(and(inArray(notificationPreferences.userId, memberIds), eq(notificationPreferences.othersVacations, false)))
-      .all()
-      .map((r) => r.userId)
-  );
-  const invitable = new Map<string, Attendee>();
-  const accounts = db.select({ id: user.id, email: user.email, name: user.name, banned: user.banned, banExpires: user.banExpires }).from(user).where(inArray(user.id, memberIds)).all();
-  for (const account of accounts) {
-    const address = account.email?.trim().toLowerCase();
-    if (address && !isBanActive(account, now) && !optedOut.has(account.id)) invitable.set(account.id, { address, name: account.name });
-  }
-
+  const audience = loadTeamAudience(teamCalendars, now);
   const teamCalendarsOf = new Map<string, string[]>(); // person → their Urlaubskalender with the team switch on
   const result: PlaceEvent[] = [];
   for (const r of rows) {
     let own = teamCalendarsOf.get(r.userId);
     if (!own) {
-      own = vacationCalendarIds(r.userId).filter((id) => members.has(id));
+      own = vacationCalendarIds(r.userId).filter((id) => audience.has(id));
       teamCalendarsOf.set(r.userId, own);
     }
     const invitees = new Map<string, Attendee>(); // by address: one invitation per mailbox
     for (const calendarId of own) {
-      for (const id of members.get(calendarId)!) {
-        const attendee = id === r.userId ? undefined : invitable.get(id);
-        if (attendee) invitees.set(attendee.address, attendee);
-      }
+      for (const [id, attendee] of audience.get(calendarId)!) if (id !== r.userId) invitees.set(attendee.address, attendee);
     }
     if (invitees.size === 0) continue;
     const holder = { userId: r.userId, email: r.email, name: r.name, firstName: r.firstName, nickname: r.nickname };
@@ -255,13 +235,18 @@ export function loadDesiredVacationTeamEvents(now: Date, rotationId?: string): P
   return result;
 }
 
-/** Every office@ event the enabled rotations want up to their horizon plus every approved vacation (SPEC 12.45) and its team event (SPEC 12.52), nearest first. */
+/** Every office@ event the enabled rotations want up to their horizon, their team copies (SPEC 12.53), every approved vacation (SPEC 12.45) and its team event (SPEC 12.52); holder events first. */
 export function loadDesiredPlaces(now: Date, rotationId?: string, skipped?: HorizonSkips): PlaceEvent[] {
+  const duties = loadDesiredDuties(now, rotationId, skipped);
+  const dayOffs = loadDesiredDayOffs(now, rotationId, skipped); // [fork] Dienstfreie
+  // [fork] SPEC 12.53: a team copy beyond the horizon gets the same "comes back" text as its holder event.
+  if (skipped) for (const [key, months] of [...skipped]) skipped.set(teamKeyOf(key), months);
   return [
-    ...loadDesiredDuties(now, rotationId, skipped).flatMap(desiredEvents),
-    ...loadDesiredDayOffs(now, rotationId, skipped), // [fork] Dienstfreie
+    ...duties.flatMap(desiredEvents),
+    ...dayOffs,
     ...loadDesiredVacations(now, rotationId), // [fork] Urlaub, never limited by the horizon (SPEC 12.47)
     ...loadDesiredVacationTeamEvents(now, rotationId), // [fork] SPEC 12.52, no horizon either
+    ...loadDesiredRotationTeamEvents(duties, dayOffs, now), // [fork] SPEC 12.53
   ];
 }
 
@@ -269,7 +254,11 @@ export function loadDesiredPlaces(now: Date, rotationId?: string, skipped?: Hori
 function cancelCommentFor(job: CancelJob, options: SyncOptions): string {
   // [fork] SPEC 12.52: vacation events (own and team) never have a horizon and get their own text.
   if (options.vacationCancelComment && /^vacation(-team)?:/.test(job.row.eventKey)) return options.vacationCancelComment;
-  return job.horizonMonths !== null && options.horizonCancelComment ? options.horizonCancelComment(job.horizonMonths) : options.cancelComment;
+  // [fork] SPEC 12.53: the feed does not show others' entries, so a team copy gets its own horizon text.
+  if (job.horizonMonths !== null && options.teamHorizonCancelComment && isTeamKey(job.row.eventKey)) return options.teamHorizonCancelComment(job.horizonMonths);
+  if (job.horizonMonths !== null && options.horizonCancelComment) return options.horizonCancelComment(job.horizonMonths);
+  if (options.teamCancelComment && isTeamKey(job.row.eventKey)) return options.teamCancelComment; // [fork] SPEC 12.53
+  return options.cancelComment;
 }
 
 function markSynced(key: string, values: Partial<OutlookEvent>, now: Date): void {

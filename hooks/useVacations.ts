@@ -9,7 +9,7 @@ import { rotationQueryKeys } from "@/lib/rotation/query-keys";
 import type { StaffingGap } from "@/lib/staffing/index";
 import { swapQueryKeys } from "@/lib/swap/query-keys";
 import { vacationQueryKeys } from "@/lib/vacation/query-keys";
-import type { CalendarVacationSetting, VacationAction, VacationBoard, VacationPreview } from "@/lib/vacation/types";
+import type { CalendarVacationSetting, TeamPreview, VacationAction, VacationBoard, VacationPreview } from "@/lib/vacation/types";
 
 /** `request` sets the JSON content type itself whenever a body is present. */
 const send = (method: string, body?: unknown): RequestInit => ({
@@ -142,6 +142,11 @@ export function useSetCalendarVacation(calendarId: string) {
         queryClient.invalidateQueries({ queryKey: swapQueryKeys.calendarState(calendarId) }),
       ]),
   });
+}
+
+/** [fork] SPEC 12.53: what switching the team switch on would send. */
+export function fetchTeamPreview(calendarId: string): Promise<TeamPreview> {
+  return request<TeamPreview>(`/api/calendars/${calendarId}/vacation-settings?preview=team`);
 }
 
 /** [fork] SPEC 12.52: "Urlaub in Outlook ans Team schicken" of a calendar; optimistic like useSetCalendarVacation. */

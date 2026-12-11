@@ -68,11 +68,13 @@ async function logFailures(failures: SyncFailure[]): Promise<void> {
 }
 
 /** Event body and cancel texts in the mail locale; an event beyond the horizon says when it comes back (SPEC 12.47). */
-export function syncTexts(t: MailTranslator, appUrl: string): Pick<SyncOptions, "renderBody" | "cancelComment" | "horizonCancelComment" | "vacationCancelComment"> {
+export function syncTexts(t: MailTranslator, appUrl: string): Pick<SyncOptions, "renderBody" | "cancelComment" | "horizonCancelComment" | "vacationCancelComment" | "teamCancelComment" | "teamHorizonCancelComment"> {
   return {
     renderBody: (event) => renderEventBody(t, appUrl, event.details),
     cancelComment: t("outlook.cancelComment"),
     vacationCancelComment: t("outlook.vacationCancelComment"), // [fork] SPEC 12.52
+    teamCancelComment: t("outlook.teamCancelComment"), // [fork] SPEC 12.53
+    teamHorizonCancelComment: (months) => t("outlook.teamHorizonCancelComment", { months }), // [fork] SPEC 12.53
     horizonCancelComment: (months) => t("outlook.horizonCancelComment", { months }),
   };
 }
@@ -114,7 +116,7 @@ async function runOnce(): Promise<void> {
     return null;
   });
   if (autoExtendMails?.authError) return pause(autoExtendMails.authError);
-  if (sync.remaining > 0) state.rerun = true;
+  // [fork] SPEC 12.53: events the call limit left over go out on the next interval tick, not in a burst right away.
 }
 
 function run(): Promise<void> {

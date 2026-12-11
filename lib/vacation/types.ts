@@ -115,4 +115,14 @@ export interface CalendarVacationSetting {
   canToggle: boolean;
   /** [fork] SPEC 12.52: "Urlaub in Outlook ans Team schicken". */
   teamOutlook: boolean;
+  /** [fork] SPEC 12.53: switching the team switch on asks for confirmation only when office@ really sends. */
+  outlookConfigured: boolean;
+}
+
+/** [fork] SPEC 12.53: team events and distinct invitees that switching the team switch on would send. */
+export interface TeamPreview {
+  events: number;
+  people: number;
+  /** Sum of attendees over all events. */
+  invitations: number;
 }

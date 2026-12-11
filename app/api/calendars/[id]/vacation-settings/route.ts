@@ -1,10 +1,12 @@
-// [fork] Urlaub switch of a calendar (SPEC 12.45) and "Urlaub in Outlook ans Team schicken" (SPEC 12.52).
+// [fork] Urlaub switch of a calendar (SPEC 12.45) and "Urlaub in Outlook ans Team schicken" (SPEC 12.52, 12.53).
 import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { calendars } from "@/lib/db/schema";
 import { getSessionUser } from "@/lib/auth/sessions";
 import { logUserAction } from "@/lib/audit-log";
+import { isOutlookConfigured } from "@/lib/outlook/config";
+import { teamPreview } from "@/lib/outlook/team-preview";
 import { outlookWorker } from "@/lib/outlook/worker";
 import { rateLimit } from "@/lib/rate-limiter";
 import { canAdministerRotationMembership, canManageRotations } from "@/lib/rotation/permissions";
@@ -22,6 +24,7 @@ const settingOf = async (calendarId: string, userId: string): Promise<CalendarVa
   hasRotation: calendarHasRotation(calendarId),
   canToggle: await canAdministerRotationMembership(userId, calendarId), // [fork] SPEC 12.48
   teamOutlook: isVacationTeamOutlookOn(calendarId), // [fork] SPEC 12.52
+  outlookConfigured: isOutlookConfigured(), // [fork] SPEC 12.53
 });
 
 /** The session comes first, so that nobody without one learns whether a calendar exists. */
@@ -49,6 +52,13 @@ export async function GET(request: NextRequest, { params }: Context) {
   const { id } = await params;
   const auth = await authorize(request, id);
   if (auth instanceof NextResponse) return auth;
+  // [fork] SPEC 12.53: preview for the confirmation before switching the team switch on; admins only like the switch.
+  if (request.nextUrl.searchParams.get("preview") === "team") {
+    if (!(await canAdministerRotationMembership(auth.userId, id))) return NextResponse.json({ error: "adminOnly" }, { status: 403 });
+    const limited = rateLimit(request, auth.userId, "bundle-mutations", id);
+    if (limited) return limited;
+    return NextResponse.json(teamPreview(id, new Date()));
+  }
   return NextResponse.json(await settingOf(id, auth.userId));
 }
 

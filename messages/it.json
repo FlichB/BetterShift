@@ -1717,8 +1717,8 @@
       "myVacationsHint": "Decisioni e modifiche sulle mie ferie",
       "vacationRequests": "Richieste di ferie",
       "vacationRequestsHint": "Nuove richieste e richieste di modifica dei partecipanti che gestisco",
-      "othersVacations": "Ferie degli altri in Outlook",
-      "othersVacationsHint": "Appuntamenti «'{Nickname}' libero» da office@ per le ferie nei tuoi calendari del team"
+      "othersVacations": "Appuntamenti degli altri in Outlook",
+      "othersVacationsHint": "Inviti di office@ a turni, giorni liberi, giorni di chiusura e ferie degli altri nei tuoi calendari"
     },
     "title": "Bacheca scambi",
     "subtitle": "Scambia i turni",
@@ -2082,7 +2082,9 @@
     "eventPartners": "Con: {names}",
     "cancelComment": "Questo appuntamento per te non è più valido: il posto è stato scambiato, riassegnato o il turno è stato eliminato.",
     "vacationCancelComment": "Questo appuntamento è annullato: le ferie sono state modificate o annullate, oppure non ricevi più questi appuntamenti di ferie.",
-    "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario."
+    "teamCancelComment": "Questo appuntamento è annullato: la voce è stata modificata, scambiata o eliminata, oppure non ricevi più gli appuntamenti del team.",
+    "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario.",
+    "teamHorizonCancelComment": "Questo appuntamento verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}."
   },
   "personalFeed": {
     "calendarName": "I miei turni",
@@ -2105,9 +2107,12 @@
       "withRotation": "I partecipanti della rotazione hanno sempre le ferie qui. L'interruttore vale per tutti gli altri membri.",
       "adminOnly": "Solo gli amministratori possono modificare questa impostazione.",
       "failed": "Impossibile salvare l'impostazione.",
-      "teamTitle": "Inviare le ferie al team in Outlook",
-      "teamHint": "office@ invita tutte le persone con un'assegnazione a un appuntamento «'{Nickname}' libero». Funziona solo con Outlook configurato.",
-      "teamNeedsVacation": "Ha effetto solo quando «Ferie in questo calendario» è attivo."
+      "teamTitle": "Invia gli appuntamenti al team in Outlook",
+      "teamHint": "office@ invita il proprietario e tutti con accesso a turni, giorni liberi, giorni di chiusura e ferie di questo calendario (stato libero, senza promemoria). Turni, giorni liberi e giorni di chiusura solo se la rotazione ha attivo «Inserisci in Outlook (office@)». Funziona solo con Outlook configurato.",
+      "teamNeedsVacation": "Ha effetto solo con una rotazione in questo calendario o quando «Ferie in questo calendario» è attivo.",
+      "teamConfirmTitle": "Inviare gli appuntamenti al team?",
+      "teamConfirm": "office@ invierà {events, plural, one {# appuntamento} other {# appuntamenti}} a {people, plural, one {# persona} other {# persone}} ({invitations, plural, one {# invito} other {# inviti}}). Ogni modifica successiva arriverà anch'essa a tutti.",
+      "teamConfirmAction": "Attiva"
     },
     "errors": {
       "notFound": "Ferie non trovate.",

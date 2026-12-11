@@ -1717,8 +1717,8 @@
       "myVacationsHint": "Entscheidungen und Änderungen zu meinem Urlaub",
       "vacationRequests": "Urlaubsanträge",
       "vacationRequestsHint": "Neue Anträge und Änderungswünsche der Teilnehmer, die ich verwalte",
-      "othersVacations": "Urlaub der anderen in Outlook",
-      "othersVacationsHint": "Termine „'{Nickname}' frei“ von office@ für Urlaube in deinen Teamkalendern"
+      "othersVacations": "Termine der anderen in Outlook",
+      "othersVacationsHint": "Einladungen von office@ zu Diensten, Dienstfrei, Schließtagen und Urlauben der anderen in deinen Kalendern"
     },
     "title": "Tauschbörse",
     "subtitle": "Dienste tauschen",
@@ -2082,7 +2082,9 @@
     "eventPartners": "Mit: {names}",
     "cancelComment": "Dieser Termin entfällt für dich – der Platz wurde getauscht, umbesetzt oder der Dienst gestrichen.",
     "vacationCancelComment": "Dieser Termin entfällt – der Urlaub wurde geändert oder storniert, oder du bekommst diese Urlaubstermine nicht mehr.",
-    "horizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist. Bis dahin findest du ihn im BetterShift-Kalender und im Kalender-Feed."
+    "teamCancelComment": "Dieser Termin entfällt – der Eintrag wurde geändert, getauscht oder gestrichen, oder du bekommst die Termine des Teams nicht mehr.",
+    "horizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist. Bis dahin findest du ihn im BetterShift-Kalender und im Kalender-Feed.",
+    "teamHorizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist."
   },
   "personalFeed": {
     "calendarName": "Meine Dienste",
@@ -2105,9 +2107,12 @@
       "withRotation": "Teilnehmer der Rotation haben hier immer Urlaub. Der Schalter gilt für alle anderen Mitglieder.",
       "adminOnly": "Nur Admins können diesen Schalter ändern.",
       "failed": "Die Einstellung konnte nicht gespeichert werden.",
-      "teamTitle": "Urlaub in Outlook ans Team schicken",
-      "teamHint": "office@ lädt alle mit Zuweisung zu einem Termin „'{Nickname}' frei“ ein. Wirkt nur mit eingerichtetem Outlook.",
-      "teamNeedsVacation": "Wirkt erst, wenn „Urlaub in diesem Kalender“ eingeschaltet ist."
+      "teamTitle": "Termine in Outlook ans Team schicken",
+      "teamHint": "office@ lädt Besitzer und alle mit Zuweisung zu Diensten, Dienstfrei, Schließtagen und Urlauben dieses Kalenders ein (Status Frei, ohne Erinnerung). Dienste, Dienstfrei und Schließtage nur, wenn die Rotation „In Outlook (office@) eintragen“ an hat. Wirkt nur mit eingerichtetem Outlook.",
+      "teamNeedsVacation": "Wirkt erst mit einer Rotation in diesem Kalender oder wenn „Urlaub in diesem Kalender“ eingeschaltet ist.",
+      "teamConfirmTitle": "Termine ans Team schicken?",
+      "teamConfirm": "office@ verschickt damit {events, plural, one {# Termin} other {# Termine}} an {people, plural, one {# Person} other {# Personen}} ({invitations, plural, one {# Einladung} other {# Einladungen}}). Jede spätere Änderung geht ebenfalls an alle.",
+      "teamConfirmAction": "Einschalten"
     },
     "errors": {
       "notFound": "Urlaub nicht gefunden.",

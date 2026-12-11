@@ -16,7 +16,7 @@ vi.mock("@/lib/auth/sessions", () => ({ getSessionUser: async () => (session.use
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) });
 const put = (id: string, body: unknown) =>
   PUT(new NextRequest(`http://localhost/api/calendars/${id}/vacation-settings`, { method: "PUT", body: JSON.stringify(body) }), ctx(id));
-const get = (id: string) => GET(new NextRequest(`http://localhost/api/calendars/${id}/vacation-settings`), ctx(id));
+const get = (id: string, query = "") => GET(new NextRequest(`http://localhost/api/calendars/${id}/vacation-settings${query}`), ctx(id));
 
 describe("calendar vacation setting route", () => {
   it("lets an admin owner switch Urlaub on and reads it back", async () => {
@@ -25,9 +25,9 @@ describe("calendar vacation setting route", () => {
     session.userId = ownerId;
     const res = await put(calendarId, { enabled: true });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: false });
+    expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: false, outlookConfigured: false });
     expect(isVacationCalendar(calendarId)).toBe(true);
-    expect(await (await get(calendarId)).json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: false });
+    expect(await (await get(calendarId)).json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: false, outlookConfigured: false });
   });
 
   it("shows the explicit switch in a rotation calendar and lets an admin turn it on for members outside the rotation", async () => {
@@ -36,10 +36,10 @@ describe("calendar vacation setting route", () => {
     createRotation(rotationInputFor(team, team.memberIds.slice(0, 2)), team.ownerId);
     const outsider = team.memberIds[2];
     session.userId = team.ownerId;
-    expect(await (await get(team.calendarId)).json()).toEqual({ enabled: false, hasRotation: true, canToggle: true, teamOutlook: false });
+    expect(await (await get(team.calendarId)).json()).toEqual({ enabled: false, hasRotation: true, canToggle: true, teamOutlook: false, outlookConfigured: false });
     expect(decidingCalendarIds(outsider)).toEqual([]);
     const res = await put(team.calendarId, { enabled: true });
-    expect(await res.json()).toEqual({ enabled: true, hasRotation: true, canToggle: true, teamOutlook: false });
+    expect(await res.json()).toEqual({ enabled: true, hasRotation: true, canToggle: true, teamOutlook: false, outlookConfigured: false });
     expect(decidingCalendarIds(outsider)).toEqual([team.calendarId]);
   });
 
@@ -61,7 +61,7 @@ describe("calendar vacation setting route", () => {
     expect(isVacationCalendar(calendarId)).toBe(true);
     const read = await get(calendarId);
     expect(read.status).toBe(200);
-    expect(await read.json()).toEqual({ enabled: true, hasRotation: false, canToggle: false, teamOutlook: false });
+    expect(await read.json()).toEqual({ enabled: true, hasRotation: false, canToggle: false, teamOutlook: false, outlookConfigured: false });
   });
 
   it("refuses a member without calendar settings rights and rejects a bad body", async () => {
@@ -106,10 +106,10 @@ describe("team Outlook switch (SPEC 12.52)", () => {
     await put(calendarId, { enabled: true });
     const res = await put(calendarId, { teamOutlook: true });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: true });
+    expect(await res.json()).toEqual({ enabled: true, hasRotation: false, canToggle: true, teamOutlook: true, outlookConfigured: false });
     expect(isVacationTeamOutlookOn(calendarId)).toBe(true);
-    expect(await (await put(calendarId, { enabled: false })).json()).toEqual({ enabled: false, hasRotation: false, canToggle: true, teamOutlook: true });
-    expect(await (await get(calendarId)).json()).toEqual({ enabled: false, hasRotation: false, canToggle: true, teamOutlook: true });
+    expect(await (await put(calendarId, { enabled: false })).json()).toEqual({ enabled: false, hasRotation: false, canToggle: true, teamOutlook: true, outlookConfigured: false });
+    expect(await (await get(calendarId)).json()).toEqual({ enabled: false, hasRotation: false, canToggle: true, teamOutlook: true, outlookConfigured: false });
     const logs = db
       .select()
       .from(auditLogs)
@@ -137,5 +137,27 @@ describe("team Outlook switch (SPEC 12.52)", () => {
     expect((await put(calendarId, {})).status).toBe(400);
     expect((await put(calendarId, { teamOutlook: "yes" })).status).toBe(400);
     expect(isVacationTeamOutlookOn(calendarId)).toBe(false);
+  });
+});
+
+describe("team preview (SPEC 12.53)", () => {
+  it("gives an admin the counts and reports whether Outlook is configured", async () => {
+    const { calendarId, ownerId } = seedTeam({ members: 1 });
+    setRole(ownerId, "admin");
+    session.userId = ownerId;
+    const res = await get(calendarId, "?preview=team");
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(typeof body.events).toBe("number");
+    expect(typeof body.people).toBe("number");
+    expect(typeof (await (await get(calendarId)).json()).outlookConfigured).toBe("boolean");
+  });
+
+  it("refuses the preview for someone who is not an admin", async () => {
+    const { calendarId, ownerId } = seedTeam({ members: 1 });
+    session.userId = ownerId;
+    const res = await get(calendarId, "?preview=team");
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "adminOnly" });
   });
 });
