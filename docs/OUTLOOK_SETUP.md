@@ -118,13 +118,7 @@ Die Anmelde-E-Mail eines Benutzers muss seine Microsoft-365-Adresse sein; sie wi
    - Eine Rotation ausschalten, die Schließeinträge hat: Der Schließtermin (ohne Teilnehmer) muss aus dem Kalender verschwinden. Graph lehnt die Absage dafür mit 400 ab; die App löscht ihn dann stattdessen.
 3. Erst danach weitere Rotationen aktivieren.
 
-**Warnung zum Trockenlauf:** Der Trockenlauf legt Termin-IDs `dry-…` in `outlook_events` ab. Bevor du auf den echten Betrieb umstellst, den Container stoppen, `./data` sichern und diese Einträge löschen:
-
-```bash
-docker compose run --rm --no-deps --entrypoint node bettershift -e "const D=require('better-sqlite3');const db=new D('/app/data/sqlite.db');console.log(db.prepare(\"delete from outlook_events where event_id like 'dry-%'\").run())"
-```
-
-Erst danach `OUTLOOK_DRY_RUN=false` setzen. Sonst werden diese Termine nie wirklich verschickt, und spätere Änderungen daran schlagen fehl.
+**Trockenlauf und echter Betrieb:** Der Trockenlauf legt Termin-IDs `dry-…` in `outlook_events` ab. Nach dem Umstellen auf `OUTLOOK_DRY_RUN=false` behandelt die App sie als „kein Termin“: Der nächste Abgleich legt für diese Einträge echte Termine an (bzw. markiert nicht mehr gewollte nur als abgesagt, ohne Graph-Aufruf), der nächtliche Vollabgleich vergisst übrig gebliebene. Ein manuelles Löschen ist nicht mehr nötig. Ebenso heilt sich eine gespeicherte ID, die Graph mit `400 ErrorInvalidIdMalformed` ablehnt: Sie zählt wie ein gelöschter Termin und wird neu angelegt.
 
 ## office@ abgleichen
 

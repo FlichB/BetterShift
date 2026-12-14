@@ -12,7 +12,7 @@ import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
 import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
 import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, dutyStartsAt, fingerprint, isTeamKey, withTeam, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
 import { isWithinHorizon } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
-import { GraphError, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
+import { GraphError, usableEventId, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
 import { outlookEvents, type OutlookEvent } from "@/lib/outlook/schema";
 import { hasStarted } from "@/lib/rotation/dates";
 import { rotationDuties, rotations } from "@/lib/rotation/schema";
@@ -244,8 +244,8 @@ async function upsert(client: GraphClient, job: UpsertJob, now: Date, renderBody
   const startsAt = dutyStartsAt(place.date, place.startTime);
   const input = { ...event, bodyHtml: renderBody(event) };
 
-  // A cancelled event of a duty that is wanted again starts over with a fresh event.
-  const eventId = row?.state === "active" ? row.eventId : null;
+  // A cancelled event of a duty that is wanted again starts over with a fresh event; so does a dry-run id under the real client.
+  const eventId = row?.state === "active" ? usableEventId(client, row.eventId) : null;
   if (eventId) {
     try {
       await client.updateEvent(eventId, input);
@@ -253,8 +253,8 @@ async function upsert(client: GraphClient, job: UpsertJob, now: Date, renderBody
       result.updated++;
       return;
     } catch (error) {
-      if (!(error instanceof GraphError && error.isNotFound)) throw error;
-      // Deleted in office@: fall through and create it again.
+      if (!(error instanceof GraphError && error.isGone)) throw error;
+      // Deleted in office@ (or an id Graph cannot read): fall through and create it again.
     }
   }
 
@@ -273,20 +273,24 @@ async function upsert(client: GraphClient, job: UpsertJob, now: Date, renderBody
 }
 
 async function cancel(client: GraphClient, row: OutlookEvent, now: Date, comment: string, result: SyncResult): Promise<void> {
+  // [fork] A dry-run id never reached office@: under the real client the row is only marked cancelled.
+  const dryOnly = row.eventId !== null && usableEventId(client, row.eventId) === null;
   // A create whose response was lost may still have stored the event: find it by its transaction id.
-  const eventId = row.eventId ?? (row.transactionId ? await client.findEventByTransactionId(row.transactionId, row.startsAt) : null);
+  const eventId = dryOnly ? null : (row.eventId ?? (row.transactionId ? await client.findEventByTransactionId(row.transactionId, row.startsAt) : null));
   if (eventId) {
     try {
       await client.cancelEvent(eventId, comment);
     } catch (error) {
-      if (error instanceof GraphError && error.status === 400) {
+      if (error instanceof GraphError && error.isGone) {
+        // [fork] Already gone, or an id Graph cannot read: nothing left to cancel.
+      } else if (error instanceof GraphError && error.status === 400) {
         // Events without attendees are plain appointments, which cannot be cancelled: delete them.
         try {
           await client.deleteEvent(eventId);
         } catch (deleteError) {
-          if (!(deleteError instanceof GraphError && deleteError.isNotFound)) throw deleteError;
+          if (!(deleteError instanceof GraphError && deleteError.isGone)) throw deleteError;
         }
-      } else if (!(error instanceof GraphError && error.isNotFound)) throw error;
+      } else throw error;
     }
   }
   db.update(outlookEvents)
@@ -342,9 +346,10 @@ export async function syncOutlook(client: GraphClient, now: Date, options: SyncO
   for (const place of byDate) {
     const fp = fingerprint(place.event);
     const row = rows.get(place.key);
-    if (row?.state === "active" && row.eventId && !row.lastError && row.fingerprint === fp) continue; // [fork] a stale error is cleared by the upsert
+    const liveId = row ? usableEventId(client, row.eventId) : null; // [fork] a dry-run id counts as no event under the real client
+    if (row?.state === "active" && liveId && !row.lastError && row.fingerprint === fp) continue; // [fork] a stale error is cleared by the upsert
     // [fork] SPEC 12.52/12.54: from a vacation's last day on its sent event is left as it is, like a begun duty.
-    if (row?.state === "active" && row.eventId && dutyStartsAt(place.date, place.startTime).getTime() <= now.getTime()) continue;
+    if (row?.state === "active" && liveId && dutyStartsAt(place.date, place.startTime).getTime() <= now.getTime()) continue;
     jobs.push({ kind: "upsert", place, fp, row });
   }
 
@@ -430,14 +435,19 @@ export async function verifyOutlook(
     .filter((r) => r.eventId && wanted.has(r.eventKey));
 
   let drifted = 0;
+  const clear = (eventKey: string) =>
+    db.update(outlookEvents).set({ eventId: null, fingerprint: null, transactionId: null }).where(eq(outlookEvents.eventKey, eventKey)).run();
   for (const row of rows) {
+    // [fork] A dry-run id under the real client: forget it so the next sync creates a real event.
+    if (!usableEventId(client, row.eventId)) {
+      clear(row.eventKey);
+      drifted++;
+      continue;
+    }
     try {
       const actual = await client.getEvent(row.eventId!);
       if (!actual || actual.isCancelled) {
-        db.update(outlookEvents)
-          .set({ eventId: null, fingerprint: null, transactionId: null })
-          .where(eq(outlookEvents.eventKey, row.eventKey))
-          .run();
+        clear(row.eventKey);
         drifted++;
       } else if (!eventMatches(actual, wanted.get(row.eventKey)!)) {
         db.update(outlookEvents).set({ fingerprint: null }).where(eq(outlookEvents.eventKey, row.eventKey)).run();
@@ -445,6 +455,12 @@ export async function verifyOutlook(
       }
     } catch (error) {
       if (error instanceof GraphError && error.isAuth) return { drifted, authError: error.message };
+      // [fork] An id Graph cannot read heals like a deleted event: the next sync creates it again.
+      if (error instanceof GraphError && error.isGone) {
+        clear(row.eventKey);
+        drifted++;
+        continue;
+      }
       // Throttled: stop here and let a later tick repeat the whole verify.
       if (error instanceof GraphError && error.status === 429) return { drifted, authError: null, throttled: true };
       console.error(`[Outlook] Verifying event ${row.eventKey} failed:`, error);

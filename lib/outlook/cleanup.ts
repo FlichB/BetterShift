@@ -206,12 +206,12 @@ export async function processCleanupQueue(client: GraphClient, now: Date, budget
       try {
         await client.cancelEvent(item.eventId, comment);
       } catch (error) {
-        if (!(error instanceof GraphError && error.status === 400)) throw error;
+        if (!(error instanceof GraphError && error.status === 400) || error.isInvalidId) throw error;
         await client.deleteEvent(item.eventId);
       }
       settle(item, "cancelled", now);
     } catch (error) {
-      if (error instanceof GraphError && error.isNotFound) {
+      if (error instanceof GraphError && error.isGone) {
         settle(item, "skipped", now); // already gone from office@
         continue;
       }

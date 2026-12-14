@@ -43,6 +43,8 @@ export interface MailInput {
 }
 
 export interface GraphClient {
+  /** [fork] True for the OUTLOOK_DRY_RUN client: its "dry-…" event ids mean nothing to the real Graph. */
+  readonly isDryRun: boolean;
   createEvent(input: EventInput, transactionId: string): Promise<{ id: string; iCalUId: string | null }>;
   updateEvent(id: string, input: EventInput): Promise<void>;
   cancelEvent(id: string, comment: string): Promise<void>;
@@ -61,9 +63,21 @@ export class GraphError extends Error {
   constructor(
     public readonly status: number,
     message: string,
-    public readonly retryAfterMs: number | null = null
+    public readonly retryAfterMs: number | null = null,
+    /** [fork] Graph's error code, e.g. "ErrorInvalidIdMalformed". */
+    public readonly code: string | null = null
   ) {
     super(message);
+  }
+
+  /** [fork] Graph cannot read the stored id at all (400 ErrorInvalidIdMalformed): the event is as good as gone. */
+  get isInvalidId(): boolean {
+    return this.status === 400 && this.code === "ErrorInvalidIdMalformed";
+  }
+
+  /** [fork] Not found or an unreadable id: either way there is no event behind it. */
+  get isGone(): boolean {
+    return this.isNotFound || this.isInvalidId;
   }
 
   get isAuth(): boolean {
@@ -154,7 +168,7 @@ async function failure(response: Response): Promise<GraphError> {
   const code = nested?.code ?? (typeof data?.error === "string" ? data.error : "");
   const message = nested?.message ?? (typeof data?.error_description === "string" ? data.error_description : response.statusText);
   const text = `${response.status} ${code} ${message}`.replace(/\s+/g, " ").trim().slice(0, 500);
-  return new GraphError(response.status, text, retryAfter(response));
+  return new GraphError(response.status, text, retryAfter(response), code || null);
 }
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -209,6 +223,7 @@ export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch
   }
 
   return {
+    isDryRun: false,
     async createEvent(input, transactionId) {
       const response = await call("/events", { method: "POST", body: { ...eventBody(input), transactionId } });
       const data = (await response.json()) as { id: string; iCalUId?: string };
@@ -258,7 +273,7 @@ export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch
           attendees: data.attendees.map((a) => ({ address: a.emailAddress.address.toLowerCase(), name: a.emailAddress.name ?? null })),
         };
       } catch (error) {
-        if (error instanceof GraphError && error.isNotFound) return null;
+        if (error instanceof GraphError && error.isGone) return null; // [fork] a malformed id heals like a deleted event
         throw error;
       }
     },
@@ -316,6 +331,7 @@ export function createDryRunClient(log: (message: string) => void = (message) =>
   const transactions = new Map<string, string>(); // [fork] SPEC 12.55: event id → transaction id
   const who = (input: EventInput) => input.attendees.map((a) => a.address).join(", ") || "(no attendees)";
   return {
+    isDryRun: true,
     async createEvent(input, transactionId) {
       const id = `dry-${transactionId}`;
       events.set(id, { id, subject: input.subject, start: input.start, end: input.end, isAllDay: input.isAllDay, isCancelled: false, attendees: input.attendees });
@@ -371,6 +387,12 @@ export function createDryRunClient(log: (message: string) => void = (message) =>
 function localDateTime(date: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}:${p(date.getSeconds())}`;
+}
+
+/** [fork] Whether a stored event id is one the given client can use: "dry-…" ids exist only for the dry-run client. */
+export function usableEventId(client: Pick<GraphClient, "isDryRun">, id: string | null): string | null {
+  if (!id) return null;
+  return !client.isDryRun && id.startsWith("dry-") ? null : id;
 }
 
 export function graphClientFor(config: OutlookConfig): GraphClient {

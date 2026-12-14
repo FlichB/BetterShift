@@ -3,6 +3,7 @@
 import { GraphError, type EventInput, type GraphClient, type GraphEvent, type ListedEvent, type MailInput } from "@/lib/outlook/graph-client";
 
 export class FakeGraph implements GraphClient {
+  readonly isDryRun = false;
   events = new Map<string, GraphEvent>();
   calls: string[] = [];
   mails: MailInput[] = [];
