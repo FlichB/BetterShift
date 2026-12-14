@@ -2282,13 +2282,8 @@
       "title": "Efecto en los turnos",
       "loading": "Calculando el nuevo plan …",
       "none": "Ningún turno afectado.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Fecha",
-      "before": "Antes",
-      "after": "Después",
-      "understaffed": "El {date} solo están ocupadas {filled} de {capacity} plazas.",
       "staffing": "El {date} solo estarían presentes {present} de al menos {minimum}.",
-      "hint": "Al confirmar, los turnos se redistribuyen a partir de las vacaciones. Las personas afectadas reciben nuevas invitaciones de Outlook.",
+      "overlapPending": "Turno el {date}: el sustituto y el intercambio de vuelta siguen en el próximo paso.",
       "hintPlain": "No se redistribuye ningún turno."
     },
     "done": {

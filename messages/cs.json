@@ -2282,13 +2282,8 @@
       "title": "Dopad na služby",
       "loading": "Počítá se nový plán …",
       "none": "Žádné služby nejsou dotčeny.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Datum",
-      "before": "Předtím",
-      "after": "Potom",
-      "understaffed": "Dne {date} je obsazeno jen {filled} z {capacity} míst.",
       "staffing": "Dne {date} by bylo přítomno jen {present} z minimálně {minimum}.",
-      "hint": "Po potvrzení se služby od dovolené znovu rozdělí. Dotčení dostanou nové pozvánky v Outlooku.",
+      "overlapPending": "Služba dne {date} – zástup a zpětná výměna následují v dalším kroku.",
       "hintPlain": "Žádné služby se znovu nerozdělují."
     },
     "done": {

@@ -32,7 +32,11 @@ export const vacationError = (code: VacationErrorCode) => NextResponse.json({ er
 
 /** Maps service errors to `{ error: code }` responses the UI translates via vacation.errors.<code>. */
 export function vacationErrorResponse(error: unknown, fallback: string): NextResponse {
-  if (error instanceof VacationServiceError) return vacationError(error.code);
+  if (error instanceof VacationServiceError) {
+    // [fork] SPEC 12.56: e.g. the people whose sent Outlook events change (`sentAffected`).
+    if (error.details !== undefined) return NextResponse.json({ error: error.code, details: error.details }, { status: STATUS[error.code] });
+    return vacationError(error.code);
+  }
   // [fork] SPEC 12.56: a chosen Ersatz or Rücktausch no longer fits (swap rules, vacation, double booking).
   if (error instanceof SwapServiceError) return vacationError("assignmentInvalid");
   // A rotation of the person cannot be planned (preset gone or archived, sign-ups off).

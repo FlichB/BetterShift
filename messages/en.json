@@ -2282,13 +2282,8 @@
       "title": "Effect on the duties",
       "loading": "Calculating the new plan …",
       "none": "No duties affected.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Date",
-      "before": "Before",
-      "after": "After",
-      "understaffed": "On {date} only {filled} of {capacity} places are filled.",
       "staffing": "On {date} only {present} of at least {minimum} would be present.",
-      "hint": "After confirming, duties from the vacation on are redistributed. Those affected get new Outlook invitations.",
+      "overlapPending": "Duty on {date} – replacement and return swap follow in the next step.",
       "hintPlain": "No duties are redistributed."
     },
     "done": {

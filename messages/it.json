@@ -2282,13 +2282,8 @@
       "title": "Effetto sui turni",
       "loading": "Calcolo del nuovo piano …",
       "none": "Nessun turno interessato.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Data",
-      "before": "Prima",
-      "after": "Dopo",
-      "understaffed": "Il {date} sono occupati solo {filled} posti su {capacity}.",
       "staffing": "Il {date} sarebbero presenti solo {present} su almeno {minimum}.",
-      "hint": "Dopo la conferma, i turni vengono ridistribuiti a partire dalle ferie. Le persone interessate ricevono nuovi inviti Outlook.",
+      "overlapPending": "Turno del {date} – sostituto e scambio di ritorno seguono nel passaggio successivo.",
       "hintPlain": "Nessun turno viene ridistribuito."
     },
     "done": {

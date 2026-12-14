@@ -2282,13 +2282,8 @@
       "title": "Effet sur les services",
       "loading": "Calcul du nouveau planning …",
       "none": "Aucun service concerné.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Date",
-      "before": "Avant",
-      "after": "Après",
-      "understaffed": "Le {date}, seules {filled} places sur {capacity} sont occupées.",
       "staffing": "Le {date}, {present, plural, one {seule # personne} other {seules # personnes}} sur au moins {minimum} seraient présentes.",
-      "hint": "Après confirmation, les services sont redistribués à partir du congé. Les personnes concernées reçoivent de nouvelles invitations Outlook.",
+      "overlapPending": "Service le {date} – le remplaçant et l’échange retour suivent à l’étape suivante.",
       "hintPlain": "Aucun service n'est redistribué."
     },
     "done": {

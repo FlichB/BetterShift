@@ -8,16 +8,22 @@ import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { isOutlookConfigured } from "@/lib/outlook/config";
 import { vacationKey } from "@/lib/outlook/desired";
 import { outlookEvents } from "@/lib/outlook/schema";
+import { logReconcileEventsLater } from "@/lib/dayoff/audit";
+import type { ReconcileEvent } from "@/lib/dayoff/service";
+import type { Tx } from "@/lib/rotation/service";
+import { logResolved } from "@/lib/swap/audit";
+import type { ResolvedSwap } from "@/lib/swap/service";
+import { applyAssignments, sentAffectedBy, simulate } from "@/lib/vacation/assign";
 import { blockingRanges } from "@/lib/vacation/dates";
 import { enqueueVacation } from "@/lib/vacation/enqueue";
 import { VacationServiceError } from "@/lib/vacation/errors";
+import { overlapsOf } from "@/lib/vacation/overlap";
 import { canRequestVacation, managedUserIds } from "@/lib/vacation/permissions";
-import { maybeReplan, resolveAction } from "@/lib/vacation/replan";
 import { vacationChanges, vacations, type Vacation, type VacationChange } from "@/lib/vacation/schema";
-import type { ChangeKind, VacationBoard, VacationView } from "@/lib/vacation/types";
-import { checkCancel, checkChange, checkNewRange } from "@/lib/vacation/validate";
+import type { ChangeKind, DateRange, Decision, VacationBoard, VacationView } from "@/lib/vacation/types";
+import { checkCancel, checkChange, checkNewRange, EMPTY_DECISION } from "@/lib/vacation/validate";
 
-export { VacationServiceError };
+export { EMPTY_DECISION, VacationServiceError };
 
 // [fork] SPEC 12.46: a null time pair is a whole-day vacation, a set pair a timed absence.
 type TimedRange = { startDate: string; endDate: string; startTime: string | null; endTime: string | null };
@@ -27,7 +33,9 @@ const fail = (code: ConstructorParameters<typeof VacationServiceError>[0]): neve
   throw new VacationServiceError(code);
 };
 const today = (now: Date) => formatDateToLocal(now);
-// The write callbacks of maybeReplan run after an await: the status checked up front may be stale by then.
+// [fork] SPEC 12.56: the whole-day span a vacation puts in place; a timed absence overlaps no duty.
+const wholeDays = (r: TimedRange): DateRange | null => (r.startTime === null ? { from: r.startDate, to: r.endDate } : null);
+// The status checked up front may be stale by the time the write callback runs.
 const ensureChanged = (result: { changes: number }): void => {
   if (result.changes === 0) fail("wrongStatus");
 };
@@ -40,6 +48,47 @@ function loadChange(id: string): VacationChange {
 }
 function reload(id: string): Vacation {
   return loadVacation(id);
+}
+
+/** Exactly one assignment per overlapped duty, and none for anything else. */
+function coversOverlaps(shiftIds: string[], decision: Decision): boolean {
+  const given = decision.assignments.map((a) => a.shiftId);
+  return given.length === shiftIds.length && new Set(given).size === given.length && shiftIds.every((id) => given.includes(id));
+}
+
+/**
+ * [fork] SPEC 12.56: writes the action, then hands every overlapped duty to its Ersatz and gives the person the
+ * Rücktausch, and moves Dienstfreie off the vacation days – never regenerates a rotation.
+ */
+function decide<T>(userId: string, range: DateRange | null, actorId: string, now: Date, decision: Decision, write: (tx: Tx) => T): T {
+  const overlaps = range ? overlapsOf(db, userId, range, today(now)) : [];
+  if (!coversOverlaps(overlaps.map((o) => o.shiftId), decision)) fail("assignmentMissing");
+  if (overlaps.length > 0) {
+    const affected = simulate((tx) =>
+      sentAffectedBy(
+        tx,
+        userId,
+        (t) => {
+          write(t);
+          applyAssignments(t, userId, decision.assignments, actorId, now);
+        },
+        today(now)
+      )
+    );
+    if (affected.length > 0 && !decision.confirmSent) throw new VacationServiceError("sentAffected", affected);
+  }
+  let events: ReconcileEvent[] = [];
+  let cancelled: ResolvedSwap[] = [];
+  const value = db.transaction((tx) => {
+    const result = write(tx);
+    const applied = applyAssignments(tx, userId, decision.assignments, actorId, now);
+    events = applied.events;
+    cancelled = applied.cancelled;
+    return result;
+  });
+  logReconcileEventsLater(events);
+  if (cancelled.length) void logResolved(cancelled).catch(console.error);
+  return value;
 }
 
 export async function requestVacation(userId: string, body: RangeBody, now: Date): Promise<Vacation> {
@@ -75,14 +124,13 @@ export async function rejectVacation(id: string, actorId: string, note: string, 
   return reload(id);
 }
 
-export async function approveVacation(id: string, actorId: string, now: Date): Promise<Vacation> {
+export async function approveVacation(id: string, actorId: string, now: Date, decision: Decision = EMPTY_DECISION): Promise<Vacation> {
   const v = loadVacation(id);
   if (v.status !== "pending") fail("wrongStatus");
   // Re-check: another vacation may have been approved since the request.
   const error = checkNewRange(spanOf(v), today(now), blockingRanges(db, v.userId, { vacationId: id }));
   if (error) fail(error);
-  const { changedFrom, replan, override } = resolveAction(db, { kind: "approve", vacationId: id }, today(now));
-  await maybeReplan(replan, v.userId, changedFrom, override.ranges, actorId, now, (tx) => {
+  decide(v.userId, wholeDays(v), actorId, now, decision, (tx) => {
     ensureChanged(tx.update(vacations).set({ status: "approved", decidedBy: actorId, decidedAt: now, updatedAt: now }).where(and(eq(vacations.id, id), eq(vacations.status, "pending"))).run());
     const late = checkNewRange(spanOf(v), today(now), blockingRanges(tx, v.userId, { vacationId: id }));
     if (late) fail(late);
@@ -91,12 +139,11 @@ export async function approveVacation(id: string, actorId: string, now: Date): P
   return reload(id);
 }
 
-export async function enterVacation(userId: string, body: RangeBody, actorId: string, now: Date): Promise<Vacation> {
+export async function enterVacation(userId: string, body: RangeBody, actorId: string, now: Date, decision: Decision = EMPTY_DECISION): Promise<Vacation> {
   if (!canRequestVacation(userId)) fail("notEligible");
   const error = checkNewRange(spanOf(body), today(now), blockingRanges(db, userId));
   if (error) fail(error);
-  const { changedFrom, replan, override } = resolveAction(db, { kind: "enter", userId, startDate: body.startDate, endDate: body.endDate, startTime: body.startTime, endTime: body.endTime }, today(now));
-  const id = await maybeReplan(replan, userId, changedFrom, override.ranges, actorId, now, (tx) => {
+  const id = decide(userId, wholeDays(body), actorId, now, decision, (tx) => {
     const late = checkNewRange(spanOf(body), today(now), blockingRanges(tx, userId));
     if (late) fail(late);
     const row = tx
@@ -123,13 +170,12 @@ export async function enterVacation(userId: string, body: RangeBody, actorId: st
   return reload(id);
 }
 
-export async function changeVacation(id: string, range: TimedRange, actorId: string, now: Date): Promise<Vacation> {
+export async function changeVacation(id: string, range: TimedRange, actorId: string, now: Date, decision: Decision = EMPTY_DECISION): Promise<Vacation> {
   const v = loadVacation(id);
   if (v.status !== "approved") fail("wrongStatus");
   const error = checkChange(spanOf(v), spanOf(range), today(now), blockingRanges(db, v.userId, { vacationId: id }));
   if (error) fail(error);
-  const { changedFrom, replan, override } = resolveAction(db, { kind: "change", vacationId: id, startDate: range.startDate, endDate: range.endDate, startTime: range.startTime, endTime: range.endTime }, today(now));
-  await maybeReplan(replan, v.userId, changedFrom, override.ranges, actorId, now, (tx) => {
+  decide(v.userId, wholeDays(range), actorId, now, decision, (tx) => {
     ensureChanged(tx.update(vacations).set({ startDate: range.startDate, endDate: range.endDate, startTime: range.startTime, endTime: range.endTime, updatedAt: now }).where(and(eq(vacations.id, id), eq(vacations.status, "approved"))).run());
     const late = checkChange(spanOf(v), spanOf(range), today(now), blockingRanges(tx, v.userId, { vacationId: id }));
     if (late) fail(late);
@@ -145,8 +191,7 @@ export async function cancelVacation(id: string, actorId: string, now: Date): Pr
   if (v.status !== "approved") fail("wrongStatus");
   const error = checkCancel(spanOf(v), today(now));
   if (error) fail(error);
-  const { changedFrom, replan, override } = resolveAction(db, { kind: "cancel", vacationId: id }, today(now));
-  await maybeReplan(replan, v.userId, changedFrom, override.ranges, actorId, now, (tx) => {
+  decide(v.userId, null, actorId, now, EMPTY_DECISION, (tx) => {
     ensureChanged(tx.update(vacations).set({ status: "cancelled", decidedBy: actorId, decidedAt: now, updatedAt: now }).where(and(eq(vacations.id, id), eq(vacations.status, "approved"))).run());
     tx.update(vacationChanges).set({ status: "rejected", decidedBy: actorId, decidedAt: now, updatedAt: now }).where(and(eq(vacationChanges.vacationId, id), eq(vacationChanges.status, "pending"))).run();
     enqueueVacation(tx, "vacation_cancelled", id, actorId, now);
@@ -196,7 +241,7 @@ export async function requestChange(
   });
 }
 
-export async function approveChange(changeId: string, actorId: string, now: Date): Promise<VacationChange> {
+export async function approveChange(changeId: string, actorId: string, now: Date, decision: Decision = EMPTY_DECISION): Promise<VacationChange> {
   const c = loadChange(changeId);
   if (c.status !== "pending") fail("wrongStatus");
   const v = loadVacation(c.vacationId);
@@ -207,8 +252,8 @@ export async function approveChange(changeId: string, actorId: string, now: Date
       ? checkCancel(current, today(now))
       : checkChange(current, { from: c.startDate!, to: c.endDate!, startTime: c.startTime, endTime: c.endTime }, today(now), blockingRanges(db, v.userId, { vacationId: v.id }));
   if (error) fail(error);
-  const { changedFrom, replan, override } = resolveAction(db, { kind: "approveChange", changeId }, today(now));
-  await maybeReplan(replan, v.userId, changedFrom, override.ranges, actorId, now, (tx) => {
+  const range = c.kind === "cancel" ? null : wholeDays({ startDate: c.startDate!, endDate: c.endDate!, startTime: c.startTime, endTime: c.endTime });
+  decide(v.userId, range, actorId, now, decision, (tx) => {
     ensureChanged(tx.update(vacationChanges).set({ status: "approved", decidedBy: actorId, decidedAt: now, updatedAt: now }).where(and(eq(vacationChanges.id, changeId), eq(vacationChanges.status, "pending"))).run());
     const approvedOnly = and(eq(vacations.id, v.id), eq(vacations.status, "approved"));
     if (c.kind === "cancel") ensureChanged(tx.update(vacations).set({ status: "cancelled", updatedAt: now }).where(approvedOnly).run());

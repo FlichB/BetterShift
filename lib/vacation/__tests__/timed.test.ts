@@ -24,7 +24,7 @@ describe("timed absences", () => {
     const before = s.holders(shiftId);
     const v = await requestVacation(s.m2, timed, now);
     expect(v).toMatchObject({ startTime: "08:00", endTime: "10:00", status: "pending" });
-    expect((await previewAction({ kind: "approve", vacationId: v.id }, now)).rotations).toEqual([]);
+    expect((await previewAction({ kind: "approve", vacationId: v.id }, now)).overlaps).toEqual([]);
     await approveVacation(v.id, s.team.ownerId, now);
     expect(s.holders(shiftId)).toEqual(before);
     expect(isOnVacation(db, s.m2, "2026-11-14")).toBe(false);
@@ -39,24 +39,31 @@ describe("timed absences", () => {
     await expect(enterVacation(s.m4, { ...timed, startTime: null, endTime: null }, s.team.ownerId, now)).rejects.toMatchObject({ code: "overlap" });
   });
 
-  it("replans when a timed absence becomes a whole day", async () => {
+  // [fork] SPEC 12.56: the overlapped duty goes to an Ersatz instead of a regeneration.
+  it("needs an Ersatz when a timed absence becomes a whole day", async () => {
     const s = await seedDuties();
     const shiftId = s.duty("2026-11-14");
     const v = await enterVacation(s.m3, timed, s.team.ownerId, now);
     expect(s.holders(shiftId)).toContain(s.m3);
-    await changeVacation(v.id, { startDate: "2026-11-14", endDate: "2026-11-14", startTime: null, endTime: null }, s.team.ownerId, now);
+    const whole = { startDate: "2026-11-14", endDate: "2026-11-14", startTime: null, endTime: null };
+    await expect(changeVacation(v.id, whole, s.team.ownerId, now)).rejects.toMatchObject({ code: "assignmentMissing" });
+    const { assignments } = await previewAction({ kind: "change", vacationId: v.id, ...whole }, now);
+    await changeVacation(v.id, whole, s.team.ownerId, now, { assignments, confirmSent: false });
     expect(s.holders(shiftId)).not.toContain(s.m3);
   });
 
-  it("returns the person to the duty when a whole day becomes a timed absence", async () => {
+  it("keeps the Ersatz when a whole day becomes a timed absence", async () => {
     const s = await seedDuties();
     const shiftId = s.duty("2026-11-14");
-    const before = s.holders(shiftId);
-    expect(before).toContain(s.m3);
-    const v = await enterVacation(s.m3, { ...timed, startTime: null, endTime: null }, s.team.ownerId, now);
-    expect(s.holders(shiftId)).not.toContain(s.m3);
+    expect(s.holders(shiftId)).toContain(s.m3);
+    const whole = { startDate: "2026-11-14", endDate: "2026-11-14", startTime: null, endTime: null };
+    const { assignments } = await previewAction({ kind: "enter", userId: s.m3, ...whole }, now);
+    const v = await enterVacation(s.m3, { ...whole, note: null }, s.team.ownerId, now, { assignments, confirmSent: false });
+    const withErsatz = s.holders(shiftId);
+    expect(withErsatz).not.toContain(s.m3);
+    // No regeneration gives the duty back; a timed absence needs no assignment.
     await changeVacation(v.id, { startDate: "2026-11-14", endDate: "2026-11-14", startTime: "08:00", endTime: "10:00" }, s.team.ownerId, now);
-    expect(s.holders(shiftId)).toEqual(before);
+    expect(s.holders(shiftId)).toEqual(withErsatz);
   });
 
   it("cancelling a timed absence changes no duty", async () => {
