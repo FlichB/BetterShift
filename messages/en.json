@@ -2176,7 +2176,11 @@
       "overlap": "The period overlaps another vacation.",
       "wrongStatus": "That is no longer possible in this state.",
       "changePending": "There is already an open change request.",
-      "rotationUnavailable": "A rotation of this person cannot be replanned right now (template missing or sign-ups off). Please check the rotation."
+      "rotationUnavailable": "A rotation of this person cannot be replanned right now (template missing or sign-ups off). Please check the rotation.",
+      "assignmentMissing": "Every duty during the vacation needs a substitute and a return swap.",
+      "assignmentInvalid": "The substitute or return swap no longer fits (duty swapped, vacation or double booking). Please reopen the preview.",
+      "sentAffected": "Outlook events that were already sent are affected. Please confirm in the dialog.",
+      "noOverlap": "The vacation no longer overlaps a duty."
     },
     "tab": "Vacation",
     "menu": "Vacation",

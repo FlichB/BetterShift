@@ -2176,7 +2176,11 @@
       "overlap": "El período se solapa con otras vacaciones.",
       "wrongStatus": "Ya no es posible en este estado.",
       "changePending": "Ya hay una solicitud de cambio abierta.",
-      "rotationUnavailable": "Ahora mismo no se puede volver a planificar una rotación de esta persona (falta la plantilla o las inscripciones están desactivadas). Revisa la rotación."
+      "rotationUnavailable": "Ahora mismo no se puede volver a planificar una rotación de esta persona (falta la plantilla o las inscripciones están desactivadas). Revisa la rotación.",
+      "assignmentMissing": "Cada turno durante las vacaciones necesita un sustituto y un intercambio de vuelta.",
+      "assignmentInvalid": "El sustituto o el intercambio de vuelta ya no encaja (turno intercambiado, vacaciones o doble asignación). Abre de nuevo la vista previa.",
+      "sentAffected": "Hay citas de Outlook ya enviadas afectadas. Confírmalo en el diálogo.",
+      "noOverlap": "Las vacaciones ya no se solapan con ningún turno."
     },
     "tab": "Vacaciones",
     "menu": "Vacaciones",

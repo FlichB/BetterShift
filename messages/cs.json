@@ -2176,7 +2176,11 @@
       "overlap": "Období se překrývá s jinou dovolenou.",
       "wrongStatus": "V tomto stavu to už nejde.",
       "changePending": "Žádost o změnu už je otevřená.",
-      "rotationUnavailable": "Rotaci této osoby teď nelze znovu naplánovat (chybí šablona nebo jsou přihlášky vypnuté). Zkontroluj rotaci."
+      "rotationUnavailable": "Rotaci této osoby teď nelze znovu naplánovat (chybí šablona nebo jsou přihlášky vypnuté). Zkontroluj rotaci.",
+      "assignmentMissing": "Pro každou službu během dovolené je potřeba náhrada a zpětná výměna.",
+      "assignmentInvalid": "Náhrada nebo zpětná výměna už nevyhovuje (služba vyměněna, dovolená nebo dvojí obsazení). Otevři náhled znovu.",
+      "sentAffected": "Dotčeny jsou již odeslané termíny v Outlooku. Potvrď to v dialogu.",
+      "noOverlap": "Dovolená už se nepřekrývá s žádnou službou."
     },
     "tab": "Dovolená",
     "menu": "Dovolená",

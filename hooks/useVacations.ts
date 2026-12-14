@@ -9,7 +9,7 @@ import { rotationQueryKeys } from "@/lib/rotation/query-keys";
 import type { StaffingGap } from "@/lib/staffing/index";
 import { swapQueryKeys } from "@/lib/swap/query-keys";
 import { vacationQueryKeys } from "@/lib/vacation/query-keys";
-import type { CalendarVacationSetting, TeamPreview, VacationAction, VacationBoard, VacationPreview } from "@/lib/vacation/types";
+import type { CalendarVacationSetting, TeamPreview, VacationAction, VacationBoard, LegacyVacationPreview } from "@/lib/vacation/types";
 
 /** `request` sets the JSON content type itself whenever a body is present. */
 const send = (method: string, body?: unknown): RequestInit => ({
@@ -41,8 +41,8 @@ export function useVacationStaffing(startDate: string, endDate: string, userId?:
 }
 
 export function usePreview() {
-  return useMutation<VacationPreview, SwapApiError, VacationAction>({
-    mutationFn: (action) => request<VacationPreview>("/api/vacations/preview", send("POST", { action })),
+  return useMutation<LegacyVacationPreview, SwapApiError, VacationAction>({
+    mutationFn: (action) => request<LegacyVacationPreview>("/api/vacations/preview", send("POST", { action })),
   });
 }
 

@@ -273,6 +273,8 @@ function views(rows: Vacation[]): VacationView[] {
       note: r.note,
       status: r.status,
       decisionNote: r.decisionNote,
+      overlaps: [],
+      swapRequested: false,
       direct: r.requestedBy !== r.userId,
       pendingChange: c ? { id: c.id, kind: c.kind, startDate: c.startDate, endDate: c.endDate, startTime: c.startTime, endTime: c.endTime, note: c.note, status: c.status, decisionNote: c.decisionNote } : null,
     };

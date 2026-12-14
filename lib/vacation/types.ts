@@ -27,7 +27,11 @@ export type VacationErrorCode =
   | "changePending"
   | "rotationUnavailable"
   | "reasonRequired"
-  | "invalidTime";
+  | "invalidTime"
+  | "assignmentMissing"
+  | "assignmentInvalid"
+  | "sentAffected"
+  | "noOverlap";
 
 export const MAX_VACATION_DAYS = 366;
 export const MAX_NOTE_LENGTH = 500;
@@ -77,6 +81,10 @@ export interface VacationView {
   /** Entered by the Verwaltung rather than requested by the person. */
   direct: boolean;
   pendingChange: VacationChangeView | null;
+  /** [fork] SPEC 12.56: dates of not yet begun duties of the person inside the vacation. */
+  overlaps: string[];
+  /** [fork] SPEC 12.56: "Diensttausch anfordern" was used and the request is still pending. */
+  swapRequested: boolean;
 }
 
 export interface VacationBoard {
@@ -102,7 +110,7 @@ export interface RotationPreview {
   staffing: StaffingGap[];
 }
 
-export interface VacationPreview {
+export interface LegacyVacationPreview {
   rotations: RotationPreview[];
 }
 
@@ -125,4 +133,47 @@ export interface TeamPreview {
   people: number;
   /** Sum of team attendees over all events (the holders are invited anyway). */
   invitations: number;
+}
+
+/** [fork] SPEC 12.56: a not yet begun Platz the person holds on one of their vacation days. */
+export interface Overlap {
+  rotationId: string;
+  rotationName: string;
+  calendarId: string;
+  shiftId: string;
+  date: string;
+}
+/** [fork] SPEC 12.56: who takes the overlapped Platz and which of their duties the person gets back. */
+export interface Assignment {
+  shiftId: string;
+  substituteId: string;
+  counterShiftId: string;
+}
+/** [fork] SPEC 12.56: what the Verwaltung confirmed in the dialog. */
+export interface Decision {
+  assignments: Assignment[];
+  /** "Trotzdem genehmigen": already sent Outlook events change. */
+  confirmSent: boolean;
+}
+export interface SubstituteOption {
+  userId: string;
+  name: string;
+  counters: { shiftId: string; date: string; sent: boolean }[];
+}
+export interface OverlapPreview extends Overlap {
+  options: SubstituteOption[];
+  suggestion: { substituteId: string; counterShiftId: string } | null;
+}
+export interface SentAffected {
+  userId: string;
+  name: string;
+  items: { kind: "duty" | "dayOff"; date: string }[];
+}
+export interface VacationPreview {
+  overlaps: OverlapPreview[];
+  /** The assignments the preview was computed for (given ones, else the suggestions). */
+  assignments: Assignment[];
+  sentAffected: SentAffected[];
+  /** Werktage below the Mindestbesetzung after the action (SPEC 12.44). */
+  staffing: StaffingGap[];
 }

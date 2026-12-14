@@ -2176,7 +2176,11 @@
       "overlap": "Der Zeitraum überschneidet sich mit einem anderen Urlaub.",
       "wrongStatus": "Das geht in diesem Status nicht mehr.",
       "changePending": "Es gibt schon einen offenen Änderungsantrag.",
-      "rotationUnavailable": "Eine Rotation dieser Person kann gerade nicht neu geplant werden (Vorlage fehlt oder Anmeldungen sind aus). Bitte die Rotation prüfen."
+      "rotationUnavailable": "Eine Rotation dieser Person kann gerade nicht neu geplant werden (Vorlage fehlt oder Anmeldungen sind aus). Bitte die Rotation prüfen.",
+      "assignmentMissing": "Für jeden Dienst im Urlaub braucht es einen Ersatz und einen Rücktausch.",
+      "assignmentInvalid": "Ersatz oder Rücktausch passt nicht mehr (Dienst getauscht, Urlaub oder Doppelbelegung). Bitte die Vorschau neu öffnen.",
+      "sentAffected": "Es sind schon verschickte Outlook-Termine betroffen. Bitte im Dialog bestätigen.",
+      "noOverlap": "Der Urlaub überschneidet keinen Dienst mehr."
     },
     "tab": "Urlaub",
     "menu": "Urlaub",

@@ -41,6 +41,14 @@ function vacationErrorText(t: T, code: string): string | null {
       return t("vacation.errors.changePending");
     case "rotationUnavailable":
       return t("vacation.errors.rotationUnavailable");
+    case "assignmentMissing":
+      return t("vacation.errors.assignmentMissing");
+    case "assignmentInvalid":
+      return t("vacation.errors.assignmentInvalid");
+    case "sentAffected":
+      return t("vacation.errors.sentAffected");
+    case "noOverlap":
+      return t("vacation.errors.noOverlap");
     default:
       return null;
   }

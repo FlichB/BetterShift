@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
 import { getPreferences } from "@/lib/notify/preferences";
 import { vacationChanges, vacationOutbox, vacations } from "@/lib/vacation/schema";
+import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { createUser } from "@/tests/helpers/seed";
 
 describe("vacation schema", () => {
@@ -29,5 +30,16 @@ describe("vacation schema", () => {
     const prefs = getPreferences(createUser("Neu"));
     expect(prefs.myVacations).toBe(true);
     expect(prefs.vacationRequests).toBe(true);
+  });
+
+  it("stores the Diensttausch request on the vacation (SPEC 12.56)", async () => {
+    const s = await seedDuties();
+    const row = db
+      .insert(vacations)
+      .values({ userId: s.m0, startDate: "2026-11-07", endDate: "2026-11-07", status: "pending", requestedBy: s.m0, swapRequestedAt: now, swapRequestedBy: s.team.ownerId })
+      .returning()
+      .get();
+    expect(row.swapRequestedBy).toBe(s.team.ownerId);
+    expect(row.swapResolvedNotifiedAt).toBeNull();
   });
 });

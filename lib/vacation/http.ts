@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth/sessions";
 import { rateLimit } from "@/lib/rate-limiter";
 import { RotationServiceError } from "@/lib/rotation/service";
 import { swapsDisabled } from "@/lib/swap/http";
+import { SwapServiceError } from "@/lib/swap/service";
 import { VacationServiceError } from "@/lib/vacation/errors";
 import { isManagerOf } from "@/lib/vacation/permissions";
 import type { VacationErrorCode } from "@/lib/vacation/types";
@@ -21,6 +22,10 @@ export const STATUS: Record<VacationErrorCode, number> = {
   wrongStatus: 409,
   changePending: 409,
   rotationUnavailable: 409,
+  assignmentMissing: 400,
+  assignmentInvalid: 409,
+  sentAffected: 409,
+  noOverlap: 409,
 };
 
 export const vacationError = (code: VacationErrorCode) => NextResponse.json({ error: code }, { status: STATUS[code] });
@@ -28,6 +33,8 @@ export const vacationError = (code: VacationErrorCode) => NextResponse.json({ er
 /** Maps service errors to `{ error: code }` responses the UI translates via vacation.errors.<code>. */
 export function vacationErrorResponse(error: unknown, fallback: string): NextResponse {
   if (error instanceof VacationServiceError) return vacationError(error.code);
+  // [fork] SPEC 12.56: a chosen Ersatz or Rücktausch no longer fits (swap rules, vacation, double booking).
+  if (error instanceof SwapServiceError) return vacationError("assignmentInvalid");
   // A rotation of the person cannot be planned (preset gone or archived, sign-ups off).
   if (error instanceof RotationServiceError) return vacationError("rotationUnavailable");
   console.error(fallback, error);

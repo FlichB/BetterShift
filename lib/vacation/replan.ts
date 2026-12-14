@@ -20,7 +20,7 @@ import {
 import { approvedRanges, type Reader } from "@/lib/vacation/dates";
 import { vacationChanges, vacations } from "@/lib/vacation/schema";
 import { staffingGaps, targetRange } from "@/lib/vacation/staffing";
-import type { DateRange, VacationAction, VacationPreview, VacationSpan } from "@/lib/vacation/types";
+import type { DateRange, VacationAction, LegacyVacationPreview, VacationSpan } from "@/lib/vacation/types";
 import { VacationServiceError } from "@/lib/vacation/errors";
 
 const later = (a: string, b: string) => (a > b ? a : b);
@@ -130,7 +130,7 @@ async function prepareReaching(rotationIds: string[], changedFrom: string): Prom
 }
 
 /** What each rotation of the person would change; nothing is written. */
-export async function previewAction(action: VacationAction, now: Date): Promise<VacationPreview> {
+export async function previewAction(action: VacationAction, now: Date): Promise<LegacyVacationPreview> {
   const today = formatDateToLocal(now);
   const { userId, override, changedFrom, replan } = resolveAction(db, action, today);
   if (!replan) return { rotations: [] }; // [fork] SPEC 12.46: a timed absence changes no duty

@@ -2176,7 +2176,11 @@
       "overlap": "Il periodo si sovrappone ad altre ferie.",
       "wrongStatus": "Non è più possibile in questo stato.",
       "changePending": "C'è già una richiesta di modifica aperta.",
-      "rotationUnavailable": "Al momento non è possibile ripianificare una rotazione di questa persona (modello mancante o iscrizioni disattivate). Controlla la rotazione."
+      "rotationUnavailable": "Al momento non è possibile ripianificare una rotazione di questa persona (modello mancante o iscrizioni disattivate). Controlla la rotazione.",
+      "assignmentMissing": "Per ogni turno durante le ferie servono un sostituto e uno scambio di ritorno.",
+      "assignmentInvalid": "Il sostituto o lo scambio di ritorno non è più valido (turno scambiato, ferie o doppia assegnazione). Riapri l'anteprima.",
+      "sentAffected": "Sono interessati appuntamenti Outlook già inviati. Conferma nella finestra di dialogo.",
+      "noOverlap": "Le ferie non si sovrappongono più a nessun turno."
     },
     "tab": "Ferie",
     "menu": "Ferie",
