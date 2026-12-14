@@ -96,6 +96,8 @@ const TOKEN_MARGIN_MS = 60_000;
 const LIST_RETRIES = 3;
 const LIST_RETRY_DEFAULT_MS = 10_000;
 const LIST_RETRY_MAX_MS = 60_000;
+/** Graph allows at most 1825 days per calendarView request; one year per window stays well below. */
+const LIST_WINDOW_MS = 365 * 86_400_000;
 
 /**
  * [fork] SPEC 12.55: named extended property every event BetterShift creates or updates carries, so the
@@ -280,27 +282,37 @@ export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch
     async listEvents(from, to) {
       const select = "id,iCalUId,subject,start,isAllDay,isCancelled,isOrganizer,transactionId,attendees,body";
       const expand = `singleValueExtendedProperties($filter=id eq '${BETTERSHIFT_MARKER.id}')`;
-      let next: string | undefined =
-        `/calendarView?startDateTime=${encodeURIComponent(from.toISOString())}&endDateTime=${encodeURIComponent(to.toISOString())}` +
-        `&$select=${select}&$expand=${encodeURIComponent(expand)}&$top=100`;
       const result: ListedEvent[] = [];
-      while (next) {
-        const path: string = next;
-        let response: Response | null = null;
-        for (let attempt = 0; !response; attempt++) {
-          try {
-            response = await call(path, { method: "GET", headers: { Prefer: `outlook.timezone="${GRAPH_TIME_ZONE}"` } });
-          } catch (error) {
-            if (!(error instanceof GraphError && error.status === 429) || attempt >= LIST_RETRIES) throw error;
-            await sleep(Math.min(error.retryAfterMs ?? LIST_RETRY_DEFAULT_MS, LIST_RETRY_MAX_MS));
+      const seen = new Set<string>();
+      // Graph refuses a calendarView range over 1825 days, so a long range is read window by window; an event that
+      // spans a window border comes back twice and is kept once.
+      for (let start = from.getTime(); start < to.getTime(); start += LIST_WINDOW_MS) {
+        const end = Math.min(start + LIST_WINDOW_MS, to.getTime());
+        let next: string | undefined =
+          `/calendarView?startDateTime=${encodeURIComponent(new Date(start).toISOString())}&endDateTime=${encodeURIComponent(new Date(end).toISOString())}` +
+          `&$select=${select}&$expand=${encodeURIComponent(expand)}&$top=100`;
+        while (next) {
+          const path: string = next;
+          let response: Response | null = null;
+          for (let attempt = 0; !response; attempt++) {
+            try {
+              response = await call(path, { method: "GET", headers: { Prefer: `outlook.timezone="${GRAPH_TIME_ZONE}"` } });
+            } catch (error) {
+              if (!(error instanceof GraphError && error.status === 429) || attempt >= LIST_RETRIES) throw error;
+              await sleep(Math.min(error.retryAfterMs ?? LIST_RETRY_DEFAULT_MS, LIST_RETRY_MAX_MS));
+            }
           }
+          const data = (await response.json()) as { value?: RawListedEvent[]; "@odata.nextLink"?: string };
+          for (const event of data.value ?? []) {
+            if (seen.has(event.id)) continue;
+            seen.add(event.id);
+            result.push(toListedEvent(event));
+          }
+          const link = data["@odata.nextLink"];
+          // Only ever follow a link back to Graph: the token must not go anywhere else.
+          if (link && !link.startsWith(`${GRAPH}/`)) throw new GraphError(502, `Unexpected @odata.nextLink outside ${GRAPH}`);
+          next = link;
         }
-        const data = (await response.json()) as { value?: RawListedEvent[]; "@odata.nextLink"?: string };
-        for (const event of data.value ?? []) result.push(toListedEvent(event));
-        const link = data["@odata.nextLink"];
-        // Only ever follow a link back to Graph: the token must not go anywhere else.
-        if (link && !link.startsWith(`${GRAPH}/`)) throw new GraphError(502, `Unexpected @odata.nextLink outside ${GRAPH}`);
-        next = link;
       }
       return result;
     },

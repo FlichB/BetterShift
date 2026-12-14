@@ -8,7 +8,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { format } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
 import { ChoiceChips } from "@/components/form-kit";
 import { parseLocalDate } from "@/lib/date-utils";
 import { getDateLocale } from "@/lib/locales";
@@ -16,14 +15,11 @@ import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { VACATION_COLOR } from "@/lib/rotation/places";
 import {
   calendarWindow,
-  focusFromSlider,
   focusWithYear,
   isoWeek,
   isWeekend,
   monthStarts,
   navYear,
-  sliderRange,
-  sliderValue,
   spanInWindow,
   stepFocus,
   windowDates,
@@ -57,7 +53,7 @@ export function YearSwitcher({ year, onChange }: { year: number; onChange: (year
   );
 }
 
-/** View switch, year control and a slider whose unit is the view's step (month, week, day). */
+/** View switch, year control and arrows that move the window by the view's step (month, week, day), with the window between them. */
 export function CalendarNavigation({
   view,
   focus,
@@ -73,7 +69,6 @@ export function CalendarNavigation({
   const fmt = useVacationFormat();
   const dateLocale = getDateLocale(useLocale());
   const year = navYear(view, focus);
-  const { min, max } = sliderRange(view, year);
   const win = calendarWindow(view, focus);
   const monthYear = (date: string) => format(parseLocalDate(date), "MMM yyyy", { locale: dateLocale });
   // Literal keys per view so the i18n check sees every text.
@@ -113,22 +108,14 @@ export function CalendarNavigation({
           <Button size="sm" variant="ghost" aria-label={labels.prev} title={labels.prev} onClick={() => onFocusChange(stepFocus(view, focus, -1))}>
             <ChevronLeft className="size-4" />
           </Button>
-          <Slider
-            className="mx-1 flex-1"
-            min={min}
-            max={max}
-            step={1}
-            value={[sliderValue(view, focus)]}
-            onValueChange={([value]) => onFocusChange(focusFromSlider(view, year, value))}
-          />
+          <span className="min-w-0 flex-1 text-center text-[13px] font-medium tabular-nums text-fg-strong" aria-live="polite">
+            {caption}
+          </span>
           <Button size="sm" variant="ghost" aria-label={labels.next} title={labels.next} onClick={() => onFocusChange(stepFocus(view, focus, 1))}>
             <ChevronRight className="size-4" />
           </Button>
         </div>
       </div>
-      <p className="text-[13px] tabular-nums text-fg-secondary" aria-live="polite">
-        {caption}
-      </p>
     </div>
   );
 }
