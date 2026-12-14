@@ -124,13 +124,20 @@ export function RequestSheet({
     (mode === "request" || (mode === "enter" && form.userId !== "")) && !form.timed
   );
   const gapDates = [...new Set((staffing.data?.gaps ?? []).map((g) => g.date))].sort();
+  // SPEC 12.46: with "Teil des Tages" selected the entry is a Zeitausgleich/Dienstfreistellung, not an Urlaub.
   const title =
     mode === "request"
-      ? t("vacation.request")
+      ? form.timed
+        ? t("vacation.timedRequest")
+        : t("vacation.request")
       : mode === "enter"
-        ? t("vacation.enter")
+        ? form.timed
+          ? t("vacation.timedEnter")
+          : t("vacation.enter")
         : mode === "change"
-          ? t("vacation.actions.edit")
+          ? form.timed
+            ? t("vacation.timedEdit")
+            : t("vacation.actions.edit")
           : t("vacation.actions.requestChange");
 
   return (

@@ -59,7 +59,7 @@ export function VacationCalendar({
   for (const v of team) byPerson.set(v.user.id, [...(byPerson.get(v.user.id) ?? []), v]);
   const listed = people.filter((p) => byPerson.has(p.id));
   const label = (v: VacationView) =>
-    `${personLabel(v.user)}: ${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}`;
+    `${personLabel(v.user)}: ${v.startTime ? `${t("vacation.kindName.timed")}, ` : ""}${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}`;
 
   return (
     <>

@@ -93,7 +93,11 @@ export function VacationsPanel() {
         setPreview({
           action: { kind: "approve", vacationId: v.id },
           confirmText: t("vacation.actions.approve"),
-          run: (affected) => m.approve.mutate(v.id, done(affected ? t("vacation.done.approved") : t("vacation.done.approvedPlain"))),
+          run: (affected) =>
+            m.approve.mutate(
+              v.id,
+              done(affected ? t("vacation.done.approved") : v.startTime ? t("vacation.doneTimed.approved") : t("vacation.done.approvedPlain"))
+            ),
         });
         break;
       case "approveChange":
@@ -108,10 +112,14 @@ export function VacationsPanel() {
                   change.kind === "cancel"
                     ? affected
                       ? t("vacation.done.cancelled")
-                      : t("vacation.done.cancelledPlain")
+                      : v.startTime
+                        ? t("vacation.doneTimed.cancelled")
+                        : t("vacation.done.cancelledPlain")
                     : affected
                       ? t("vacation.done.changed")
-                      : t("vacation.done.changedPlain")
+                      : change.startTime
+                        ? t("vacation.doneTimed.changed")
+                        : t("vacation.done.changedPlain")
                 )
               ),
           });
@@ -120,7 +128,11 @@ export function VacationsPanel() {
         setPreview({
           action: { kind: "cancel", vacationId: v.id },
           confirmText: t("vacation.actions.cancel"),
-          run: (affected) => m.cancel.mutate(v.id, done(affected ? t("vacation.done.cancelled") : t("vacation.done.cancelledPlain"))),
+          run: (affected) =>
+            m.cancel.mutate(
+              v.id,
+              done(affected ? t("vacation.done.cancelled") : v.startTime ? t("vacation.doneTimed.cancelled") : t("vacation.done.cancelledPlain"))
+            ),
         });
         break;
     }
@@ -132,7 +144,10 @@ export function VacationsPanel() {
     if (!sheet) return;
     const { mode, vacation } = sheet;
     if (mode === "request") {
-      m.request.mutate({ startDate, endDate, startTime, endTime, note }, done(t("vacation.done.requested"), closeSheet));
+      m.request.mutate(
+        { startDate, endDate, startTime, endTime, note },
+        done(startTime ? t("vacation.doneTimed.requested") : t("vacation.done.requested"), closeSheet)
+      );
     } else if (mode === "requestChange" && vacation) {
       m.requestChange.mutate(
         { id: vacation.id, kind: "change", startDate, endDate, startTime, endTime, note },
@@ -141,16 +156,22 @@ export function VacationsPanel() {
     } else if (mode === "enter" && userId) {
       setPreview({
         action: { kind: "enter", userId, startDate, endDate, startTime, endTime },
-        confirmText: t("vacation.enter"),
+        confirmText: startTime ? t("vacation.timedEnter") : t("vacation.enter"),
         run: (affected) =>
-          m.enter.mutate({ userId, startDate, endDate, startTime, endTime, note }, done(affected ? t("vacation.done.entered") : t("vacation.done.enteredPlain"), closeSheet)),
+          m.enter.mutate(
+            { userId, startDate, endDate, startTime, endTime, note },
+            done(affected ? t("vacation.done.entered") : startTime ? t("vacation.doneTimed.entered") : t("vacation.done.enteredPlain"), closeSheet)
+          ),
       });
     } else if (mode === "change" && vacation) {
       setPreview({
         action: { kind: "change", vacationId: vacation.id, startDate, endDate, startTime, endTime },
-        confirmText: t("vacation.actions.edit"),
+        confirmText: startTime ? t("vacation.timedEdit") : t("vacation.actions.edit"),
         run: (affected) =>
-          m.change.mutate({ id: vacation.id, startDate, endDate, startTime, endTime }, done(affected ? t("vacation.done.changed") : t("vacation.done.changedPlain"), closeSheet)),
+          m.change.mutate(
+            { id: vacation.id, startDate, endDate, startTime, endTime },
+            done(affected ? t("vacation.done.changed") : startTime ? t("vacation.doneTimed.changed") : t("vacation.done.changedPlain"), closeSheet)
+          ),
       });
     }
   };

@@ -22,26 +22,27 @@ export interface VacationMailContext {
 
 const day = (date: string, locale: string) => format(parseLocalDate(date), "EEEE, P", { locale: getDateLocale(locale) });
 
-function subjectOf(kind: VacationNotificationKind, t: MailTranslator): string {
+/** SPEC 12.46: a timed absence is named "Zeitausgleich/Dienstfreistellung", not Urlaub. */
+function subjectOf(kind: VacationNotificationKind, timed: boolean, t: MailTranslator): string {
   switch (kind) {
     case "vacation_requested":
-      return t("notifications.mail.subject.vacationRequested");
+      return timed ? t("notifications.mail.subject.vacationRequestedTimed") : t("notifications.mail.subject.vacationRequested");
     case "vacation_change_requested":
-      return t("notifications.mail.subject.vacationChangeRequested");
+      return timed ? t("notifications.mail.subject.vacationChangeRequestedTimed") : t("notifications.mail.subject.vacationChangeRequested");
     case "vacation_approved":
-      return t("notifications.mail.subject.vacationApproved");
+      return timed ? t("notifications.mail.subject.vacationApprovedTimed") : t("notifications.mail.subject.vacationApproved");
     case "vacation_rejected":
-      return t("notifications.mail.subject.vacationRejected");
+      return timed ? t("notifications.mail.subject.vacationRejectedTimed") : t("notifications.mail.subject.vacationRejected");
     case "vacation_change_approved":
-      return t("notifications.mail.subject.vacationChangeApproved");
+      return timed ? t("notifications.mail.subject.vacationChangeApprovedTimed") : t("notifications.mail.subject.vacationChangeApproved");
     case "vacation_change_rejected":
-      return t("notifications.mail.subject.vacationChangeRejected");
+      return timed ? t("notifications.mail.subject.vacationChangeRejectedTimed") : t("notifications.mail.subject.vacationChangeRejected");
     case "vacation_entered":
-      return t("notifications.mail.subject.vacationEntered");
+      return timed ? t("notifications.mail.subject.vacationEnteredTimed") : t("notifications.mail.subject.vacationEntered");
     case "vacation_changed":
-      return t("notifications.mail.subject.vacationChanged");
+      return timed ? t("notifications.mail.subject.vacationChangedTimed") : t("notifications.mail.subject.vacationChanged");
     case "vacation_cancelled":
-      return t("notifications.mail.subject.vacationCancelled");
+      return timed ? t("notifications.mail.subject.vacationCancelledTimed") : t("notifications.mail.subject.vacationCancelled");
   }
 }
 
@@ -83,7 +84,7 @@ function leadOf(ctx: VacationMailContext, t: MailTranslator, locale: string): st
 const link = (href: string, text: string, style: string) => `<a href="${escapeHtml(href)}" style="${style}">${escapeHtml(text)}</a>`;
 
 export function renderVacationMail(ctx: VacationMailContext, t: MailTranslator, locale: string): { subject: string; html: string } {
-  const subject = subjectOf(ctx.kind, t);
+  const subject = subjectOf(ctx.kind, Boolean(ctx.startTime && ctx.endTime), t);
   const lines = [leadOf(ctx, t, locale)];
   if (ctx.note) lines.push(t("notifications.mail.note", { note: ctx.note }));
   const html = [
