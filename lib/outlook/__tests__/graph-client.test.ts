@@ -191,6 +191,17 @@ describe("createGraphClient", () => {
     ]);
     expect((await createGraphClient(config, fetchImpl).getEvent("abc"))?.id).toBe("abc");
   });
+
+  it("follows every page of the calendar view when looking for a lost create (SPEC 12.54)", async () => {
+    const nextLink = "https://graph.microsoft.com/v1.0/users/office%40firma.at/calendarView?$skip=100";
+    const { calls, fetchImpl } = fakeFetch([
+      token(),
+      json(200, { value: [{ id: "a", transactionId: "tx-a" }], "@odata.nextLink": nextLink }),
+      json(200, { value: [{ id: "b", transactionId: "tx-b" }] }),
+    ]);
+    expect(await createGraphClient(config, fetchImpl).findEventByTransactionId("tx-b", new Date(2026, 10, 7))).toBe("b");
+    expect(calls[2].url).toBe(nextLink);
+  });
 });
 
 describe("dry-run client", () => {

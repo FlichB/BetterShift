@@ -356,19 +356,24 @@ export async function syncOutlook(client: GraphClient, now: Date, options: SyncO
       .map((r) => [r.eventKey, r])
   );
 
-  const jobs: Job[] = [];
-  const desiredKeys = new Set<string>();
-  for (const place of places) {
-    desiredKeys.add(place.key);
+  const desiredKeys = new Set(places.map((place) => place.key));
+  // [fork] SPEC 12.54: cancels go first, nearest first. Upserts come in waves (a regenerated rotation changes hundreds of
+  // events) and would otherwise fill every run's call limit, so office@ kept showing entries BetterShift no longer has.
+  const cancels: CancelJob[] = [];
+  for (const row of rows.values()) {
+    if (row.state !== "active" || desiredKeys.has(row.eventKey)) continue;
+    if (row.startsAt.getTime() <= now.getTime()) continue; // begun duties are never touched
+    cancels.push({ kind: "cancel", row, horizonMonths: skipped.get(row.eventKey) ?? null });
+  }
+  cancels.sort((a, b) => a.row.startsAt.getTime() - b.row.startsAt.getTime());
+  const jobs: Job[] = [...cancels];
+  // Then the nearest changes first.
+  const byDate = [...places].sort((a, b) => a.event.start.dateTime.localeCompare(b.event.start.dateTime));
+  for (const place of byDate) {
     const fp = fingerprint(place.event);
     const row = rows.get(place.key);
     if (row?.state === "active" && row.eventId && !row.lastError && row.fingerprint === fp) continue; // [fork] a stale error is cleared by the upsert
     jobs.push({ kind: "upsert", place, fp, row });
-  }
-  for (const row of rows.values()) {
-    if (row.state !== "active" || desiredKeys.has(row.eventKey)) continue;
-    if (row.startsAt.getTime() <= now.getTime()) continue; // begun duties are never touched
-    jobs.push({ kind: "cancel", row, horizonMonths: skipped.get(row.eventKey) ?? null });
   }
 
   const due = jobs.filter((job) => !job.row?.nextAttemptAt || job.row.nextAttemptAt.getTime() <= now.getTime());

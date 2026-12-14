@@ -123,7 +123,8 @@ export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch
   }
 
   async function call(path: string, init: { method: string; body?: unknown; headers?: Record<string, string> }) {
-    const response = await fetchImpl(`${mailbox}${path}`, {
+    // [fork] An absolute URL is a Graph @odata.nextLink.
+    const response = await fetchImpl(path.startsWith(`${GRAPH}/`) ? path : `${mailbox}${path}`, {
       method: init.method,
       headers: {
         Authorization: `Bearer ${await accessToken()}`,
@@ -157,11 +158,17 @@ export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch
       const day = 86_400_000;
       const from = new Date(around.getTime() - day).toISOString();
       const to = new Date(around.getTime() + 2 * day).toISOString();
-      const response = await call(`/calendarView?startDateTime=${encodeURIComponent(from)}&endDateTime=${encodeURIComponent(to)}&$select=id,transactionId&$top=100`, {
-        method: "GET",
-      });
-      const data = (await response.json()) as { value?: { id: string; transactionId?: string | null }[] };
-      return data.value?.find((e) => e.transactionId === transactionId)?.id ?? null;
+      // [fork] SPEC 12.54: follow every page, or a lost create beyond the first 100 events would be marked cancelled
+      // while it stays in Outlook.
+      let next: string | undefined = `/calendarView?startDateTime=${encodeURIComponent(from)}&endDateTime=${encodeURIComponent(to)}&$select=id,transactionId&$top=100`;
+      while (next) {
+        const response = await call(next, { method: "GET" });
+        const data = (await response.json()) as { value?: { id: string; transactionId?: string | null }[]; "@odata.nextLink"?: string };
+        const found = data.value?.find((e) => e.transactionId === transactionId);
+        if (found) return found.id;
+        next = data["@odata.nextLink"];
+      }
+      return null;
     },
     async getEvent(id) {
       try {
