@@ -2167,6 +2167,36 @@
     "timedRequest": "Request time off in lieu/leave of absence",
     "timedEnter": "Enter time off in lieu/leave of absence",
     "timedEdit": "Change time off in lieu/leave of absence",
+    "details": {
+      "period": "Period",
+      "kind": "Type",
+      "status": "Status"
+    },
+    "view": {
+      "label": "View",
+      "year": "Year",
+      "weeks": "5 weeks",
+      "week": "Week"
+    },
+    "nav": {
+      "today": "Today",
+      "weekNumber": "Wk {week}",
+      "slider": {
+        "year": "Start month",
+        "weeks": "Calendar week",
+        "week": "Start day"
+      },
+      "prev": {
+        "year": "One month back",
+        "weeks": "One week back",
+        "week": "One day back"
+      },
+      "next": {
+        "year": "One month forward",
+        "weeks": "One week forward",
+        "week": "One day forward"
+      }
+    },
     "doneTimed": {
       "requested": "Time off in lieu/leave of absence requested.",
       "approved": "Time off in lieu/leave of absence approved.",

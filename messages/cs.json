@@ -2167,6 +2167,36 @@
     "timedRequest": "Požádat o náhradní volno/uvolnění ze služby",
     "timedEnter": "Zapsat náhradní volno/uvolnění ze služby",
     "timedEdit": "Změnit náhradní volno/uvolnění ze služby",
+    "details": {
+      "period": "Období",
+      "kind": "Druh",
+      "status": "Stav"
+    },
+    "view": {
+      "label": "Zobrazení",
+      "year": "Rok",
+      "weeks": "5 týdnů",
+      "week": "Týden"
+    },
+    "nav": {
+      "today": "Dnes",
+      "weekNumber": "T {week}",
+      "slider": {
+        "year": "Počáteční měsíc",
+        "weeks": "Kalendářní týden",
+        "week": "Počáteční den"
+      },
+      "prev": {
+        "year": "O měsíc zpět",
+        "weeks": "O týden zpět",
+        "week": "O den zpět"
+      },
+      "next": {
+        "year": "O měsíc dopředu",
+        "weeks": "O týden dopředu",
+        "week": "O den dopředu"
+      }
+    },
     "doneTimed": {
       "requested": "Žádost o náhradní volno/uvolnění ze služby odeslána.",
       "approved": "Náhradní volno/uvolnění ze služby schváleno.",

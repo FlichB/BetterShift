@@ -2167,6 +2167,36 @@
     "timedRequest": "Richiedi recupero ore/permesso",
     "timedEnter": "Inserisci recupero ore/permesso",
     "timedEdit": "Modifica recupero ore/permesso",
+    "details": {
+      "period": "Periodo",
+      "kind": "Tipo",
+      "status": "Stato"
+    },
+    "view": {
+      "label": "Vista",
+      "year": "Anno",
+      "weeks": "5 settimane",
+      "week": "Settimana"
+    },
+    "nav": {
+      "today": "Oggi",
+      "weekNumber": "Sett. {week}",
+      "slider": {
+        "year": "Mese iniziale",
+        "weeks": "Settimana",
+        "week": "Giorno iniziale"
+      },
+      "prev": {
+        "year": "Un mese indietro",
+        "weeks": "Una settimana indietro",
+        "week": "Un giorno indietro"
+      },
+      "next": {
+        "year": "Un mese avanti",
+        "weeks": "Una settimana avanti",
+        "week": "Un giorno avanti"
+      }
+    },
     "doneTimed": {
       "requested": "Recupero ore/permesso richiesto.",
       "approved": "Recupero ore/permesso approvato.",

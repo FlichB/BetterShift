@@ -1,25 +1,46 @@
 "use client";
 
-// [fork] Urlaubskalender for the Verwaltung: one row per person, the year as a time axis.
+// [fork] Urlaubskalender for the Verwaltung: one row per person on a time axis, in three views
+// (Jahr = 12 months, 5 Wochen, Woche). Every entry is a button that opens its details.
 // Below the sm breakpoint a plain list per person replaces the grid.
+import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { format } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import { ChoiceChips } from "@/components/form-kit";
 import { parseLocalDate } from "@/lib/date-utils";
 import { getDateLocale } from "@/lib/locales";
-import { VACATION_COLOR } from "@/lib/rotation/places";
-import { toDayNumber } from "@/lib/rotation/dates";
-import type { VacationView } from "@/lib/vacation/types";
 import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
+import { VACATION_COLOR } from "@/lib/rotation/places";
+import {
+  calendarWindow,
+  focusFromSlider,
+  focusWithYear,
+  isoWeek,
+  isWeekend,
+  monthStarts,
+  navYear,
+  sliderRange,
+  sliderValue,
+  spanInWindow,
+  stepFocus,
+  windowDates,
+  type CalendarWindow,
+  type VacationCalendarView,
+} from "@/lib/vacation/calendar-window";
+import type { VacationView } from "@/lib/vacation/types";
 import { cn } from "@/lib/utils";
-import { useVacationFormat } from "@/components/vacation/use-vacation-format";
+import { todayLocal, useVacationFormat } from "@/components/vacation/use-vacation-format";
 
-const pad = (n: number) => String(n).padStart(2, "0");
 // Pending requests are striped so they read as "not decided yet" without relying on colour alone.
 const pendingStripes = {
   backgroundImage: "repeating-linear-gradient(135deg, transparent 0 4px, rgb(255 255 255 / 0.55) 4px 7px)",
 };
+const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1";
+// Briefly marks the entry the "Vorschau" button of an open request points at.
+const highlightRing = "z-10 ring-2 ring-amber-500 ring-offset-2 ring-offset-surface-card animate-pulse";
 
 export function YearSwitcher({ year, onChange }: { year: number; onChange: (year: number) => void }) {
   const t = useTranslations();
@@ -36,86 +57,270 @@ export function YearSwitcher({ year, onChange }: { year: number; onChange: (year
   );
 }
 
-export function VacationCalendar({
-  year,
-  people,
-  team,
+/** View switch, year control and a slider whose unit is the view's step (month, week, day). */
+export function CalendarNavigation({
+  view,
+  focus,
+  onViewChange,
+  onFocusChange,
 }: {
-  year: number;
-  people: { id: string; name: string }[];
-  team: VacationView[];
+  view: VacationCalendarView;
+  focus: string;
+  onViewChange: (view: VacationCalendarView) => void;
+  onFocusChange: (focus: string) => void;
 }) {
   const t = useTranslations();
   const fmt = useVacationFormat();
   const dateLocale = getDateLocale(useLocale());
-  const first = toDayNumber(`${year}-01-01`);
-  const days = toDayNumber(`${year + 1}-01-01`) - first;
-  const pos = (date: string) => Math.min(Math.max(toDayNumber(date) - first, 0), days);
-  const months = Array.from({ length: 12 }, (_, m) => {
-    const date = `${year}-${pad(m + 1)}-01`;
-    return { date, left: (pos(date) / days) * 100, label: format(parseLocalDate(date), "MMM", { locale: dateLocale }) };
-  });
-  const byPerson = new Map<string, VacationView[]>();
-  for (const v of team) byPerson.set(v.user.id, [...(byPerson.get(v.user.id) ?? []), v]);
+  const year = navYear(view, focus);
+  const { min, max } = sliderRange(view, year);
+  const win = calendarWindow(view, focus);
+  const monthYear = (date: string) => format(parseLocalDate(date), "MMM yyyy", { locale: dateLocale });
+  // Literal keys per view so the i18n check sees every text.
+  const labels =
+    view === "year"
+      ? { slider: t("vacation.nav.slider.year"), prev: t("vacation.nav.prev.year"), next: t("vacation.nav.next.year") }
+      : view === "weeks"
+        ? { slider: t("vacation.nav.slider.weeks"), prev: t("vacation.nav.prev.weeks"), next: t("vacation.nav.next.weeks") }
+        : { slider: t("vacation.nav.slider.week"), prev: t("vacation.nav.prev.week"), next: t("vacation.nav.next.week") };
+  const caption =
+    view === "year"
+      ? `${monthYear(win.from)} – ${monthYear(win.to)}`
+      : view === "weeks"
+        ? `${t("vacation.nav.weekNumber", { week: isoWeek(focus).week })} · ${fmt.formatRange(win.from, win.to)}`
+        : fmt.formatRange(win.from, win.to);
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ChoiceChips<VacationCalendarView>
+          value={view}
+          onChange={onViewChange}
+          label={t("vacation.view.label")}
+          options={[
+            { value: "year", label: t("vacation.view.year") },
+            { value: "weeks", label: t("vacation.view.weeks") },
+            { value: "week", label: t("vacation.view.week") },
+          ]}
+        />
+        <Button size="sm" variant="outline" onClick={() => onFocusChange(todayLocal())}>
+          {t("vacation.nav.today")}
+        </Button>
+      </div>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <YearSwitcher year={year} onChange={(y) => onFocusChange(focusWithYear(view, focus, y))} />
+        <div role="group" aria-label={labels.slider} className="flex min-w-[12rem] flex-1 items-center gap-1">
+          <Button size="sm" variant="ghost" aria-label={labels.prev} title={labels.prev} onClick={() => onFocusChange(stepFocus(view, focus, -1))}>
+            <ChevronLeft className="size-4" />
+          </Button>
+          <Slider
+            className="mx-1 flex-1"
+            min={min}
+            max={max}
+            step={1}
+            value={[sliderValue(view, focus)]}
+            onValueChange={([value]) => onFocusChange(focusFromSlider(view, year, value))}
+          />
+          <Button size="sm" variant="ghost" aria-label={labels.next} title={labels.next} onClick={() => onFocusChange(stepFocus(view, focus, 1))}>
+            <ChevronRight className="size-4" />
+          </Button>
+        </div>
+      </div>
+      <p className="text-[13px] tabular-nums text-fg-secondary" aria-live="polite">
+        {caption}
+      </p>
+    </div>
+  );
+}
+
+/** Column headers: months (Jahr), calendar weeks + weekday + day (5 Wochen), weekday + date (Woche). */
+function AxisHeader({ view, win, dates, today }: { view: VacationCalendarView; win: CalendarWindow; dates: string[]; today: string }) {
+  const t = useTranslations();
+  const dateLocale = getDateLocale(useLocale());
+  const fmtDate = (date: string, pattern: string) => format(parseLocalDate(date), pattern, { locale: dateLocale });
+  const pct = (offset: number) => `${(offset / win.days) * 100}%`;
+
+  if (view === "year") {
+    return (
+      <div className="relative h-4 flex-1 text-[11px] text-fg-tertiary">
+        {monthStarts(win).map((m) => (
+          <span key={m.date} className="absolute top-0 whitespace-nowrap pl-1" style={{ left: pct(m.offset) }}>
+            {/* The year shows where it changes inside the window */}
+            {fmtDate(m.date, m.offset > 0 && m.date.endsWith("-01-01") ? "MMM yy" : "MMM")}
+          </span>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="flex flex-1 flex-col">
+      {view === "weeks" && (
+        <div className="flex text-[11px] text-fg-tertiary">
+          {dates
+            .filter((_, i) => i % 7 === 0)
+            .map((monday) => (
+              <span key={monday} className="flex-1 border-l border-line pl-1">
+                {t("vacation.nav.weekNumber", { week: isoWeek(monday).week })}
+              </span>
+            ))}
+        </div>
+      )}
+      <div className="flex">
+        {dates.map((date) => (
+          <div
+            key={date}
+            className={cn(
+              "flex min-w-0 flex-1 flex-col items-center rounded-t-[4px] py-0.5 leading-tight",
+              view === "weeks" ? "text-[10px]" : "text-[12px]",
+              isWeekend(date) ? "text-fg-tertiary" : "text-fg-secondary",
+              date === today && "bg-brand-soft font-semibold text-brand-ink"
+            )}
+          >
+            <span>{fmtDate(date, view === "weeks" ? "EEEEE" : "EEEEEE")}</span>
+            <span className="tabular-nums">{fmtDate(date, view === "weeks" ? "d" : "dd.MM.")}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function VacationCalendar({
+  view,
+  focus,
+  people,
+  team,
+  highlightId,
+  onOpen,
+}: {
+  view: VacationCalendarView;
+  focus: string;
+  people: { id: string; name: string; nickname: string | null }[];
+  team: VacationView[];
+  /** The entry to mark briefly (Vorschau of an open request). */
+  highlightId: string | null;
+  onOpen: (vacation: VacationView) => void;
+}) {
+  const t = useTranslations();
+  const fmt = useVacationFormat();
+  const today = todayLocal();
+  const win = calendarWindow(view, focus);
+  const dates = view === "year" ? [] : windowDates(win);
+  const pct = (offset: number) => `${(offset / win.days) * 100}%`;
+  const todaySpan = spanInWindow(win, today, today);
+
+  const byPerson = new Map<string, { vacation: VacationView; offset: number; length: number }[]>();
+  for (const v of team) {
+    const span = spanInWindow(win, v.startDate, v.endDate);
+    if (span) byPerson.set(v.user.id, [...(byPerson.get(v.user.id) ?? []), { vacation: v, ...span }]);
+  }
   const listed = people.filter((p) => byPerson.has(p.id));
   const label = (v: VacationView) =>
     `${personLabel(v.user)}: ${v.startTime ? `${t("vacation.kindName.timed")}, ` : ""}${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}`;
+  const rowHeight = view === "year" ? "h-5" : view === "weeks" ? "h-6" : "h-9";
+
+  const entry = (v: VacationView, offset: number, length: number) => {
+    const approved = v.status === "approved";
+    const common = {
+      type: "button" as const,
+      title: label(v),
+      "aria-label": label(v),
+      onClick: () => onOpen(v),
+    };
+    const highlighted = highlightId === v.id;
+    // SPEC 12.46: a timed absence never fills a day
+    if (v.startTime) {
+      if (view === "year") {
+        // A dot on the day; the button around it keeps a usable hit area.
+        return (
+          <button
+            key={v.id}
+            {...common}
+            className={cn("absolute inset-y-0 flex w-3 -translate-x-1/2 items-end justify-center rounded-sm pb-0.5", focusRing, highlighted && highlightRing)}
+            style={{ left: pct(offset + 0.5) }}
+          >
+            <span className="size-1.5 rounded-full" style={{ backgroundColor: VACATION_COLOR }} />
+          </button>
+        );
+      }
+      const style: CSSProperties = { left: pct(offset), width: pct(1), ...(approved ? {} : pendingStripes) };
+      return (
+        <button
+          key={v.id}
+          {...common}
+          className={cn(
+            "absolute inset-y-1 overflow-hidden rounded-[3px] border border-violet-500 bg-violet-100 px-0.5 text-[10.5px] font-medium leading-none text-violet-900 dark:bg-violet-950 dark:text-violet-100",
+            view === "week" && "inset-y-1.5 text-left text-[11px]",
+            focusRing,
+            highlighted && highlightRing
+          )}
+          style={style}
+        >
+          {view === "week" && (
+            <span className="block truncate tabular-nums">
+              {v.startTime}–{v.endTime}
+            </span>
+          )}
+        </button>
+      );
+    }
+    return (
+      <button
+        key={v.id}
+        {...common}
+        className={cn(
+          "absolute inset-y-0.5 overflow-hidden rounded-[3px] px-1 text-left text-[11px] font-medium text-white",
+          approved ? "bg-violet-600" : "bg-violet-300 text-violet-950",
+          focusRing,
+          highlighted && highlightRing
+        )}
+        style={{ left: pct(offset), width: pct(length), minWidth: 3, ...(approved ? {} : pendingStripes) }}
+      >
+        {view === "week" && (
+          <span className="block truncate">
+            {t("vacation.kindName.full")}
+            {approved ? "" : ` · ${fmt.statusLabel(v.status)}`}
+          </span>
+        )}
+      </button>
+    );
+  };
 
   return (
     <>
       {/* Grid from sm up */}
       <div className="hidden rounded-[11px] border border-line bg-surface-card px-3.5 py-3 sm:block">
-        <div className="flex text-[11px] text-fg-tertiary">
+        <div className="flex items-end">
           <div className="w-28 shrink-0" />
-          <div className="relative h-4 flex-1">
-            {months.map((m) => (
-              <span key={m.date} className="absolute top-0 pl-1" style={{ left: `${m.left}%` }}>
-                {m.label}
-              </span>
-            ))}
-          </div>
+          <AxisHeader view={view} win={win} dates={dates} today={today} />
         </div>
         <div className="flex flex-col">
           {people.map((p) => (
             <div key={p.id} className="flex items-center border-t border-line py-1">
               <div className="w-28 shrink-0 truncate pr-2 text-[13px] text-fg-body">{personLabel(p)}</div>
-              <div className="relative h-5 flex-1">
-                {months.map((m) => (
-                  <span key={m.date} className="absolute inset-y-0 border-l border-line" style={{ left: `${m.left}%` }} />
-                ))}
-                {(byPerson.get(p.id) ?? []).map((v) => {
-                  const left = pos(v.startDate);
-                  const width = Math.max(Math.min(pos(v.endDate) + 1, days) - left, 1);
-                  // SPEC 12.46: a timed absence is a dot, not a filled day
-                  if (v.startTime) {
-                    return (
+              <div className={cn("relative flex-1", rowHeight)}>
+                {view === "year" ? (
+                  <>
+                    {monthStarts(win).map((m) => (
+                      <span key={m.date} className="absolute inset-y-0 border-l border-line" style={{ left: pct(m.offset) }} />
+                    ))}
+                    {todaySpan && <span className="absolute inset-y-0 border-l-2 border-brand/60" style={{ left: pct(todaySpan.offset + 0.5) }} />}
+                  </>
+                ) : (
+                  <div className="absolute inset-0 flex" aria-hidden="true">
+                    {dates.map((date) => (
                       <span
-                        key={v.id}
-                        title={label(v)}
-                        aria-label={label(v)}
-                        className="absolute bottom-0.5 size-1.5 -translate-x-1/2 rounded-full"
-                        style={{ left: `${((left + 0.5) / days) * 100}%`, backgroundColor: VACATION_COLOR }}
+                        key={date}
+                        className={cn(
+                          "flex-1 border-l border-line/60",
+                          isWeekend(date) && "bg-surface-panel",
+                          date === today && "bg-brand-soft"
+                        )}
                       />
-                    );
-                  }
-                  return (
-                    <span
-                      key={v.id}
-                      title={label(v)}
-                      aria-label={label(v)}
-                      className={cn(
-                        "absolute inset-y-0.5 rounded-[3px]",
-                        v.status === "approved" ? "bg-violet-600" : "bg-violet-300"
-                      )}
-                      style={{
-                        left: `${(left / days) * 100}%`,
-                        width: `${(width / days) * 100}%`,
-                        minWidth: 3,
-                        ...(v.status === "approved" ? {} : pendingStripes),
-                      }}
-                    />
-                  );
-                })}
+                    ))}
+                  </div>
+                )}
+                {(byPerson.get(p.id) ?? []).map(({ vacation, offset, length }) => entry(vacation, offset, length))}
               </div>
             </div>
           ))}
@@ -128,15 +333,27 @@ export function VacationCalendar({
           <p className="text-[13px] text-fg-tertiary">{t("vacation.emptyCalendar")}</p>
         ) : (
           listed.map((p) => (
-            <p key={p.id} className="text-[13px] text-fg-body">
+            <div key={p.id} className="text-[13px] text-fg-body">
               <span className="font-medium text-fg-strong">{personLabel(p)}:</span>{" "}
-              {(byPerson.get(p.id) ?? [])
-                .map(
-                  (v) =>
-                    `${v.startTime ? `${fmt.short(v.startDate)} ${v.startTime}–${v.endTime}` : `${fmt.short(v.startDate)}–${fmt.short(v.endDate)}`}${v.status === "pending" ? ` (${fmt.statusLabel(v.status)})` : ""}`
-                )
-                .join(", ")}
-            </p>
+              {(byPerson.get(p.id) ?? []).map(({ vacation: v }, i) => (
+                <span key={v.id}>
+                  {i > 0 && ", "}
+                  <button
+                    type="button"
+                    aria-label={label(v)}
+                    onClick={() => onOpen(v)}
+                    className={cn(
+                      "rounded-sm text-left underline decoration-line underline-offset-2 hover:decoration-fg-tertiary",
+                      focusRing,
+                      highlightId === v.id && "bg-amber-100 dark:bg-amber-950"
+                    )}
+                  >
+                    {v.startTime ? `${fmt.short(v.startDate)} ${v.startTime}–${v.endTime}` : `${fmt.short(v.startDate)}–${fmt.short(v.endDate)}`}
+                    {v.status === "pending" ? ` (${fmt.statusLabel(v.status)})` : ""}
+                  </button>
+                </span>
+              ))}
+            </div>
           ))
         )}
       </div>

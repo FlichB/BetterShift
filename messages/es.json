@@ -2167,6 +2167,36 @@
     "timedRequest": "Solicitar compensación horaria/permiso",
     "timedEnter": "Registrar compensación horaria/permiso",
     "timedEdit": "Cambiar compensación horaria/permiso",
+    "details": {
+      "period": "Periodo",
+      "kind": "Tipo",
+      "status": "Estado"
+    },
+    "view": {
+      "label": "Vista",
+      "year": "Año",
+      "weeks": "5 semanas",
+      "week": "Semana"
+    },
+    "nav": {
+      "today": "Hoy",
+      "weekNumber": "Sem. {week}",
+      "slider": {
+        "year": "Mes inicial",
+        "weeks": "Semana del año",
+        "week": "Día inicial"
+      },
+      "prev": {
+        "year": "Un mes atrás",
+        "weeks": "Una semana atrás",
+        "week": "Un día atrás"
+      },
+      "next": {
+        "year": "Un mes adelante",
+        "weeks": "Una semana adelante",
+        "week": "Un día adelante"
+      }
+    },
     "doneTimed": {
       "requested": "Compensación horaria/permiso solicitado.",
       "approved": "Compensación horaria/permiso aprobado.",

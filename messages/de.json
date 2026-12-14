@@ -2167,6 +2167,36 @@
     "timedRequest": "Zeitausgleich/Dienstfreistellung beantragen",
     "timedEnter": "Zeitausgleich/Dienstfreistellung eintragen",
     "timedEdit": "Zeitausgleich/Dienstfreistellung ändern",
+    "details": {
+      "period": "Zeitraum",
+      "kind": "Art",
+      "status": "Status"
+    },
+    "view": {
+      "label": "Ansicht",
+      "year": "Jahr",
+      "weeks": "5 Wochen",
+      "week": "Woche"
+    },
+    "nav": {
+      "today": "Heute",
+      "weekNumber": "KW {week}",
+      "slider": {
+        "year": "Startmonat",
+        "weeks": "Kalenderwoche",
+        "week": "Starttag"
+      },
+      "prev": {
+        "year": "Einen Monat zurück",
+        "weeks": "Eine Woche zurück",
+        "week": "Einen Tag zurück"
+      },
+      "next": {
+        "year": "Einen Monat vor",
+        "weeks": "Eine Woche vor",
+        "week": "Einen Tag vor"
+      }
+    },
     "doneTimed": {
       "requested": "Zeitausgleich/Dienstfreistellung beantragt.",
       "approved": "Zeitausgleich/Dienstfreistellung genehmigt.",

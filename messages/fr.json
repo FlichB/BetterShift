@@ -2167,6 +2167,36 @@
     "timedRequest": "Demander une récupération/autorisation d'absence",
     "timedEnter": "Saisir une récupération/autorisation d'absence",
     "timedEdit": "Modifier la récupération/autorisation d'absence",
+    "details": {
+      "period": "Période",
+      "kind": "Type",
+      "status": "Statut"
+    },
+    "view": {
+      "label": "Vue",
+      "year": "Année",
+      "weeks": "5 semaines",
+      "week": "Semaine"
+    },
+    "nav": {
+      "today": "Aujourd'hui",
+      "weekNumber": "S{week}",
+      "slider": {
+        "year": "Mois de début",
+        "weeks": "Semaine",
+        "week": "Jour de début"
+      },
+      "prev": {
+        "year": "Un mois en arrière",
+        "weeks": "Une semaine en arrière",
+        "week": "Un jour en arrière"
+      },
+      "next": {
+        "year": "Un mois en avant",
+        "weeks": "Une semaine en avant",
+        "week": "Un jour en avant"
+      }
+    },
     "doneTimed": {
       "requested": "Récupération/autorisation d'absence demandée.",
       "approved": "Récupération/autorisation d'absence approuvée.",
