@@ -188,7 +188,8 @@ describe("rotations that cannot be planned (final review I1)", () => {
   it("answers 409 rotationUnavailable when a rotation to replan has no template", async () => {
     const s = await seedDuties();
     await second(s, true);
-    const error = await enterVacation(s.m1, { startDate: "2026-11-07", endDate: "2026-11-07", startTime: null, endTime: null, note: null }, s.team.ownerId, now).catch((e) => e);
+    // Two Fridays: m1 holds one of them in "Zweite", so that rotation must be replanned.
+    const error = await enterVacation(s.m1, { startDate: "2026-11-06", endDate: "2026-11-13", startTime: null, endTime: null, note: null }, s.team.ownerId, now).catch((e) => e);
     expect(error).toBeInstanceOf(RotationServiceError);
     const res = vacationErrorResponse(error, "x");
     expect(res.status).toBe(409);

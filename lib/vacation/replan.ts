@@ -1,11 +1,12 @@
 // [fork] Urlaub: preview and replanning of every rotation of a person (SPEC 12.43 points 3–5, 7; design §4).
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, gte, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { calendars, user } from "@/lib/db/schema";
+import { calendars, shiftSignups, user } from "@/lib/db/schema";
 import { formatDateToLocal } from "@/lib/date-utils";
 import { logReconcileEventsLater } from "@/lib/dayoff/audit";
 import { reconcileRotation, type ReconcileEvent } from "@/lib/dayoff/service";
 import { addDays } from "@/lib/rotation/dates";
+import { rotationDuties } from "@/lib/rotation/schema";
 import {
   applyPlan,
   planEnd,
@@ -92,6 +93,33 @@ const reaches = (reader: Reader, rotationId: string, changedFrom: string): boole
   return to !== null && changedFrom <= to;
 };
 
+const covers = (ranges: DateRange[], date: string) => ranges.some((r) => r.from <= date && date <= r.to);
+
+/**
+ * [fork] Whether the action touches a duty of the rotation from `changedFrom` on: the person holds a duty
+ * on a day that becomes absent, or a day with a duty stops being absent (a Platz may come back). Anything
+ * else leaves the plan as it is, so a vacation without duties never reshuffles the year.
+ */
+function touchesDuties(reader: Reader, rotationId: string, userId: string, before: DateRange[], after: DateRange[], changedFrom: string): boolean {
+  const rows = reader
+    .select({ date: rotationDuties.date, holder: shiftSignups.userId })
+    .from(rotationDuties)
+    .leftJoin(shiftSignups, and(eq(shiftSignups.shiftId, rotationDuties.shiftId), eq(shiftSignups.userId, userId)))
+    .where(and(eq(rotationDuties.rotationId, rotationId), eq(rotationDuties.kind, "duty"), gte(rotationDuties.date, changedFrom)))
+    .all();
+  return rows.some((r) => {
+    const was = covers(before, r.date);
+    const is = covers(after, r.date);
+    return (was && !is) || (is && !was && r.holder === userId);
+  });
+}
+
+/** [fork] The person's rotations whose duties the action touches (see touchesDuties). */
+function rotationsTouched(reader: Reader, rotationIds: string[], userId: string, after: DateRange[], changedFrom: string): string[] {
+  const before = approvedRanges(reader, [userId]).get(userId) ?? [];
+  return rotationIds.filter((id) => touchesDuties(reader, id, userId, before, after, changedFrom));
+}
+
 /**
  * Templates of the rotations that have something to replan. A rotation planned only up to before
  * `changedFrom` is not prepared, so its preset or sign-up settings cannot block the vacation.
@@ -108,7 +136,7 @@ export async function previewAction(action: VacationAction, now: Date): Promise<
   if (!replan) return { rotations: [] }; // [fork] SPEC 12.46: a timed absence changes no duty
   const gaps = staffingGaps(db, userId, override.ranges, targetRange(db, action), today);
   const list = rotationsOfMember(db, userId);
-  const prepared = await prepareReaching(list.map((r) => r.id), changedFrom);
+  const prepared = await prepareReaching(rotationsTouched(db, list.map((r) => r.id), userId, override.ranges, changedFrom), changedFrom);
   const calendarNames = new Map(db.select({ id: calendars.id, name: calendars.name }).from(calendars).all().map((c) => [c.id, c.name]));
   const rotations = db.transaction((tx) =>
     list.map((r) => {
@@ -134,10 +162,13 @@ export async function previewAction(action: VacationAction, now: Date): Promise<
   return { rotations };
 }
 
-/** Runs `write` and regenerates every rotation of the user from `changedFrom` to its Planende, all in one transaction. */
-export async function runWithReplan<T>(userId: string, changedFrom: string, actorId: string, now: Date, write: (tx: Tx) => T): Promise<T> {
+/**
+ * Runs `write` and regenerates every rotation of the user whose duties the action touches, from `changedFrom`
+ * to its Planende, all in one transaction. `ranges`: the user's approved whole-day ranges after the action.
+ */
+export async function runWithReplan<T>(userId: string, changedFrom: string, ranges: DateRange[], actorId: string, now: Date, write: (tx: Tx) => T): Promise<T> {
   const list = rotationsOfMember(db, userId);
-  const prepared = await prepareReaching(list.map((r) => r.id), changedFrom);
+  const prepared = await prepareReaching(rotationsTouched(db, list.map((r) => r.id), userId, ranges, changedFrom), changedFrom);
   let events: ReconcileEvent[] = [];
   const result = db.transaction((tx) => {
     const value = write(tx);
@@ -145,7 +176,7 @@ export async function runWithReplan<T>(userId: string, changedFrom: string, acto
       const p = prepared.get(r.id);
       const to = planEnd(tx, r.id);
       if (!p || !to || changedFrom > to) {
-        // Nothing to replan; the Dienstfreie still move off the new vacation days.
+        // Nothing to replan (or no duty touched); the Dienstfreie still move off the new vacation days.
         events = [...events, ...reconcileRotation(tx, r.id, now).events];
         continue;
       }
@@ -159,7 +190,7 @@ export async function runWithReplan<T>(userId: string, changedFrom: string, acto
 }
 
 /** Runs `write` with a replan only when a whole-day vacation is involved (SPEC 12.46). */
-export async function maybeReplan<T>(replan: boolean, userId: string, changedFrom: string, actorId: string, now: Date, write: (tx: Tx) => T): Promise<T> {
+export async function maybeReplan<T>(replan: boolean, userId: string, changedFrom: string, ranges: DateRange[], actorId: string, now: Date, write: (tx: Tx) => T): Promise<T> {
   if (!replan) return db.transaction((tx) => write(tx));
-  return runWithReplan(userId, changedFrom, actorId, now, write);
+  return runWithReplan(userId, changedFrom, ranges, actorId, now, write);
 }
