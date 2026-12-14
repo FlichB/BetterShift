@@ -46,7 +46,7 @@ describe("Schließeinträge in Outlook and the personal feed", () => {
     const events = desiredEvents(closure);
     expect(events).toHaveLength(1);
     expect(events[0].key).toBe(closure.shiftId);
-    expect(events[0].event).toMatchObject({ isAllDay: true, showAs: "busy", attendees: [], subject: "HeimkinoWelt geschlossen (Inventur)" });
+    expect(events[0].event).toMatchObject({ isAllDay: true, showAs: "free", reminder: false, attendees: [], subject: "HeimkinoWelt geschlossen (Inventur)" });
 
     for (const memberId of team.memberIds) {
       const { duties } = await loadPersonalDuties(memberId, now);

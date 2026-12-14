@@ -10,7 +10,7 @@ import { rotations } from "@/lib/rotation/schema";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 
 describe("desiredDayOffEvent", () => {
-  it("is an all-day out-of-office event with only the holder invited", () => {
+  it("is an all-day free event without reminder, the holder invited (SPEC 12.54)", () => {
     const holder = { userId: "u1", email: "a@x.at", name: "Anna Test", firstName: null, nickname: null };
     const place = desiredDayOffEvent({ id: "d1", shiftId: "s1", rotationId: "r1", userId: "u1", date: "2026-11-09", title: "Anna dienstfrei", holder });
     expect(place.key).toBe("dayoff:d1:u1");
@@ -19,7 +19,8 @@ describe("desiredDayOffEvent", () => {
     expect(place.event).toMatchObject({
       subject: "Anna dienstfrei",
       isAllDay: true,
-      showAs: "oof",
+      showAs: "free",
+      reminder: false,
       attendees: [{ address: "a@x.at", name: "Anna Test" }],
       details: { time: null, partners: [] },
     });

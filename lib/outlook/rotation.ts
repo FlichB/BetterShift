@@ -8,6 +8,7 @@ import { DEFAULT_HORIZON_MONTHS, horizonEnd, type HorizonCadence, type OutlookHo
 import { outlookEvents } from "@/lib/outlook/schema";
 import { loadDesiredPlaces } from "@/lib/outlook/sync";
 import { rotations } from "@/lib/rotation/schema";
+import { teamOutlookCalendarIds } from "@/lib/vacation/calendars";
 
 export interface OutlookStatus {
   configured: boolean;
@@ -57,24 +58,27 @@ export function setOutlookHorizon(rotationId: string, horizon: OutlookHorizon): 
 }
 
 /**
- * [fork] SPEC 12.47: sent invitations of the rotation that this horizon would cancel. Schließtermine without attendees
- * (userId null) are deleted without a mail, so they are left out; their team copies are counted.
+ * [fork] SPEC 12.47: sent invitations of the rotation that this horizon would cancel. A Schließtermin (userId null) has
+ * attendees only while the team switch of the rotation's calendar is on (SPEC 12.54); without them it is deleted
+ * without a mail and left out. The former team copies are cancelled anyway (SPEC 12.54) and not counted.
  */
 export function horizonCancelCount(rotationId: string, horizon: OutlookHorizon, now: Date): number {
   const end = horizonEnd(formatDateToLocal(now), horizon.months, horizon.cadence);
   if (end === null) return 0;
+  const calendarId = db.select({ calendarId: rotations.calendarId }).from(rotations).where(eq(rotations.id, rotationId)).get()?.calendarId;
+  const closuresInvite = calendarId !== undefined && teamOutlookCalendarIds().includes(calendarId);
   return db
     .select({ userId: outlookEvents.userId, eventKey: outlookEvents.eventKey, startsAt: outlookEvents.startsAt, eventId: outlookEvents.eventId, transactionId: outlookEvents.transactionId })
     .from(outlookEvents)
     .where(and(eq(outlookEvents.rotationId, rotationId), eq(outlookEvents.state, "active")))
     .all()
-    .filter((r) => (r.userId !== null || r.eventKey.startsWith("closed-team:")) && (r.eventId !== null || r.transactionId !== null) && r.startsAt.getTime() > now.getTime() && formatDateToLocal(r.startsAt) > end).length;
+    .filter((r) => !isTeamKey(r.eventKey) && (r.userId !== null || closuresInvite) && (r.eventId !== null || r.transactionId !== null) && r.startsAt.getTime() > now.getTime() && formatDateToLocal(r.startsAt) > end).length;
 }
 
 export function outlookStatus(rotationId: string, enabled: boolean, now: Date): OutlookStatus {
   const horizon = horizonOf(rotationId);
-  // [fork] SPEC 12.53: the status counts the holders' events; team copies follow them.
-  const places = (enabled ? loadDesiredPlaces(now, rotationId) : []).filter((p) => !isTeamKey(p.key));
+  // [fork] SPEC 12.54: one event per entry; rows of the former team copies are only left to be cancelled.
+  const places = enabled ? loadDesiredPlaces(now, rotationId) : [];
   const rows = db.select().from(outlookEvents).where(eq(outlookEvents.rotationId, rotationId)).all().filter((r) => !isTeamKey(r.eventKey));
   const byKey = new Map(rows.map((r) => [r.eventKey, r]));
 

@@ -119,10 +119,10 @@ export interface CalendarVacationSetting {
   outlookConfigured: boolean;
 }
 
-/** [fork] SPEC 12.53: team events and distinct invitees that switching the team switch on would send. */
+/** [fork] SPEC 12.53/12.54: events the team switch would add the team to, and distinct team invitees. */
 export interface TeamPreview {
   events: number;
   people: number;
-  /** Sum of attendees over all events. */
+  /** Sum of team attendees over all events (the holders are invited anyway). */
   invitations: number;
 }

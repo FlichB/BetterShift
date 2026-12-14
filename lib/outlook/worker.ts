@@ -73,8 +73,8 @@ export function syncTexts(t: MailTranslator, appUrl: string): Pick<SyncOptions, 
     renderBody: (event) => renderEventBody(t, appUrl, event.details),
     cancelComment: t("outlook.cancelComment"),
     vacationCancelComment: t("outlook.vacationCancelComment"), // [fork] SPEC 12.52
-    teamCancelComment: t("outlook.teamCancelComment"), // [fork] SPEC 12.53
-    teamHorizonCancelComment: (months) => t("outlook.teamHorizonCancelComment", { months }), // [fork] SPEC 12.53
+    teamCancelComment: t("outlook.teamCancelComment"), // [fork] SPEC 12.53/12.54
+    teamHorizonCancelComment: (months) => t("outlook.teamHorizonCancelComment", { months }), // [fork] SPEC 12.53/12.54
     horizonCancelComment: (months) => t("outlook.horizonCancelComment", { months }),
   };
 }
