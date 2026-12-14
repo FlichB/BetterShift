@@ -4,9 +4,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { outlookWorker } from "@/lib/outlook/worker";
 import { logVacationAction } from "@/lib/vacation/audit";
-import { requireManagerOf, vacationError, vacationErrorResponse, vacationSession } from "@/lib/vacation/http";
+import { readJson, requireManagerOf, vacationError, vacationErrorResponse, vacationSession } from "@/lib/vacation/http";
 import { vacationChanges, vacations } from "@/lib/vacation/schema";
 import { approveChange } from "@/lib/vacation/service";
+import { parseDecision } from "@/lib/vacation/validate";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -18,7 +19,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!change || !before) return vacationError("notFound");
     const denied = await requireManagerOf(session.userId, before.userId);
     if (denied) return denied;
-    const updated = await approveChange(id, session.userId, new Date());
+    const decision = parseDecision(await readJson(request)); // [fork] SPEC 12.56
+    if (!decision.ok) return vacationError("invalid");
+    const updated = await approveChange(id, session.userId, new Date(), decision.value);
     const after = db.select().from(vacations).where(eq(vacations.id, before.id)).get() ?? before;
     await logVacationAction("vacation.change_approved", session.userId, after, request, {
       changeKind: change.kind,
@@ -26,6 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       previousEnd: before.endDate,
       previousStartTime: before.startTime,
       previousEndTime: before.endTime,
+      ...(decision.value.assignments.length > 0 || decision.value.confirmSent ? { assignments: decision.value.assignments, sentConfirmed: decision.value.confirmSent } : {}),
     });
     outlookWorker.kick();
     return NextResponse.json(updated);

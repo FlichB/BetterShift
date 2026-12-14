@@ -321,7 +321,7 @@ function peopleOf(userIds: string[]): { id: string; name: string; nickname: stri
     .map(({ id, name, nickname }) => ({ id, name, nickname }));
 }
 
-function views(rows: Vacation[]): VacationView[] {
+function views(rows: Vacation[], today: string): VacationView[] {
   if (rows.length === 0) return [];
   const ids = rows.map((r) => r.id);
   const pending = db.select().from(vacationChanges).where(and(inArray(vacationChanges.vacationId, ids), eq(vacationChanges.status, "pending"))).all();
@@ -339,8 +339,9 @@ function views(rows: Vacation[]): VacationView[] {
       note: r.note,
       status: r.status,
       decisionNote: r.decisionNote,
-      overlaps: [],
-      swapRequested: false,
+      // [fork] SPEC 12.56: open whole-day vacations carry the duty days they overlap.
+      overlaps: r.startTime === null && (r.status === "pending" || r.status === "approved") ? overlapsOf(db, r.userId, { from: r.startDate, to: r.endDate }, today).map((o) => o.date) : [],
+      swapRequested: r.status === "pending" && r.swapRequestedAt !== null,
       direct: r.requestedBy !== r.userId,
       pendingChange: c ? { id: c.id, kind: c.kind, startDate: c.startDate, endDate: c.endDate, startTime: c.startTime, endTime: c.endTime, note: c.note, status: c.status, decisionNote: c.decisionNote } : null,
     };
@@ -361,6 +362,7 @@ function outlookIssuesOf(userIds: string[], now: Date): VacationBoard["outlookIs
 }
 
 export async function listBoard(actorId: string, year: number, now: Date): Promise<VacationBoard> {
+  const day = today(now);
   const yearStart = `${year}-01-01`;
   const yearEnd = `${year}-12-31`;
   const inYear = and(lte(vacations.startDate, yearEnd), gte(vacations.endDate, yearStart));
@@ -387,9 +389,9 @@ export async function listBoard(actorId: string, year: number, now: Date): Promi
     ? peopleOf(managed)
     : [];
   return {
-    mine: views(mine),
-    team: views(team),
-    requests: views(requests),
+    mine: views(mine, day),
+    team: views(team, day),
+    requests: views(requests, day),
     people,
     isManager,
     canRequest: canRequestVacation(actorId),
