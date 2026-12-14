@@ -392,89 +392,93 @@ const offeredCalendarId = (tx: Reader, shiftId: string) =>
   tx.select({ calendarId: shifts.calendarId }).from(shifts).where(eq(shifts.id, shiftId)).get()!.calendarId;
 
 /** Spec D4/D5: a named Einspringer gets the Platz at once; offen an alle waits for acceptOffer. */
+export function forceSwapInTx(tx: Tx, input: ForceInput, actorId: string, now: Date): AcceptResult {
+  const offered = loadSlot(tx, input.shiftId);
+  if (!offered) throw new SwapServiceError("notDuty");
+  const substitute = input.substituteUserId;
+  const check = checkForce({
+    absentId: input.absentUserId,
+    substituteId: substitute,
+    offered,
+    substituteDuties: substitute ? dutiesOf(tx, substitute) : [],
+    now,
+  });
+  if (!check.ok) throw new SwapServiceError(check.error);
+
+  // The forced swap takes precedence over an offer the absent user made for this Platz;
+  // cancel first so the open forced offer does not collide with it on the open-slot index.
+  const cancelled = cancelOffersOf(tx, [{ shiftId: input.shiftId, userId: input.absentUserId }], null, now);
+  const direct = substitute !== null;
+  const swap = tx
+    .insert(shiftSwaps)
+    .values({
+      type: "forced",
+      status: direct ? "accepted" : "open",
+      offeredShiftId: input.shiftId,
+      offeredByUserId: input.absentUserId,
+      targetUserId: substitute,
+      acceptedByUserId: substitute,
+      forcedByUserId: actorId,
+      counterStatus: direct ? "pending" : null,
+      counterWindowEnd: direct ? counterWindowEnd(offered.duty.date) : null,
+      note: input.note,
+      createdAt: now,
+      resolvedAt: direct ? now : null,
+    })
+    .returning()
+    .get();
+  for (const move of check.moves) applyMove(tx, move, actorId, now);
+  if (direct) {
+    enqueueSwapEvent(tx, "forced_to_me", swap, actorId, now);
+    enqueueSwapEvent(tx, "duty_transferred", swap, actorId, now);
+  } else {
+    enqueueSwapEvent(tx, "forced_to_all", swap, actorId, now);
+  }
+  return { swap, moves: check.moves, cancelled };
+}
+
 export function forceSwap(input: ForceInput, actorId: string, now: Date): AcceptResult {
   expireDue(now);
-  const result = db.transaction((tx): AcceptResult => {
-    const offered = loadSlot(tx, input.shiftId);
-    if (!offered) throw new SwapServiceError("notDuty");
-    const substitute = input.substituteUserId;
-    const check = checkForce({
-      absentId: input.absentUserId,
-      substituteId: substitute,
-      offered,
-      substituteDuties: substitute ? dutiesOf(tx, substitute) : [],
-      now,
-    });
-    if (!check.ok) throw new SwapServiceError(check.error);
-
-    // The forced swap takes precedence over an offer the absent user made for this Platz;
-    // cancel first so the open forced offer does not collide with it on the open-slot index.
-    const cancelled = cancelOffersOf(tx, [{ shiftId: input.shiftId, userId: input.absentUserId }], null, now);
-    const direct = substitute !== null;
-    const swap = tx
-      .insert(shiftSwaps)
-      .values({
-        type: "forced",
-        status: direct ? "accepted" : "open",
-        offeredShiftId: input.shiftId,
-        offeredByUserId: input.absentUserId,
-        targetUserId: substitute,
-        acceptedByUserId: substitute,
-        forcedByUserId: actorId,
-        counterStatus: direct ? "pending" : null,
-        counterWindowEnd: direct ? counterWindowEnd(offered.duty.date) : null,
-        note: input.note,
-        createdAt: now,
-        resolvedAt: direct ? now : null,
-      })
-      .returning()
-      .get();
-    for (const move of check.moves) applyMove(tx, move, actorId, now);
-    if (direct) {
-      enqueueSwapEvent(tx, "forced_to_me", swap, actorId, now);
-      enqueueSwapEvent(tx, "duty_transferred", swap, actorId, now);
-    } else {
-      enqueueSwapEvent(tx, "forced_to_all", swap, actorId, now);
-    }
-    return { swap, moves: check.moves, cancelled };
-  });
+  const result = db.transaction((tx) => forceSwapInTx(tx, input, actorId, now));
   if (result.cancelled.length > 0) void logResolved(result.cancelled).catch(logFailed);
   return result;
 }
 
 /** Spec D6: the Einspringer (or the management on their behalf) hands a duty to the absent user. */
+export function chooseCounterInTx(tx: Tx, id: string, shiftId: string, actorId: string, now: Date): AcceptResult {
+  const swap = loadOpen(tx, id);
+  const chosen = loadSlot(tx, shiftId);
+  if (!chosen) throw new SwapServiceError("invalidShift");
+  const check = checkCounterChoice({
+    offer: swap,
+    offered: { shiftId: swap.offeredShiftId, calendarId: offeredCalendarId(tx, swap.offeredShiftId) },
+    chosen,
+    absentDuties: dutiesOf(tx, swap.offeredByUserId),
+    now,
+  });
+  if (!check.ok) throw new SwapServiceError(check.error);
+
+  for (const move of check.moves) applyMove(tx, move, actorId, now);
+  const updated = tx
+    .update(shiftSwaps)
+    .set({ acceptedShiftId: shiftId, counterStatus: "chosen", counterResolvedByUserId: actorId, resolvedAt: now })
+    .where(and(eq(shiftSwaps.id, id), eq(shiftSwaps.counterStatus, "pending")))
+    .returning()
+    .get();
+  if (!updated) throw new SwapServiceError("counterNotDue");
+  enqueueSwapEvent(tx, "counter_chosen", updated, actorId, now);
+  const cancelled = cancelOffersOf(
+    tx,
+    check.moves.map((m) => ({ shiftId: m.shiftId, userId: m.fromUserId })),
+    null,
+    now
+  );
+  return { swap: updated, moves: check.moves, cancelled };
+}
+
 export function chooseCounter(id: string, shiftId: string, actorId: string, now: Date): AcceptResult {
   expireDue(now);
-  const result = db.transaction((tx): AcceptResult => {
-    const swap = loadOpen(tx, id);
-    const chosen = loadSlot(tx, shiftId);
-    if (!chosen) throw new SwapServiceError("invalidShift");
-    const check = checkCounterChoice({
-      offer: swap,
-      offered: { shiftId: swap.offeredShiftId, calendarId: offeredCalendarId(tx, swap.offeredShiftId) },
-      chosen,
-      absentDuties: dutiesOf(tx, swap.offeredByUserId),
-      now,
-    });
-    if (!check.ok) throw new SwapServiceError(check.error);
-
-    for (const move of check.moves) applyMove(tx, move, actorId, now);
-    const updated = tx
-      .update(shiftSwaps)
-      .set({ acceptedShiftId: shiftId, counterStatus: "chosen", counterResolvedByUserId: actorId, resolvedAt: now })
-      .where(and(eq(shiftSwaps.id, id), eq(shiftSwaps.counterStatus, "pending")))
-      .returning()
-      .get();
-    if (!updated) throw new SwapServiceError("counterNotDue");
-    enqueueSwapEvent(tx, "counter_chosen", updated, actorId, now);
-    const cancelled = cancelOffersOf(
-      tx,
-      check.moves.map((m) => ({ shiftId: m.shiftId, userId: m.fromUserId })),
-      null,
-      now
-    );
-    return { swap: updated, moves: check.moves, cancelled };
-  });
+  const result = db.transaction((tx) => chooseCounterInTx(tx, id, shiftId, actorId, now));
   if (result.cancelled.length > 0) void logResolved(result.cancelled).catch(logFailed);
   return result;
 }
