@@ -776,6 +776,43 @@
         "lastName": "Il cognome manca o è troppo lungo (max. 50 caratteri).",
         "nickname": "Il soprannome è troppo lungo (max. 30 caratteri)."
       }
+    },
+    "outlookMenu": "Outlook",
+    "outlook": {
+      "title": "Outlook",
+      "description": "Il calendario di office@ in cui BetterShift inserisce i suoi appuntamenti.",
+      "notConfigured": "Microsoft 365 non è configurato su questo server (vedi docs/OUTLOOK_SETUP.md).",
+      "loadFailed": "Impossibile caricare lo stato di Outlook.",
+      "dryRun": "Simulazione",
+      "dryRunHint": "Simulazione: le chiamate a Graph vengono solo scritte nel log del server. Vengono trovati solo gli appuntamenti creati da questo processo dall'avvio.",
+      "cleanup": {
+        "title": "Allinea office@",
+        "description": "Legge tutti gli appuntamenti futuri del calendario di office@ e cerca quelli creati da BetterShift che non hanno più una voce in BetterShift, ad es. vecchi turni dopo la ripianificazione di una rotazione o duplicati. Prima li vedi, poi decidi. Gli appuntamenti non creati da BetterShift non vengono mai toccati.",
+        "scan": "Allinea office@",
+        "scanning": "Lettura di office@ …",
+        "none": "Nessun appuntamento senza voce trovato ({scanned, plural, one {# appuntamento controllato} other {# appuntamenti controllati}}).",
+        "found": "{count, plural, one {# appuntamento di BetterShift} other {# appuntamenti di BetterShift}} senza voce in BetterShift ({scanned, plural, one {# appuntamento controllato} other {# appuntamenti controllati}})",
+        "pendingSync": "La sincronizzazione normale invia comunque {count, plural, one {# altro annullamento} other {# altri annullamenti}}.",
+        "date": "Data",
+        "subject": "Titolo",
+        "attendees": "Partecipanti",
+        "noAttendees": "nessuno – verrà eliminato",
+        "cancelAll": "{count, plural, one {Annulla # appuntamento} other {Annulla # appuntamenti}}",
+        "confirmTitle": "Annullare appuntamenti in office@?",
+        "confirmDescription": "{count, plural, one {# appuntamento viene annullato} other {# appuntamenti vengono annullati}} nel calendario di office@. Ogni partecipante riceve un annullamento ({attendees, plural, one {# annullamento} other {# annullamenti}} in totale); gli appuntamenti senza partecipanti vengono eliminati. Gli annullamenti partono gradualmente con la sincronizzazione normale, al massimo 30 al minuto.",
+        "confirm": "Annulla appuntamenti",
+        "started": "Annullamenti avviati",
+        "running": "Annullamento in corso: {done} di {total} fatti, {pending} rimanenti",
+        "finished": "Ultimo allineamento {date}: {cancelled} annullati, {skipped} saltati, {failed} non riusciti",
+        "errors": {
+          "rateLimited": "Troppi tentativi – riprova più tardi.",
+          "outlookAuth": "Microsoft 365 ha rifiutato l'accesso. Controlla le credenziali.",
+          "outlookThrottled": "office@ è occupato in questo momento – riprova tra qualche minuto.",
+          "cleanupRunning": "Gli annullamenti di un allineamento precedente sono ancora in corso.",
+          "nothingToCancel": "Nessuno di questi appuntamenti è più senza voce.",
+          "generic": "Non ha funzionato. Riprova."
+        }
+      }
     }
   },
   "appearance": {
@@ -1115,7 +1152,8 @@
   "adminShell": {
     "logsShort": "Log",
     "announcementsShort": "Annunci",
-    "breadcrumb": "Percorso di navigazione"
+    "breadcrumb": "Percorso di navigazione",
+    "outlookShort": "Outlook"
   },
   "adminDashboard": {
     "title": "Panoramica",
@@ -1244,7 +1282,9 @@
       "vacationChangeRequested": "Modifica delle ferie {from}–{to} richiesta",
       "vacationChangeApproved": "Modifica delle ferie {from}–{to} approvata",
       "vacationChangeRejected": "Modifica delle ferie {from}–{to} rifiutata",
-      "vacationChangeWithdrawn": "Modifica delle ferie {from}–{to} ritirata"
+      "vacationChangeWithdrawn": "Modifica delle ferie {from}–{to} ritirata",
+      "outlookCleanupStarted": "Allineamento di office@ avviato: {count, plural, one {# appuntamento} other {# appuntamenti}} da annullare",
+      "outlookCleanupFinished": "Allineamento di office@ concluso: {cancelled} annullati, {skipped} saltati, {failed} non riusciti"
     }
   },
   "adminUsers": {
@@ -2093,7 +2133,8 @@
     "vacationCancelComment": "Questo appuntamento è annullato: le ferie sono state modificate o annullate, oppure non ricevi più questi appuntamenti di ferie.",
     "teamCancelComment": "Questo appuntamento è annullato: la voce è stata modificata, scambiata o eliminata, oppure non ricevi più gli appuntamenti del team.",
     "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario.",
-    "teamHorizonCancelComment": "Questo appuntamento verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}."
+    "teamHorizonCancelComment": "Questo appuntamento verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}.",
+    "cleanupCancelComment": "Questo appuntamento è annullato: la voce non esiste più in BetterShift. I tuoi appuntamenti attuali sono in BetterShift."
   },
   "personalFeed": {
     "calendarName": "I miei turni",

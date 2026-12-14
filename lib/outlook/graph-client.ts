@@ -17,6 +17,24 @@ export interface GraphEvent {
   attendees: Attendee[];
 }
 
+/**
+ * [fork] SPEC 12.55: an office@ event as the cleanup scan reads it. `marked` says whether it carries
+ * BETTERSHIFT_MARKER; `body` is the HTML body, used for events created before the marker existed.
+ */
+export interface ListedEvent {
+  id: string;
+  iCalUId: string | null;
+  subject: string;
+  start: GraphDateTime;
+  isAllDay: boolean;
+  isCancelled: boolean;
+  isOrganizer: boolean;
+  transactionId: string | null;
+  attendeeCount: number;
+  marked: boolean;
+  body: string;
+}
+
 export interface MailInput {
   subject: string;
   html: string;
@@ -34,6 +52,8 @@ export interface GraphClient {
   findEventByTransactionId(transactionId: string, around: Date): Promise<string | null>;
   /** null when the event no longer exists. */
   getEvent(id: string): Promise<GraphEvent | null>;
+  /** [fork] SPEC 12.55: every event of the organizer's calendar overlapping [from, to), all pages. */
+  listEvents(from: Date, to: Date): Promise<ListedEvent[]>;
   sendMail(mail: MailInput): Promise<void>;
 }
 
@@ -58,6 +78,20 @@ export class GraphError extends Error {
 const GRAPH = "https://graph.microsoft.com/v1.0";
 const TIMEOUT_MS = 10_000;
 const TOKEN_MARGIN_MS = 60_000;
+// [fork] SPEC 12.55: a throttled page of the cleanup scan is retried after Retry-After, a few times at most.
+const LIST_RETRIES = 3;
+const LIST_RETRY_DEFAULT_MS = 10_000;
+const LIST_RETRY_MAX_MS = 60_000;
+
+/**
+ * [fork] SPEC 12.55: named extended property every event BetterShift creates or updates carries, so the
+ * "office@ abgleichen" scan can tell its own events from anything else in office@. Invisible in Outlook.
+ * The GUID is BetterShift's own property set; never change it, or existing events lose their marker.
+ */
+export const BETTERSHIFT_MARKER = {
+  id: "String {6c1f5d1e-2b0a-4c0e-9a57-3e9b1f0b5e21} Name BetterShift",
+  value: "managed",
+} as const;
 
 function eventBody(input: EventInput) {
   return {
@@ -71,6 +105,39 @@ function eventBody(input: EventInput) {
     isReminderOn: input.reminder, // [fork] SPEC 12.52: off for the team event of a vacation
     responseRequested: false,
     allowNewTimeProposals: false,
+    singleValueExtendedProperties: [{ id: BETTERSHIFT_MARKER.id, value: BETTERSHIFT_MARKER.value }], // [fork] SPEC 12.55
+  };
+}
+
+type RawListedEvent = {
+  id: string;
+  iCalUId?: string | null;
+  subject?: string | null;
+  start: GraphDateTime;
+  isAllDay?: boolean;
+  isCancelled?: boolean;
+  isOrganizer?: boolean;
+  transactionId?: string | null;
+  attendees?: unknown[] | null;
+  body?: { content?: string | null } | null;
+  singleValueExtendedProperties?: { id: string; value: string }[] | null;
+};
+
+/** [fork] SPEC 12.55: Graph returns property ids in its own spelling, so compare them case-insensitively. */
+function toListedEvent(e: RawListedEvent): ListedEvent {
+  const markerId = BETTERSHIFT_MARKER.id.toLowerCase();
+  return {
+    id: e.id,
+    iCalUId: e.iCalUId ?? null,
+    subject: e.subject ?? "",
+    start: e.start,
+    isAllDay: Boolean(e.isAllDay),
+    isCancelled: Boolean(e.isCancelled),
+    isOrganizer: Boolean(e.isOrganizer),
+    transactionId: e.transactionId ?? null,
+    attendeeCount: e.attendees?.length ?? 0,
+    marked: (e.singleValueExtendedProperties ?? []).some((p) => p.id.toLowerCase() === markerId && p.value === BETTERSHIFT_MARKER.value),
+    body: e.body?.content ?? "",
   };
 }
 
@@ -90,7 +157,9 @@ async function failure(response: Response): Promise<GraphError> {
   return new GraphError(response.status, text, retryAfter(response));
 }
 
-export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch = fetch): GraphClient {
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch = fetch, sleep: (ms: number) => Promise<void> = wait): GraphClient {
   const mailbox = `${GRAPH}/users/${encodeURIComponent(config.organizer)}`;
   let token: { value: string; expiresAt: number } | null = null;
 
@@ -193,6 +262,33 @@ export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch
         throw error;
       }
     },
+    async listEvents(from, to) {
+      const select = "id,iCalUId,subject,start,isAllDay,isCancelled,isOrganizer,transactionId,attendees,body";
+      const expand = `singleValueExtendedProperties($filter=id eq '${BETTERSHIFT_MARKER.id}')`;
+      let next: string | undefined =
+        `/calendarView?startDateTime=${encodeURIComponent(from.toISOString())}&endDateTime=${encodeURIComponent(to.toISOString())}` +
+        `&$select=${select}&$expand=${encodeURIComponent(expand)}&$top=100`;
+      const result: ListedEvent[] = [];
+      while (next) {
+        const path: string = next;
+        let response: Response | null = null;
+        for (let attempt = 0; !response; attempt++) {
+          try {
+            response = await call(path, { method: "GET", headers: { Prefer: `outlook.timezone="${GRAPH_TIME_ZONE}"` } });
+          } catch (error) {
+            if (!(error instanceof GraphError && error.status === 429) || attempt >= LIST_RETRIES) throw error;
+            await sleep(Math.min(error.retryAfterMs ?? LIST_RETRY_DEFAULT_MS, LIST_RETRY_MAX_MS));
+          }
+        }
+        const data = (await response.json()) as { value?: RawListedEvent[]; "@odata.nextLink"?: string };
+        for (const event of data.value ?? []) result.push(toListedEvent(event));
+        const link = data["@odata.nextLink"];
+        // Only ever follow a link back to Graph: the token must not go anywhere else.
+        if (link && !link.startsWith(`${GRAPH}/`)) throw new GraphError(502, `Unexpected @odata.nextLink outside ${GRAPH}`);
+        next = link;
+      }
+      return result;
+    },
     async sendMail(mail) {
       const recipients = (list: string[]) => list.map((address) => ({ emailAddress: { address } }));
       await call("/sendMail", {
@@ -217,11 +313,13 @@ export function createGraphClient(config: OutlookConfig, fetchImpl: typeof fetch
  */
 export function createDryRunClient(log: (message: string) => void = (message) => console.info(message)): GraphClient {
   const events = new Map<string, GraphEvent>();
+  const transactions = new Map<string, string>(); // [fork] SPEC 12.55: event id → transaction id
   const who = (input: EventInput) => input.attendees.map((a) => a.address).join(", ") || "(no attendees)";
   return {
     async createEvent(input, transactionId) {
       const id = `dry-${transactionId}`;
       events.set(id, { id, subject: input.subject, start: input.start, end: input.end, isAllDay: input.isAllDay, isCancelled: false, attendees: input.attendees });
+      transactions.set(id, transactionId);
       log(`[Outlook dry-run] create ${id} "${input.subject}" ${input.start.dateTime} -> ${who(input)}`);
       return { id, iCalUId: null };
     },
@@ -244,10 +342,35 @@ export function createDryRunClient(log: (message: string) => void = (message) =>
     async getEvent(id) {
       return events.get(id) ?? null;
     },
+    async listEvents(from, to) {
+      // [fork] SPEC 12.55: what this process created and has not cancelled; empty after a restart.
+      const inRange = (e: GraphEvent) => e.start.dateTime.slice(0, 19) < localDateTime(to) && e.end.dateTime.slice(0, 19) > localDateTime(from);
+      const listed = [...events.values()].filter(inRange).map((e) => ({
+        id: e.id,
+        iCalUId: null,
+        subject: e.subject,
+        start: e.start,
+        isAllDay: e.isAllDay,
+        isCancelled: e.isCancelled,
+        isOrganizer: true,
+        transactionId: transactions.get(e.id) ?? null,
+        attendeeCount: e.attendees.length,
+        marked: true,
+        body: "",
+      }));
+      log(`[Outlook dry-run] list ${listed.length} event(s)`);
+      return listed;
+    },
     async sendMail(mail) {
       log(`[Outlook dry-run] mail "${mail.subject}" to=${mail.to.join(", ")} bcc=${mail.bcc.join(", ")}`);
     },
   };
+}
+
+/** Local wall-clock "YYYY-MM-DDTHH:mm:ss" of a Date (the server runs in Europe/Vienna, like the event times). */
+function localDateTime(date: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}:${p(date.getSeconds())}`;
 }
 
 export function graphClientFor(config: OutlookConfig): GraphClient {

@@ -46,6 +46,11 @@ export interface SyncOptions {
   teamHorizonCancelComment?: (months: number) => string;
   rotationId?: string;
   limit?: number;
+  /**
+   * [fork] SPEC 12.55: runs after the sync's own cancels and before its upserts with the calls left of the limit
+   * ("office@ abgleichen" queue); returns how many it used.
+   */
+  afterCancels?: (budget: number) => Promise<{ used: number; authError: string | null }>;
 }
 
 export interface SyncResult {
@@ -345,22 +350,42 @@ export async function syncOutlook(client: GraphClient, now: Date, options: SyncO
 
   let teamInvited: ((row: OutlookEvent) => boolean) | null = null; // only looked up when something is cancelled
   const due = jobs.filter((job) => !job.row?.nextAttemptAt || job.row.nextAttemptAt.getTime() <= now.getTime());
-  const limit = options.limit ?? MAX_CALLS_PER_RUN;
-  result.remaining = Math.max(0, due.length - limit);
-
-  for (const job of due.slice(0, limit)) {
-    try {
-      if (job.kind === "upsert") await upsert(client, job, now, options.renderBody, result);
-      else await cancel(client, job.row, now, cancelCommentFor(job, options, (teamInvited ??= teamCalendarCheck())), result);
-    } catch (error) {
-      if (error instanceof GraphError && error.isAuth) {
-        result.authError = error.message;
-        return result;
+  let budget = options.limit ?? MAX_CALLS_PER_RUN;
+  let done = 0;
+  // [fork] SPEC 12.55: the sync's cancels, then the cleanup queue's, then the upserts – all within one limit.
+  const dueCancels = due.filter((job) => job.kind === "cancel");
+  const dueUpserts = due.filter((job) => job.kind === "upsert");
+  const runJobs = async (list: Job[]): Promise<boolean> => {
+    for (const job of list) {
+      if (budget <= 0) return true;
+      budget--;
+      done++;
+      try {
+        if (job.kind === "upsert") await upsert(client, job, now, options.renderBody, result);
+        else await cancel(client, job.row, now, cancelCommentFor(job, options, (teamInvited ??= teamCalendarCheck())), result);
+      } catch (error) {
+        if (error instanceof GraphError && error.isAuth) {
+          result.authError = error.message;
+          return false;
+        }
+        const failure = recordFailure(job, error, now);
+        if (failure) result.failures.push(failure);
       }
-      const failure = recordFailure(job, error, now);
-      if (failure) result.failures.push(failure);
+    }
+    return true;
+  };
+
+  if (!(await runJobs(dueCancels))) return result;
+  if (options.afterCancels && budget > 0) {
+    const extra = await options.afterCancels(budget);
+    budget -= extra.used;
+    if (extra.authError) {
+      result.authError = extra.authError;
+      return result;
     }
   }
+  if (!(await runJobs(dueUpserts))) return result;
+  result.remaining = Math.max(0, due.length - done);
   return result;
 }
 

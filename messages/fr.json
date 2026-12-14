@@ -776,6 +776,43 @@
         "lastName": "Le nom de famille est manquant ou trop long (50 caractères max.).",
         "nickname": "Le pseudo est trop long (30 caractères max.)."
       }
+    },
+    "outlookMenu": "Outlook",
+    "outlook": {
+      "title": "Outlook",
+      "description": "Le calendrier office@ dans lequel BetterShift inscrit ses rendez-vous.",
+      "notConfigured": "Microsoft 365 n'est pas configuré sur ce serveur (voir docs/OUTLOOK_SETUP.md).",
+      "loadFailed": "Impossible de charger l'état d'Outlook.",
+      "dryRun": "Simulation",
+      "dryRunHint": "Simulation : les appels Graph sont seulement écrits dans le journal du serveur. Seuls les rendez-vous créés par ce processus depuis son démarrage sont trouvés.",
+      "cleanup": {
+        "title": "Rapprocher office@",
+        "description": "Lit tous les rendez-vous à venir du calendrier office@ et cherche ceux que BetterShift a créés mais qui n'ont plus d'entrée dans BetterShift, p. ex. d'anciens services après la replanification d'une rotation ou des doublons. Tu les vois d'abord, puis tu décides. Les rendez-vous qui ne viennent pas de BetterShift ne sont jamais touchés.",
+        "scan": "Rapprocher office@",
+        "scanning": "Lecture d'office@ …",
+        "none": "Aucun rendez-vous sans entrée trouvé ({scanned, plural, one {# rendez-vous vérifié} other {# rendez-vous vérifiés}}).",
+        "found": "{count, plural, one {# rendez-vous BetterShift} other {# rendez-vous BetterShift}} sans entrée dans BetterShift ({scanned, plural, one {# rendez-vous vérifié} other {# rendez-vous vérifiés}})",
+        "pendingSync": "La synchronisation normale envoie de toute façon {count, plural, one {# annulation de plus} other {# annulations de plus}}.",
+        "date": "Date",
+        "subject": "Titre",
+        "attendees": "Participants",
+        "noAttendees": "aucun – sera supprimé",
+        "cancelAll": "{count, plural, one {Annuler # rendez-vous} other {Annuler # rendez-vous}}",
+        "confirmTitle": "Annuler des rendez-vous dans office@ ?",
+        "confirmDescription": "{count, plural, one {# rendez-vous est annulé} other {# rendez-vous sont annulés}} dans le calendrier office@. Chaque participant reçoit une annulation ({attendees, plural, one {# annulation} other {# annulations}} au total) ; les rendez-vous sans participants sont supprimés. Les annulations partent progressivement avec la synchronisation normale, au plus 30 par minute.",
+        "confirm": "Annuler les rendez-vous",
+        "started": "Annulations lancées",
+        "running": "Annulation en cours : {done} sur {total} faits, {pending} restants",
+        "finished": "Dernier rapprochement {date} : {cancelled} annulés, {skipped} ignorés, {failed} en échec",
+        "errors": {
+          "rateLimited": "Trop de tentatives – réessaie plus tard.",
+          "outlookAuth": "Microsoft 365 a refusé la connexion. Vérifie les identifiants.",
+          "outlookThrottled": "office@ est surchargé en ce moment – réessaie dans quelques minutes.",
+          "cleanupRunning": "Les annulations d'un rapprochement précédent sont encore en cours.",
+          "nothingToCancel": "Aucun de ces rendez-vous n'est plus sans entrée.",
+          "generic": "Cela n'a pas fonctionné. Réessaie."
+        }
+      }
     }
   },
   "appearance": {
@@ -1115,7 +1152,8 @@
   "adminShell": {
     "logsShort": "Journaux",
     "announcementsShort": "Annonces",
-    "breadcrumb": "Fil d’Ariane"
+    "breadcrumb": "Fil d’Ariane",
+    "outlookShort": "Outlook"
   },
   "adminDashboard": {
     "title": "Aperçu",
@@ -1244,7 +1282,9 @@
       "vacationChangeRequested": "Modification du congé {from}–{to} demandée",
       "vacationChangeApproved": "Modification du congé {from}–{to} approuvée",
       "vacationChangeRejected": "Modification du congé {from}–{to} refusée",
-      "vacationChangeWithdrawn": "Modification du congé {from}–{to} retirée"
+      "vacationChangeWithdrawn": "Modification du congé {from}–{to} retirée",
+      "outlookCleanupStarted": "Rapprochement d'office@ lancé : {count, plural, one {# rendez-vous} other {# rendez-vous}} à annuler",
+      "outlookCleanupFinished": "Rapprochement d'office@ terminé : {cancelled} annulés, {skipped} ignorés, {failed} en échec"
     }
   },
   "adminUsers": {
@@ -2093,7 +2133,8 @@
     "vacationCancelComment": "Ce rendez-vous est annulé : les congés ont été modifiés ou annulés, ou tu ne reçois plus ces rendez-vous de congés.",
     "teamCancelComment": "Ce rendez-vous est annulé : l'entrée a été modifiée, échangée ou supprimée, ou tu ne reçois plus les rendez-vous de l'équipe.",
     "horizonCancelComment": "Ce rendez-vous te sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}. D'ici là, tu le trouveras dans le calendrier BetterShift et dans le flux de calendrier.",
-    "teamHorizonCancelComment": "Ce rendez-vous sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}."
+    "teamHorizonCancelComment": "Ce rendez-vous sera automatiquement renvoyé dès qu'il sera à moins de {months, plural, one {# mois} other {# mois}}.",
+    "cleanupCancelComment": "Ce rendez-vous est annulé : l'entrée n'existe plus dans BetterShift. Tes rendez-vous actuels sont dans BetterShift."
   },
   "personalFeed": {
     "calendarName": "Mes services",

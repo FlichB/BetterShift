@@ -776,6 +776,43 @@
         "lastName": "Falta el apellido o es demasiado largo (máx. 50 caracteres).",
         "nickname": "El apodo es demasiado largo (máx. 30 caracteres)."
       }
+    },
+    "outlookMenu": "Outlook",
+    "outlook": {
+      "title": "Outlook",
+      "description": "El calendario de office@ en el que BetterShift crea sus citas.",
+      "notConfigured": "Microsoft 365 no está configurado en este servidor (ver docs/OUTLOOK_SETUP.md).",
+      "loadFailed": "No se pudo cargar el estado de Outlook.",
+      "dryRun": "Simulación",
+      "dryRunHint": "Simulación: las llamadas a Graph solo se escriben en el registro del servidor. Solo se encuentran las citas que este proceso creó desde su inicio.",
+      "cleanup": {
+        "title": "Conciliar office@",
+        "description": "Lee todas las citas futuras del calendario de office@ y busca las que creó BetterShift pero que ya no tienen una entrada en BetterShift, p. ej. turnos antiguos tras replanificar una rotación o duplicados. Primero las ves y luego decides. Las citas que no proceden de BetterShift nunca se tocan.",
+        "scan": "Conciliar office@",
+        "scanning": "Leyendo office@ …",
+        "none": "No se encontraron citas sin entrada ({scanned, plural, one {# cita revisada} other {# citas revisadas}}).",
+        "found": "{count, plural, one {# cita de BetterShift} other {# citas de BetterShift}} sin entrada en BetterShift ({scanned, plural, one {# cita revisada} other {# citas revisadas}})",
+        "pendingSync": "La sincronización normal envía de todos modos {count, plural, one {# cancelación más} other {# cancelaciones más}}.",
+        "date": "Fecha",
+        "subject": "Título",
+        "attendees": "Asistentes",
+        "noAttendees": "ninguno – se eliminará",
+        "cancelAll": "{count, plural, one {Cancelar # cita} other {Cancelar # citas}}",
+        "confirmTitle": "¿Cancelar citas en office@?",
+        "confirmDescription": "{count, plural, one {Se cancela # cita} other {Se cancelan # citas}} en el calendario de office@. Cada asistente recibe una cancelación ({attendees, plural, one {# cancelación} other {# cancelaciones}} en total); las citas sin asistentes se eliminan. Las cancelaciones salen poco a poco con la sincronización normal, como máximo 30 por minuto.",
+        "confirm": "Cancelar citas",
+        "started": "Cancelaciones iniciadas",
+        "running": "Cancelando: {done} de {total} hechas, {pending} pendientes",
+        "finished": "Última conciliación {date}: {cancelled} canceladas, {skipped} omitidas, {failed} fallidas",
+        "errors": {
+          "rateLimited": "Demasiados intentos – inténtalo más tarde.",
+          "outlookAuth": "Microsoft 365 rechazó el inicio de sesión. Revisa las credenciales.",
+          "outlookThrottled": "office@ está ocupado ahora mismo – inténtalo de nuevo en unos minutos.",
+          "cleanupRunning": "Las cancelaciones de una conciliación anterior siguen en curso.",
+          "nothingToCancel": "Ya no queda ninguna de estas citas sin entrada.",
+          "generic": "No ha funcionado. Inténtalo de nuevo."
+        }
+      }
     }
   },
   "appearance": {
@@ -1115,7 +1152,8 @@
   "adminShell": {
     "logsShort": "Registros",
     "announcementsShort": "Anuncios",
-    "breadcrumb": "Ruta de navegación"
+    "breadcrumb": "Ruta de navegación",
+    "outlookShort": "Outlook"
   },
   "adminDashboard": {
     "title": "Resumen",
@@ -1244,7 +1282,9 @@
       "vacationChangeRequested": "Cambio de las vacaciones {from}–{to} solicitado",
       "vacationChangeApproved": "Cambio de las vacaciones {from}–{to} aprobado",
       "vacationChangeRejected": "Cambio de las vacaciones {from}–{to} rechazado",
-      "vacationChangeWithdrawn": "Cambio de las vacaciones {from}–{to} retirado"
+      "vacationChangeWithdrawn": "Cambio de las vacaciones {from}–{to} retirado",
+      "outlookCleanupStarted": "Conciliación de office@ iniciada: {count, plural, one {# cita} other {# citas}} por cancelar",
+      "outlookCleanupFinished": "Conciliación de office@ terminada: {cancelled} canceladas, {skipped} omitidas, {failed} fallidas"
     }
   },
   "adminUsers": {
@@ -2093,7 +2133,8 @@
     "vacationCancelComment": "Este evento se cancela: las vacaciones se modificaron o cancelaron, o ya no recibes estos eventos de vacaciones.",
     "teamCancelComment": "Este evento se cancela: la entrada se modificó, intercambió o eliminó, o ya no recibes los eventos del equipo.",
     "horizonCancelComment": "Se te volverá a invitar a esta cita automáticamente cuando falte menos de {months, plural, one {# mes} other {# meses}}. Hasta entonces la encontrarás en el calendario de BetterShift y en el feed de calendario.",
-    "teamHorizonCancelComment": "Este evento se enviará de nuevo automáticamente cuando falte menos de {months, plural, one {# mes} other {# meses}}."
+    "teamHorizonCancelComment": "Este evento se enviará de nuevo automáticamente cuando falte menos de {months, plural, one {# mes} other {# meses}}.",
+    "cleanupCancelComment": "Esta cita se cancela: la entrada ya no existe en BetterShift. Tus citas actuales están en BetterShift."
   },
   "personalFeed": {
     "calendarName": "Mis turnos",

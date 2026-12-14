@@ -1,6 +1,6 @@
 // [fork] In-memory GraphClient for Outlook/notification tests. Queue errors in `failures`;
 // each call takes the next one before doing anything.
-import { GraphError, type EventInput, type GraphClient, type GraphEvent, type MailInput } from "@/lib/outlook/graph-client";
+import { GraphError, type EventInput, type GraphClient, type GraphEvent, type ListedEvent, type MailInput } from "@/lib/outlook/graph-client";
 
 export class FakeGraph implements GraphClient {
   events = new Map<string, GraphEvent>();
@@ -10,9 +10,12 @@ export class FakeGraph implements GraphClient {
   failures: Error[] = [];
   /** Comment of each successful cancel, by event id. */
   cancelComments = new Map<string, string>();
+  /** [fork] SPEC 12.55: further office@ events listEvents returns besides the ones created here (foreign or older ones). */
+  extraEvents: ListedEvent[] = [];
   /** The next create stores the event but its response is lost (throws afterwards). */
   loseNextCreateResponse = false;
   private txIds = new Map<string, string>();
+  private deleted = new Set<string>();
   private seq = 0;
 
   private step(call: string): void {
@@ -55,6 +58,14 @@ export class FakeGraph implements GraphClient {
 
   async cancelEvent(id: string, comment: string) {
     this.step(`cancel:${id}`);
+    const extra = this.extraEvents.find((e) => e.id === id && !this.deleted.has(id));
+    if (extra) {
+      // Graph refuses to cancel an event without attendees.
+      if (extra.attendeeCount === 0) throw new GraphError(400, "400 ErrorInvalidRequest");
+      this.deleted.add(id);
+      this.cancelComments.set(id, comment);
+      return;
+    }
     const event = this.events.get(id);
     if (!event) throw new GraphError(404, "404 ErrorItemNotFound");
     this.events.set(id, { ...event, isCancelled: true });
@@ -63,6 +74,10 @@ export class FakeGraph implements GraphClient {
 
   async deleteEvent(id: string) {
     this.step(`delete:${id}`);
+    if (this.extraEvents.some((e) => e.id === id) && !this.deleted.has(id)) {
+      this.deleted.add(id);
+      return;
+    }
     if (!this.events.delete(id)) throw new GraphError(404, "404 ErrorItemNotFound");
   }
 
@@ -75,6 +90,28 @@ export class FakeGraph implements GraphClient {
   async getEvent(id: string) {
     this.step(`get:${id}`);
     return this.events.get(id) ?? null;
+  }
+
+  /** Created events still in office@ (marked, like real creates since SPEC 12.55) plus extraEvents; ignores the range. */
+  async listEvents() {
+    this.step("list");
+    const txOf = new Map([...this.txIds].map(([tx, id]) => [id, tx]));
+    const own: ListedEvent[] = [...this.events.values()]
+      .filter((e) => !e.isCancelled)
+      .map((e) => ({
+        id: e.id,
+        iCalUId: `uid-${e.id}`,
+        subject: e.subject,
+        start: e.start,
+        isAllDay: e.isAllDay,
+        isCancelled: false,
+        isOrganizer: true,
+        transactionId: txOf.get(e.id) ?? null,
+        attendeeCount: e.attendees.length,
+        marked: true,
+        body: "",
+      }));
+    return [...own, ...this.extraEvents.filter((e) => this.events.get(e.id)?.isCancelled !== true && !this.deleted.has(e.id))];
   }
 
   async sendMail(mail: MailInput) {

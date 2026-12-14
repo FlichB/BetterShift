@@ -33,6 +33,8 @@
  * - RATE_LIMIT_SWAP_MUTATIONS_WINDOW
  * - RATE_LIMIT_OUTLOOK_SYNC_REQUESTS - [fork] "Jetzt abgleichen" on the rotations page (per user)
  * - RATE_LIMIT_OUTLOOK_SYNC_WINDOW
+ * - RATE_LIMIT_OUTLOOK_CLEANUP_REQUESTS - [fork] "office@ abgleichen" preview and start in the admin panel (per user)
+ * - RATE_LIMIT_OUTLOOK_CLEANUP_WINDOW
  * - RATE_LIMIT_TELEMETRY_PAYLOAD_REQUESTS - Admin telemetry payload preview
  * - RATE_LIMIT_TELEMETRY_PAYLOAD_WINDOW
  * - RATE_LIMIT_TELEMETRY_SEND_REQUESTS - Admin "send telemetry now" button
@@ -225,6 +227,11 @@ const config = {
     requests: parseInt(process.env.RATE_LIMIT_OUTLOOK_SYNC_REQUESTS || "10", 10),
     windowMs: parseInt(process.env.RATE_LIMIT_OUTLOOK_SYNC_WINDOW || "600", 10) * 1000, // 10 minutes
   },
+  // [fork] SPEC 12.55: "office@ abgleichen" preview and start, per admin. Each preview reads all of office@.
+  outlookCleanup: {
+    requests: parseInt(process.env.RATE_LIMIT_OUTLOOK_CLEANUP_REQUESTS || "10", 10),
+    windowMs: parseInt(process.env.RATE_LIMIT_OUTLOOK_CLEANUP_WINDOW || "600", 10) * 1000, // 10 minutes
+  },
   // Read-only, unauthenticated: every page load on /login and the dashboard hits
   // it, so the ceiling is high -- it exists to stop scraping loops, not traffic.
   announcements: {
@@ -282,6 +289,7 @@ const limitsByType = {
   "custom-field-mutations": config.customFieldMutations,
   "swap-mutations": config.swapMutations, // [fork]
   "outlook-sync": config.outlookSync, // [fork]
+  "outlook-cleanup": config.outlookCleanup, // [fork] SPEC 12.55
   announcements: config.announcements,
   "admin-announcement-mutations": config.adminAnnouncementMutations,
   "telemetry-payload": config.telemetryPayload,

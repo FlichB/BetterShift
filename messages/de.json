@@ -776,6 +776,43 @@
         "lastName": "Nachname fehlt oder ist zu lang (max. 50 Zeichen).",
         "nickname": "Nickname ist zu lang (max. 30 Zeichen)."
       }
+    },
+    "outlookMenu": "Outlook",
+    "outlook": {
+      "title": "Outlook",
+      "description": "Der office@-Kalender, in den BetterShift Termine einträgt.",
+      "notConfigured": "Microsoft 365 ist auf diesem Server nicht eingerichtet (siehe docs/OUTLOOK_SETUP.md).",
+      "loadFailed": "Der Outlook-Status konnte nicht geladen werden.",
+      "dryRun": "Trockenlauf",
+      "dryRunHint": "Trockenlauf: Graph-Aufrufe werden nur ins Server-Log geschrieben. Gefunden werden nur Termine, die dieser Serverprozess seit dem Start angelegt hat.",
+      "cleanup": {
+        "title": "office@ abgleichen",
+        "description": "Liest alle künftigen Termine im office@-Kalender und sucht die, die BetterShift angelegt hat, zu denen es in BetterShift aber keinen Eintrag mehr gibt – z. B. alte Dienste nach dem Neuplanen einer Rotation oder doppelte Termine. Du siehst sie zuerst und entscheidest dann. Termine, die nicht von BetterShift stammen, werden nie angefasst.",
+        "scan": "office@ abgleichen",
+        "scanning": "office@ wird gelesen …",
+        "none": "Keine Termine ohne Eintrag gefunden ({scanned, plural, one {# Termin} other {# Termine}} geprüft).",
+        "found": "{count, plural, one {# Termin} other {# Termine}} von BetterShift ohne Eintrag in BetterShift ({scanned, plural, one {# Termin} other {# Termine}} geprüft)",
+        "pendingSync": "{count, plural, one {# weitere Absage verschickt} other {# weitere Absagen verschickt}} der normale Abgleich ohnehin.",
+        "date": "Datum",
+        "subject": "Titel",
+        "attendees": "Teilnehmer",
+        "noAttendees": "keine – wird gelöscht",
+        "cancelAll": "{count, plural, one {# Termin absagen} other {# Termine absagen}}",
+        "confirmTitle": "Termine in office@ absagen?",
+        "confirmDescription": "{count, plural, one {# Termin wird} other {# Termine werden}} im office@-Kalender abgesagt. Jeder Teilnehmer erhält eine Absage ({attendees, plural, one {# Absage} other {# Absagen}} insgesamt); Termine ohne Teilnehmer werden gelöscht. Die Absagen gehen nach und nach mit dem normalen Abgleich hinaus, höchstens 30 pro Minute.",
+        "confirm": "Absagen",
+        "started": "Absagen gestartet",
+        "running": "Absagen laufen: {done} von {total} erledigt, {pending} offen",
+        "finished": "Letzter Abgleich {date}: {cancelled} abgesagt, {skipped} übersprungen, {failed} fehlgeschlagen",
+        "errors": {
+          "rateLimited": "Zu viele Versuche – bitte später erneut versuchen.",
+          "outlookAuth": "Microsoft 365 hat die Anmeldung abgelehnt. Bitte die Zugangsdaten prüfen.",
+          "outlookThrottled": "office@ ist gerade ausgelastet – bitte in ein paar Minuten erneut versuchen.",
+          "cleanupRunning": "Die Absagen eines früheren Abgleichs laufen noch.",
+          "nothingToCancel": "Inzwischen ist keiner dieser Termine mehr ohne Eintrag.",
+          "generic": "Das hat nicht geklappt. Bitte erneut versuchen."
+        }
+      }
     }
   },
   "appearance": {
@@ -1115,7 +1152,8 @@
   "adminShell": {
     "logsShort": "Logs",
     "announcementsShort": "Ankündigungen",
-    "breadcrumb": "Navigationspfad"
+    "breadcrumb": "Navigationspfad",
+    "outlookShort": "Outlook"
   },
   "adminDashboard": {
     "title": "Übersicht",
@@ -1244,7 +1282,9 @@
       "vacationChangeRequested": "Änderung zum Urlaub {from}–{to} beantragt",
       "vacationChangeApproved": "Änderung zum Urlaub {from}–{to} genehmigt",
       "vacationChangeRejected": "Änderung zum Urlaub {from}–{to} abgelehnt",
-      "vacationChangeWithdrawn": "Änderung zum Urlaub {from}–{to} zurückgezogen"
+      "vacationChangeWithdrawn": "Änderung zum Urlaub {from}–{to} zurückgezogen",
+      "outlookCleanupStarted": "office@ abgleichen gestartet: {count, plural, one {# Termin wird} other {# Termine werden}} abgesagt",
+      "outlookCleanupFinished": "office@ abgleichen fertig: {cancelled} abgesagt, {skipped} übersprungen, {failed} fehlgeschlagen"
     }
   },
   "adminUsers": {
@@ -2093,7 +2133,8 @@
     "vacationCancelComment": "Dieser Termin entfällt – der Urlaub wurde geändert oder storniert, oder du bekommst diese Urlaubstermine nicht mehr.",
     "teamCancelComment": "Dieser Termin entfällt – der Eintrag wurde geändert, getauscht oder gestrichen, oder du bekommst die Termine des Teams nicht mehr.",
     "horizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist. Bis dahin findest du ihn im BetterShift-Kalender und im Kalender-Feed.",
-    "teamHorizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist."
+    "teamHorizonCancelComment": "Dieser Termin wird automatisch neu eingeladen, sobald er weniger als {months, plural, one {# Monat} other {# Monate}} entfernt ist.",
+    "cleanupCancelComment": "Dieser Termin entfällt – den Eintrag gibt es in BetterShift nicht mehr. Deine aktuellen Termine findest du in BetterShift."
   },
   "personalFeed": {
     "calendarName": "Meine Dienste",

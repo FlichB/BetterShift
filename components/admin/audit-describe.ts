@@ -227,6 +227,14 @@ export function useAuditDescription() {
           return t("adminAudit.describe.outlookDisabled", { name: text(m, "rotationName"), calendar });
         case "outlook.sync_failed":
           return t("adminAudit.describe.outlookSyncFailed", { date: text(m, "date"), message: text(m, "message") });
+        case "admin.outlook_cleanup.start": // [fork] SPEC 12.55
+          return t("adminAudit.describe.outlookCleanupStarted", { count: count(m, "count") });
+        case "outlook.cleanup_finished":
+          return t("adminAudit.describe.outlookCleanupFinished", {
+            cancelled: count(m, "cancelled"),
+            skipped: count(m, "skipped"),
+            failed: count(m, "failed"),
+          });
         case "outlook.auth_failed":
           return t("adminAudit.describe.outlookAuthFailed", { message: text(m, "message") });
         case "outlook.horizon_changed": {

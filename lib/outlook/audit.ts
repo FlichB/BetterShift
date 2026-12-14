@@ -36,3 +36,22 @@ export interface OutlookHorizonChangedMetadata extends OutlookToggleMetadata {
   /** Invitations the change cancels (Schließtermine not counted). */
   cancelCount: number;
 }
+
+/** [fork] SPEC 12.55: an admin confirmed "office@ abgleichen"; `count` events are queued for cancellation. */
+export interface OutlookCleanupStartedMetadata {
+  runId: string;
+  count: number;
+  /** Orphans the preview showed that were gone or owned again at confirmation and therefore left out. */
+  dropped: number;
+  dryRun: boolean;
+}
+
+/** [fork] SPEC 12.55: the queue of one "office@ abgleichen" run is done. */
+export interface OutlookCleanupFinishedMetadata {
+  runId: string;
+  total: number;
+  cancelled: number;
+  /** Already gone in office@, begun meanwhile, or taken over by a live entry. */
+  skipped: number;
+  failed: number;
+}

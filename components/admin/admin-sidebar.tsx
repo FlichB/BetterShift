@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
+  CalendarSync,
   ChevronLeft,
   ChevronRight,
   Crown,
@@ -30,7 +31,7 @@ export interface AdminSection {
   icon: LucideIcon;
 }
 
-/** The five admin areas, shared by sidebar, tab bar, breadcrumb and dashboard. */
+/** The admin areas, shared by sidebar, tab bar, breadcrumb and dashboard. */
 export function useAdminSections(): AdminSection[] {
   const t = useTranslations();
   return [
@@ -49,6 +50,8 @@ export function useAdminSections(): AdminSection[] {
       shortLabel: t("adminShell.announcementsShort"),
       icon: Megaphone,
     },
+    // [fork] SPEC 12.55: office@ tools ("office@ abgleichen").
+    { href: "/admin/outlook", label: t("admin.outlookMenu"), shortLabel: t("adminShell.outlookShort"), icon: CalendarSync },
   ];
 }
 
@@ -56,7 +59,7 @@ export function isActiveSection(pathname: string, href: string) {
   return href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 }
 
-/** Desktop area list (13a–13f): account row, the five areas, back to the app. */
+/** Desktop area list (13a–13f): account row, the areas, back to the app. */
 export function AdminSidebar() {
   const t = useTranslations();
   const locale = useLocale();
@@ -173,7 +176,7 @@ export function AdminMobileNav() {
   const sections = useAdminSections();
 
   return (
-    <nav className="grid shrink-0 grid-cols-5 gap-1 border-t border-line bg-background px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden">
+    <nav className="grid shrink-0 grid-cols-6 gap-1 border-t border-line bg-background px-3 pb-[max(8px,env(safe-area-inset-bottom))] pt-2 lg:hidden">
       {sections.map((section) => {
         const active = isActiveSection(pathname, section.href);
         return (

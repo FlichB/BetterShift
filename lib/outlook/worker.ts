@@ -9,9 +9,10 @@ import { dispatchNotifications } from "@/lib/notify/dispatch";
 import { renderEventBody } from "@/lib/notify/render";
 import { getMailTranslator, type MailTranslator } from "@/lib/notify/translator";
 import type { OutlookAuthFailedMetadata } from "@/lib/outlook/audit";
-import { getOutlookConfig } from "@/lib/outlook/config";
+import { getOutlookConfig, type OutlookConfig } from "@/lib/outlook/config";
 import { graphClientFor, type GraphClient } from "@/lib/outlook/graph-client";
 import { syncOutlook, verifyOutlook, type SyncFailure, type SyncOptions } from "@/lib/outlook/sync";
+import { processCleanupQueue } from "@/lib/outlook/cleanup"; // [fork] SPEC 12.55
 
 const AUTH_PAUSE_MINUTES = 15;
 const KICK_DEBOUNCE_MS = 2_000;
@@ -92,7 +93,12 @@ async function runOnce(): Promise<void> {
   }
 
   const { t } = await getMailTranslator();
-  const sync = await syncOutlook(client, now, syncTexts(t, config.appUrl));
+  // [fork] SPEC 12.55: the "office@ abgleichen" queue shares the call limit, after the sync's own cancels.
+  const cleanupComment = t("outlook.cleanupCancelComment");
+  const sync = await syncOutlook(client, now, {
+    ...syncTexts(t, config.appUrl),
+    afterCancels: (budget) => processCleanupQueue(client, now, budget, cleanupComment),
+  });
   // Audit logging must never skip the auth pause below.
   await logFailures(sync.failures).catch((error) => console.error("[Outlook] Logging sync failures failed:", error));
   if (sync.authError) return pause(sync.authError);
@@ -150,6 +156,13 @@ export const outlookWorker = {
     if (state.kickTimer) clearTimeout(state.kickTimer);
     state.interval = null;
     state.kickTimer = null;
+  },
+  /**
+   * [fork] SPEC 12.55: the worker's Graph client, for admin actions outside a run ("office@ abgleichen" preview).
+   * Shared so the dry-run client sees the events this process created.
+   */
+  client(config: OutlookConfig): GraphClient {
+    return (state.client ??= graphClientFor(config));
   },
   /** Debounced run after a change made through fork code; no-op while the worker is not running. */
   kick(): void {

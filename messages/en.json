@@ -776,6 +776,43 @@
         "lastName": "Last name is missing or too long (max. 50 characters).",
         "nickname": "Nickname is too long (max. 30 characters)."
       }
+    },
+    "outlookMenu": "Outlook",
+    "outlook": {
+      "title": "Outlook",
+      "description": "The office@ calendar BetterShift puts its events in.",
+      "notConfigured": "Microsoft 365 is not set up on this server (see docs/OUTLOOK_SETUP.md).",
+      "loadFailed": "The Outlook status could not be loaded.",
+      "dryRun": "Dry run",
+      "dryRunHint": "Dry run: Graph calls are only written to the server log. Only events this server process created since it started are found.",
+      "cleanup": {
+        "title": "Reconcile office@",
+        "description": "Reads all future events in the office@ calendar and looks for those BetterShift created but that no longer have an entry in BetterShift – e.g. old duties after a rotation was replanned, or duplicates. You see them first and then decide. Events not created by BetterShift are never touched.",
+        "scan": "Reconcile office@",
+        "scanning": "Reading office@ …",
+        "none": "No events without an entry found ({scanned, plural, one {# event} other {# events}} checked).",
+        "found": "{count, plural, one {# BetterShift event} other {# BetterShift events}} without an entry in BetterShift ({scanned, plural, one {# event} other {# events}} checked)",
+        "pendingSync": "The regular sync sends {count, plural, one {# more cancellation} other {# more cancellations}} anyway.",
+        "date": "Date",
+        "subject": "Title",
+        "attendees": "Attendees",
+        "noAttendees": "none – will be deleted",
+        "cancelAll": "{count, plural, one {Cancel # event} other {Cancel # events}}",
+        "confirmTitle": "Cancel events in office@?",
+        "confirmDescription": "{count, plural, one {# event is} other {# events are}} cancelled in the office@ calendar. Every attendee receives a cancellation ({attendees, plural, one {# cancellation} other {# cancellations}} in total); events without attendees are deleted. The cancellations go out gradually with the regular sync, at most 30 per minute.",
+        "confirm": "Cancel events",
+        "started": "Cancellations started",
+        "running": "Cancelling: {done} of {total} done, {pending} left",
+        "finished": "Last reconcile {date}: {cancelled} cancelled, {skipped} skipped, {failed} failed",
+        "errors": {
+          "rateLimited": "Too many attempts – please try again later.",
+          "outlookAuth": "Microsoft 365 rejected the sign-in. Please check the credentials.",
+          "outlookThrottled": "office@ is busy right now – please try again in a few minutes.",
+          "cleanupRunning": "The cancellations of an earlier reconcile are still running.",
+          "nothingToCancel": "None of these events is without an entry any more.",
+          "generic": "That didn't work. Please try again."
+        }
+      }
     }
   },
   "appearance": {
@@ -1115,7 +1152,8 @@
   "adminShell": {
     "logsShort": "Logs",
     "announcementsShort": "Announcements",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "outlookShort": "Outlook"
   },
   "adminDashboard": {
     "title": "Overview",
@@ -1244,7 +1282,9 @@
       "vacationChangeRequested": "Change to vacation {from}–{to} requested",
       "vacationChangeApproved": "Change to vacation {from}–{to} approved",
       "vacationChangeRejected": "Change to vacation {from}–{to} rejected",
-      "vacationChangeWithdrawn": "Change to vacation {from}–{to} withdrawn"
+      "vacationChangeWithdrawn": "Change to vacation {from}–{to} withdrawn",
+      "outlookCleanupStarted": "Reconcile office@ started: {count, plural, one {# event} other {# events}} to cancel",
+      "outlookCleanupFinished": "Reconcile office@ finished: {cancelled} cancelled, {skipped} skipped, {failed} failed"
     }
   },
   "adminUsers": {
@@ -2093,7 +2133,8 @@
     "vacationCancelComment": "This event is cancelled – the vacation was changed or cancelled, or you no longer receive these vacation events.",
     "teamCancelComment": "This event is cancelled – the entry was changed, swapped or removed, or you no longer receive the team's events.",
     "horizonCancelComment": "You will be invited to this appointment again automatically once it is less than {months, plural, one {# month} other {# months}} away. Until then you will find it in the BetterShift calendar and in your calendar feed.",
-    "teamHorizonCancelComment": "This event will be sent again automatically once it is less than {months, plural, one {# month} other {# months}} away."
+    "teamHorizonCancelComment": "This event will be sent again automatically once it is less than {months, plural, one {# month} other {# months}} away.",
+    "cleanupCancelComment": "This event is cancelled – the entry no longer exists in BetterShift. You find your current events in BetterShift."
   },
   "personalFeed": {
     "calendarName": "My duties",

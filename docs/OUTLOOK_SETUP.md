@@ -10,8 +10,9 @@ Diese Anleitung beschreibt, wie BetterShift an Microsoft 365 angebunden wird: Di
 4. [Auf office@ beschränken (wichtig)](#auf-office-beschränken-wichtig)
 5. [Konfiguration](#konfiguration)
 6. [Testen](#testen)
-7. [Fehlerbilder](#fehlerbilder)
-8. [Grenzen](#grenzen)
+7. [office@ abgleichen](#office-abgleichen)
+8. [Fehlerbilder](#fehlerbilder)
+9. [Grenzen](#grenzen)
 
 ---
 
@@ -124,6 +125,17 @@ docker compose run --rm --no-deps --entrypoint node bettershift -e "const D=requ
 ```
 
 Erst danach `OUTLOOK_DRY_RUN=false` setzen. Sonst werden diese Termine nie wirklich verschickt, und spätere Änderungen daran schlagen fehl.
+
+## office@ abgleichen
+
+Für Termine, die BetterShift in office@ angelegt hat, zu denen es in BetterShift aber keinen Eintrag mehr gibt (z. B. alte Dienste nach dem Neuplanen einer Rotation aus der Zeit vor dem Dezember-2026-Update, verlorene oder doppelte Termine), gibt es im Adminbereich unter **Outlook** die Schaltfläche **office@ abgleichen** (nur Admins, nur mit eingerichtetem Outlook).
+
+1. Die App liest alle künftigen Termine von office@ und zeigt die verwaisten mit Datum, Titel und Zahl der Teilnehmer. Es wird noch nichts verändert.
+2. Nach der Bestätigung sagt der Worker sie nach und nach ab (zusammen mit dem normalen Abgleich höchstens 30 pro Minute, Absagen zuerst); jeder Teilnehmer bekommt eine Absage, Termine ohne Teilnehmer werden gelöscht. Die Seite zeigt den Fortschritt; ein Neustart des Containers setzt die Warteschlange fort.
+
+**Woran die App ihre Termine erkennt:** office@ ist Organisator und der Termin trägt die unsichtbare Markierung „BetterShift“ (eine erweiterte MAPI-Eigenschaft, die seit diesem Update jeder neu angelegte oder geänderte Termin bekommt) – oder, bei älteren Terminen, er hat eine Graph-`transactionId` **und** sein Text enthält den Link `{BETTER_AUTH_URL}/swaps`. Von Hand angelegte Termine in office@ haben keine `transactionId` und werden nie angefasst. Wurde `BETTER_AUTH_URL` seit dem Anlegen geändert, erkennt die App ältere unmarkierte Termine nicht mehr; sie bleiben dann stehen.
+
+Im Trockenlauf findet der Abgleich nur Termine, die der laufende Prozess seit dem Start angelegt hat, und schreibt die Absagen nur ins Log. Es gibt keinen automatischen Lauf.
 
 ## Fehlerbilder
 
