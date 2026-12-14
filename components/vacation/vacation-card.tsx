@@ -3,7 +3,7 @@
 // [fork] One Urlaub on the /swaps "Urlaub" tab, with the actions its mode and status allow.
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CalendarClock, Check, Pencil, Undo2, X } from "lucide-react";
+import { CalendarClock, Check, Eye, Pencil, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/form-kit";
 import { SwapApiError } from "@/hooks/useSwaps";
@@ -135,11 +135,14 @@ export function VacationActionButtons({
   mode,
   busy,
   onAction,
+  onPreview,
 }: {
   vacation: VacationView;
   mode: VacationCardMode;
   busy: boolean;
   onAction: (action: VacationCardAction) => void;
+  /** Shows the entry in the Urlaubskalender (list of open requests only). */
+  onPreview?: () => void;
 }) {
   const t = useTranslations();
   const actions = vacationActions(vacation, mode, todayLocal());
@@ -151,7 +154,7 @@ export function VacationActionButtons({
         {label}
       </Button>
     );
-  if (actions.length === 0) return null;
+  if (actions.length === 0 && !onPreview) return null;
   return (
     <div className="flex flex-wrap gap-2">
       {button("approve", t("vacation.actions.approve"), <Check className="size-4" />, true)}
@@ -164,6 +167,12 @@ export function VacationActionButtons({
       {button("requestCancel", t("vacation.actions.requestCancel"), <X className="size-4" />)}
       {button("edit", vacation.startTime ? t("vacation.timedEdit") : t("vacation.actions.edit"), <Pencil className="size-4" />)}
       {button("cancel", t("vacation.actions.cancel"), <X className="size-4" />)}
+      {onPreview && (
+        <Button size="sm" variant="ghost" title={t("vacation.previewInCalendarHint")} onClick={onPreview}>
+          <Eye className="size-4" />
+          {t("vacation.previewInCalendar")}
+        </Button>
+      )}
     </div>
   );
 }
@@ -173,11 +182,13 @@ export function VacationCard({
   mode,
   busy,
   onAction,
+  onPreview,
 }: {
   vacation: VacationView;
   mode: VacationCardMode;
   busy: boolean;
   onAction: (action: VacationCardAction) => void;
+  onPreview?: () => void;
 }) {
   const t = useTranslations();
   const fmt = useVacationFormat();
@@ -206,7 +217,7 @@ export function VacationCard({
 
       <PendingChangeNote vacation={vacation} />
 
-      <VacationActionButtons vacation={vacation} mode={mode} busy={busy} onAction={onAction} />
+      <VacationActionButtons vacation={vacation} mode={mode} busy={busy} onAction={onAction} onPreview={onPreview} />
     </article>
   );
 }

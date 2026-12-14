@@ -2167,6 +2167,8 @@
     "timedRequest": "Požádat o náhradní volno/uvolnění ze služby",
     "timedEnter": "Zapsat náhradní volno/uvolnění ze služby",
     "timedEdit": "Změnit náhradní volno/uvolnění ze služby",
+    "previewInCalendar": "Náhled",
+    "previewInCalendarHint": "Zobrazit v kalendáři dovolených",
     "details": {
       "period": "Období",
       "kind": "Druh",

@@ -2167,6 +2167,8 @@
     "timedRequest": "Request time off in lieu/leave of absence",
     "timedEnter": "Enter time off in lieu/leave of absence",
     "timedEdit": "Change time off in lieu/leave of absence",
+    "previewInCalendar": "Preview",
+    "previewInCalendarHint": "Show in the vacation calendar",
     "details": {
       "period": "Period",
       "kind": "Type",

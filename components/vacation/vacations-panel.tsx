@@ -3,7 +3,7 @@
 // [fork] Content of the "Urlaub" tab on /swaps: own vacations and, for the Verwaltung, open requests,
 // the Urlaubskalender and entering vacations. Mutations are deliberately not optimistic: the server
 // replans the duties and may refuse, so the UI waits for the response (buttons disabled while pending).
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertTriangle, CalendarPlus, Plus } from "lucide-react";
@@ -53,6 +53,8 @@ export function VacationsPanel() {
   // The board loads per calendar year; a window across the turn of the year needs the other year too.
   const otherYear = windowYears(calendarWindow(view, focus)).find((y) => y !== year);
   const otherBoard = useVacationBoard(otherYear ?? year, otherYear !== undefined && board.data?.isManager === true);
+  const calendarRef = useRef<HTMLElement>(null);
+  const [highlight, setHighlight] = useState<{ id: string } | null>(null);
   const [details, setDetails] = useState<{ id: string; open: boolean } | null>(null);
   const m = useVacationMutations();
   const [sheet, setSheet] = useState<SheetState | null>(null);
@@ -62,6 +64,12 @@ export function VacationsPanel() {
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const [reason, setReason] = useState<ReasonState | null>(null);
   const busy = Object.values(m).some((mutation) => mutation.isPending);
+  // The marked entry of a Vorschau fades after a few seconds.
+  useEffect(() => {
+    if (!highlight) return;
+    const timer = setTimeout(() => setHighlight(null), 3000);
+    return () => clearTimeout(timer);
+  }, [highlight]);
   const onError = (error: unknown) => toastVacationError(error, t);
   const done = (message: string, after?: () => void) => ({
     onSuccess: () => {
@@ -208,6 +216,12 @@ export function VacationsPanel() {
   // Calendar entries act like their card: an open request decides, everything else is a team entry.
   const detailsMode = (v: VacationView): VacationCardMode => (data?.requests.some((r) => r.id === v.id) ? "request" : "team");
   const detailsVacation = details && (data?.requests.find((v) => v.id === details.id) ?? team.find((v) => v.id === details.id));
+  const showInCalendar = (v: VacationView) => {
+    setView("weeks");
+    setFocus(v.startDate);
+    setHighlight({ id: v.id }); // a new object restarts the fade timer
+    calendarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -252,11 +266,13 @@ export function VacationsPanel() {
                 {data.requests.length === 0 ? (
                   <p className={emptyClass}>{t("vacation.emptyRequests")}</p>
                 ) : (
-                  cards(data.requests, "request")
+                  data.requests.map((v) => (
+                    <VacationCard key={v.id} vacation={v} mode="request" busy={busy} onAction={act(v)} onPreview={() => showInCalendar(v)} />
+                  ))
                 )}
               </section>
 
-              <section className="flex flex-col gap-2.5">
+              <section ref={calendarRef} className="flex scroll-mt-4 flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <SectionLabel className="mb-0">{t("vacation.calendar")}</SectionLabel>
                   <Button size="sm" variant="outline" onClick={() => openSheet("enter")}>
@@ -270,7 +286,7 @@ export function VacationsPanel() {
                   focus={focus}
                   people={data.people}
                   team={team}
-                  highlightId={null}
+                  highlightId={highlight?.id ?? null}
                   onOpen={(v) => setDetails({ id: v.id, open: true })}
                 />
                 {cards(editable, "team")}

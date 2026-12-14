@@ -2167,6 +2167,8 @@
     "timedRequest": "Richiedi recupero ore/permesso",
     "timedEnter": "Inserisci recupero ore/permesso",
     "timedEdit": "Modifica recupero ore/permesso",
+    "previewInCalendar": "Anteprima",
+    "previewInCalendarHint": "Mostra nel calendario ferie",
     "details": {
       "period": "Periodo",
       "kind": "Tipo",

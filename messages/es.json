@@ -2167,6 +2167,8 @@
     "timedRequest": "Solicitar compensación horaria/permiso",
     "timedEnter": "Registrar compensación horaria/permiso",
     "timedEdit": "Cambiar compensación horaria/permiso",
+    "previewInCalendar": "Vista previa",
+    "previewInCalendarHint": "Mostrar en el calendario de vacaciones",
     "details": {
       "period": "Periodo",
       "kind": "Tipo",

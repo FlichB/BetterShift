@@ -2167,6 +2167,8 @@
     "timedRequest": "Zeitausgleich/Dienstfreistellung beantragen",
     "timedEnter": "Zeitausgleich/Dienstfreistellung eintragen",
     "timedEdit": "Zeitausgleich/Dienstfreistellung ändern",
+    "previewInCalendar": "Vorschau",
+    "previewInCalendarHint": "Im Urlaubskalender zeigen",
     "details": {
       "period": "Zeitraum",
       "kind": "Art",
