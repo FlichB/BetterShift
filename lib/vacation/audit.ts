@@ -1,7 +1,7 @@
 // [fork] Typed audit metadata for Urlaub events. Passed as the generic of
 // logUserAction<T>()/logSystemEvent<T>() so lib/audit-log.ts's union stays untouched.
 import { logUserAction } from "@/lib/audit-log";
-import type { VacationNotificationKind } from "@/lib/vacation/types";
+import type { Assignment, VacationNotificationKind } from "@/lib/vacation/types";
 
 export interface VacationNotificationFailedMetadata {
   kind: VacationNotificationKind;
@@ -35,7 +35,8 @@ export type VacationAuditAction =
   | "vacation.change_requested"
   | "vacation.change_approved"
   | "vacation.change_rejected"
-  | "vacation.change_withdrawn";
+  | "vacation.change_withdrawn"
+  | "vacation.swap_requested";
 
 export interface VacationAuditMetadata {
   vacationId: string;
@@ -51,6 +52,10 @@ export interface VacationAuditMetadata {
   previousEndTime?: string | null;
   changeKind?: "change" | "cancel";
   note?: string | null;
+  /** [fork] SPEC 12.56: who took which overlapped duty (Ersatz and Rücktausch). */
+  assignments?: Assignment[];
+  /** [fork] SPEC 12.56: "Trotzdem genehmigen" was confirmed for already sent Outlook events. */
+  sentConfirmed?: boolean;
 }
 
 /**

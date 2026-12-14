@@ -114,6 +114,27 @@ export async function withdrawVacation(id: string, actorId: string, now: Date): 
   return reload(id);
 }
 
+/**
+ * [fork] SPEC 12.56: "Diensttausch anfordern" – the request stays pending and the person is asked to swap the
+ * overlapped duty first. The route writes the audit entry.
+ */
+export function requestSwap(id: string, actorId: string, now: Date): Vacation {
+  const v = loadVacation(id);
+  if (v.status !== "pending") fail("wrongStatus");
+  const span = wholeDays(v);
+  if (!span || overlapsOf(db, v.userId, span, today(now)).length === 0) fail("noOverlap");
+  db.transaction((tx) => {
+    const written = tx
+      .update(vacations)
+      .set({ swapRequestedAt: now, swapRequestedBy: actorId, swapResolvedNotifiedAt: null, updatedAt: now })
+      .where(and(eq(vacations.id, id), eq(vacations.status, "pending")))
+      .run();
+    ensureChanged(written);
+    enqueueVacation(tx, "vacation_swap_requested", id, actorId, now);
+  });
+  return reload(id);
+}
+
 export async function rejectVacation(id: string, actorId: string, note: string, now: Date): Promise<Vacation> {
   const v = loadVacation(id);
   if (v.status !== "pending") fail("wrongStatus");

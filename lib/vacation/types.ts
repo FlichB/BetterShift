@@ -14,7 +14,9 @@ export type VacationNotificationKind =
   | "vacation_change_rejected"
   | "vacation_entered"
   | "vacation_changed"
-  | "vacation_cancelled";
+  | "vacation_cancelled"
+  | "vacation_swap_requested"
+  | "vacation_swap_resolved";
 export type VacationErrorCode =
   | "notFound"
   | "forbidden"

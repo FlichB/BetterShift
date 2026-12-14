@@ -7,7 +7,7 @@ import { placeKey } from "@/lib/outlook/desired";
 import { VacationServiceError } from "@/lib/vacation/errors";
 import { previewAction } from "@/lib/vacation/replan";
 import { vacations } from "@/lib/vacation/schema";
-import { approveVacation, enterVacation, requestVacation } from "@/lib/vacation/service";
+import { approveVacation, enterVacation, requestSwap, requestVacation } from "@/lib/vacation/service";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 
 const SATURDAYS = ["2026-11-07", "2026-11-14", "2026-11-21", "2026-11-28", "2026-12-05", "2026-12-12", "2026-12-19", "2026-12-26"];
@@ -69,5 +69,19 @@ describe("vacation over an own duty", () => {
     const s = await seedDuties();
     const own = SATURDAYS.find((d) => s.holders(s.duty(d)).includes(s.m0))!;
     await expect(enterVacation(s.m0, range(own), s.team.ownerId, now)).rejects.toMatchObject({ code: "assignmentMissing" });
+  });
+});
+
+describe("Diensttausch anfordern", () => {
+  it("marks the request and keeps it pending; refuses without overlap", async () => {
+    const s = await seedDuties();
+    const own = SATURDAYS.find((d) => s.holders(s.duty(d)).includes(s.m0))!;
+    const v = await requestVacation(s.m0, range(own), now);
+    const updated = requestSwap(v.id, s.team.ownerId, now);
+    expect(updated.status).toBe("pending");
+    expect(updated.swapRequestedBy).toBe(s.team.ownerId);
+    const free = SATURDAYS.find((d) => !s.holders(s.duty(d)).includes(s.m0))!;
+    const w = await requestVacation(s.m0, range(free), now);
+    expect(() => requestSwap(w.id, s.team.ownerId, now)).toThrow("noOverlap");
   });
 });
