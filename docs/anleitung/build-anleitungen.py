@@ -443,7 +443,8 @@ def print_pdfs():
         pdf = src.with_suffix(".pdf")
         pdf.unlink(missing_ok=True)
         # a fresh profile per file: with a shared one Edge may hand off and return early
-        with tempfile.TemporaryDirectory() as profile:
+        # Edge may still hold a lock in its profile when it returns; leftovers stay in %TEMP%.
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
             subprocess.run(
                 [edge, "--headless=new", "--disable-gpu", f"--user-data-dir={profile}",
                  "--no-pdf-header-footer", f"--print-to-pdf={pdf}", src.as_uri()],
