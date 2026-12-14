@@ -1,6 +1,7 @@
 // [fork] Read-only overview of the Outlook sync state for support (run inside the container):
 //   docker exec -i bettershift node - < scripts/outlook-status.cjs
 // or, without the repo on the host, paste the file into `docker exec -i bettershift node -`.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- piped into `node -`, which runs CommonJS
 const Database = require("better-sqlite3");
 
 const file = (process.env.DATABASE_URL || "file:./data/sqlite.db").replace(/^file:/, "");

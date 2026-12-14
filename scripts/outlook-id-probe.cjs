@@ -1,5 +1,6 @@
 // [fork] Read-only probe: which spelling of a stored event id does Graph accept? Only GET requests.
 //   docker exec -i bettershift node - < scripts/outlook-id-probe.cjs
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- piped into `node -`, which runs CommonJS
 const Database = require("better-sqlite3");
 
 const env = (name) => (process.env[name] || "").trim();
