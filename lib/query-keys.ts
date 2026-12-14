@@ -73,6 +73,7 @@ export const queryKeys = {
     auditLogs: (filters?: object) => ["admin", "audit-logs", filters] as const,
     systemSettings: ["admin", "system-settings"] as const,
     announcements: ["admin", "announcements"] as const,
+    outlookCleanup: ["admin", "outlook-cleanup"] as const, // [fork] SPEC 12.55
     telemetryPayload: (profile: string) =>
       ["admin", "telemetry-payload", profile] as const,
   },

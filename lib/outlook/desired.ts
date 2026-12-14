@@ -50,8 +50,8 @@ export interface DesiredEvent {
   start: GraphDateTime;
   end: GraphDateTime;
   isAllDay: boolean;
-  showAs: "free" | "busy" | "oof"; // [fork] oof = Dienstfrei, Urlaub
-  reminder: boolean; // [fork] SPEC 12.52/12.53: false only for team events; not part of the fingerprint
+  showAs: "free" | "busy" | "oof"; // [fork] SPEC 12.54: every event is "free" now; the type keeps the Graph values
+  reminder: boolean; // [fork] SPEC 12.54: off for every event; only office@'s own copy, so not part of the fingerprint
   attendees: Attendee[];
   details: EventDetails;
 }
@@ -76,14 +76,14 @@ const plainCompare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // 
 function closureEvent(duty: DutyForSync): DesiredEvent {
   const details: EventDetails = { time: null, partners: [] };
   if (duty.isAllDay) {
-    return { subject: duty.title, start: at(duty.date, "00:00"), end: at(addDays(duty.date, 1), "00:00"), isAllDay: true, showAs: "busy", reminder: true, attendees: [], details };
+    return { subject: duty.title, start: at(duty.date, "00:00"), end: at(addDays(duty.date, 1), "00:00"), isAllDay: true, showAs: "free", reminder: false, attendees: [], details };
   }
   // Spec 12.3: an end at or before the start means the entry runs past midnight.
   const endDate = duty.endTime <= duty.startTime ? addDays(duty.date, 1) : duty.date;
-  return { subject: duty.title, start: at(duty.date, duty.startTime), end: at(endDate, duty.endTime), isAllDay: false, showAs: "busy", reminder: true, attendees: [], details };
+  return { subject: duty.title, start: at(duty.date, duty.startTime), end: at(endDate, duty.endTime), isAllDay: false, showAs: "free", reminder: false, attendees: [], details };
 }
 
-/** Spec 12.32: one all-day, free event per Platz with only its holder invited; a Schließeintrag stays one event. */
+/** Spec 12.32: one all-day, free event per Platz with its holder invited (the team is added by the sync, SPEC 12.54); a Schließeintrag stays one event. */
 export function desiredEvents(duty: DutyForSync): PlaceEvent[] {
   const base = { shiftId: duty.shiftId, rotationId: duty.rotationId, date: duty.date, startTime: duty.startTime };
   if (duty.kind === "closed") return [{ ...base, key: placeKey(duty.shiftId, null), userId: null, event: closureEvent(duty) }];
@@ -120,7 +120,7 @@ function holderEvent(duty: DutyForSync, holder: PlaceHolder, address: string): P
       end: at(addDays(duty.date, 1), "00:00"),
       isAllDay: true,
       showAs: "free",
-      reminder: true,
+      reminder: false,
       attendees: address ? [{ address, name: holder.name }] : [],
       details: { time, partners },
     },
@@ -140,7 +140,7 @@ export interface DayOffForSync {
 
 export const dayOffKey = (id: string, userId: string): string => `dayoff:${id}:${userId}`;
 
-/** One all-day out-of-office event per Dienstfrei with only the holder invited. */
+/** One all-day event per Dienstfrei with the holder invited (and the team, SPEC 12.54). */
 export function desiredDayOffEvent(d: DayOffForSync): PlaceEvent {
   const address = d.holder.email?.trim().toLowerCase() ?? "";
   return {
@@ -155,8 +155,8 @@ export function desiredDayOffEvent(d: DayOffForSync): PlaceEvent {
       start: at(d.date, "00:00"),
       end: at(addDays(d.date, 1), "00:00"),
       isAllDay: true,
-      showAs: "oof",
-      reminder: true,
+      showAs: "free", // [fork] SPEC 12.54: one event for holder and team, so one status for all
+      reminder: false,
       attendees: [{ address, name: d.holder.name }],
       details: { time: null, partners: [] },
     },
@@ -177,7 +177,7 @@ export interface VacationForSync {
 
 export const vacationKey = (id: string): string => `vacation:${id}`;
 
-/** One out-of-office event over the whole vacation (all-day, or timed on one day for an absence with a time of day), only the person invited. */
+/** One event over the whole vacation (all-day, or timed on one day for an absence with a time of day) with the person invited (and the team, SPEC 12.54). */
 export function desiredVacationEvent(v: VacationForSync): PlaceEvent {
   const address = v.holder.email?.trim().toLowerCase() ?? "";
   const timed = Boolean(v.startTime && v.endTime); // SPEC 12.46
@@ -195,8 +195,8 @@ export function desiredVacationEvent(v: VacationForSync): PlaceEvent {
       start: at(v.startDate, timed ? v.startTime! : "00:00"),
       end: timed ? at(v.startDate, v.endTime!) : at(addDays(v.endDate, 1), "00:00"),
       isAllDay: !timed,
-      showAs: "oof",
-      reminder: true,
+      showAs: "free", // [fork] SPEC 12.54: one event for holder and team, so one status for all
+      reminder: false,
       attendees: [{ address, name: v.holder.name }],
       // details.time is labelled "Dienstzeit" in the body; an absence is no duty, so the time stays in start/end only.
       details: { time: null, partners: [] },
@@ -204,77 +204,35 @@ export function desiredVacationEvent(v: VacationForSync): PlaceEvent {
   };
 }
 
-/** [fork] SPEC 12.52: key of the team's event of a vacation, beside the person's own `vacation:<id>`. */
-export const vacationTeamKey = (id: string): string => `vacation-team:${id}`;
-
 /**
- * [fork] SPEC 12.52: the team's event of an approved vacation or timed absence – same span and "begun" rule as the
- * person's own event, but free, without reminder, titled "{Nickname} frei" and with the colleagues invited.
- * Attendees are sorted so the fingerprint does not depend on the order they were collected in.
+ * [fork] SPEC 12.53 legacy: keys of the former team copies (`duty-team:`, `dayoff-team:`, `closed-team:`, `vacation-team:`).
+ * SPEC 12.54 dropped the copies; the sync only still cancels existing rows of them once, with the team text.
  */
-export function desiredVacationTeamEvent(v: VacationForSync, attendees: Attendee[], title: string): PlaceEvent {
-  const copy = teamCopy(desiredVacationEvent(v), vacationTeamKey(v.id), attendees);
-  return { ...copy, event: { ...copy.event, subject: title } };
-}
-
-// [fork] SPEC 12.53: keys of the team's copies, beside the holder's own events.
-export const dutyTeamKey = (shiftId: string, userId: string): string => `duty-team:${shiftId}:${userId}`;
-export const dayOffTeamKey = (id: string, userId: string): string => `dayoff-team:${id}:${userId}`;
-export const closedTeamKey = (shiftId: string): string => `closed-team:${shiftId}`;
 const TEAM_KEY = /^(duty|dayoff|closed|vacation)-team:/;
 export const isTeamKey = (key: string): boolean => TEAM_KEY.test(key);
 
-/** The team copy's key for a holder event's key (Platz `s:u`, Schließeintrag `s`, Dienstfrei `dayoff:d:u`). */
-export function teamKeyOf(ownKey: string): string {
-  if (ownKey.startsWith("dayoff:")) return `dayoff-team:${ownKey.slice("dayoff:".length)}`;
-  return ownKey.includes(":") ? `duty-team:${ownKey}` : `closed-team:${ownKey}`;
-}
-
-/** [fork] SPEC 12.52/12.53: the team's copy of an office@ event – same span and "begun" rule, free, no reminder. */
-export function teamCopy(place: PlaceEvent, key: string, attendees: Attendee[]): PlaceEvent {
-  return {
-    ...place,
-    key,
-    event: { ...place.event, showAs: "free", reminder: false, attendees: [...attendees].sort((a, b) => plainCompare(a.address, b.address)) },
-  };
-}
-
-/** calendarId → userId → invitee: who may get team events of a calendar (SPEC 12.52/12.53). */
+/** calendarId → userId → invitee: who may get the team's invitations of a calendar (SPEC 12.52–12.54). */
 export type TeamAudience = Map<string, Map<string, Attendee>>;
 
 /**
- * [fork] SPEC 12.53: the team's copies of the duties (one per holder), Schließtage and Dienstfreie of rotations whose
- * calendar is in `calendarOf` (rotationId → calendarId); the holder of an entry is never invited to its copy.
+ * [fork] SPEC 12.54: the team's invitees of one event – everyone of the given calendars' audience except the holder
+ * (by account and by address), one invitation per mailbox, sorted so the fingerprint does not depend on the order.
  */
-export function buildRotationTeamEvents(duties: DutyForSync[], dayOffs: PlaceEvent[], calendarOf: Map<string, string>, audience: TeamAudience): PlaceEvent[] {
-  const others = (rotationId: string | null, holderId: string | null): Attendee[] => {
-    const calendarId = rotationId ? calendarOf.get(rotationId) : undefined;
-    const people = calendarId ? audience.get(calendarId) : undefined;
-    if (!people) return [];
-    const byAddress = new Map<string, Attendee>(); // one invitation per mailbox
-    for (const [userId, attendee] of people) if (userId !== holderId) byAddress.set(attendee.address, attendee);
-    return [...byAddress.values()];
-  };
-  const result: PlaceEvent[] = [];
-  for (const duty of duties) {
-    if (duty.kind === "closed") {
-      const attendees = others(duty.rotationId, null);
-      if (attendees.length > 0) result.push(teamCopy(desiredEvents(duty)[0], closedTeamKey(duty.shiftId), attendees));
-      continue;
-    }
-    const seen = new Set<string>();
-    for (const holder of duty.holders) {
-      if (seen.has(holder.userId)) continue;
-      seen.add(holder.userId);
-      const attendees = others(duty.rotationId, holder.userId);
-      if (attendees.length > 0) result.push(teamCopy(holderEvent(duty, holder, ""), dutyTeamKey(duty.shiftId, holder.userId), attendees));
+export function teamInvitees(place: PlaceEvent, calendarIds: string[], audience: TeamAudience): Attendee[] {
+  const own = new Set(place.event.attendees.map((a) => a.address));
+  const byAddress = new Map<string, Attendee>();
+  for (const calendarId of calendarIds) {
+    for (const [userId, attendee] of audience.get(calendarId) ?? []) {
+      if (userId !== place.userId && !own.has(attendee.address)) byAddress.set(attendee.address, attendee);
     }
   }
-  for (const own of dayOffs) {
-    const attendees = others(own.rotationId, own.userId);
-    if (attendees.length > 0) result.push(teamCopy(own, teamKeyOf(own.key), attendees));
-  }
-  return result;
+  return [...byAddress.values()].sort((a, b) => plainCompare(a.address, b.address));
+}
+
+/** [fork] SPEC 12.54: one event per entry for everybody – the holder first, then the team. */
+export function withTeam(place: PlaceEvent, team: Attendee[]): PlaceEvent {
+  if (team.length === 0) return place;
+  return { ...place, event: { ...place.event, attendees: [...place.event.attendees, ...team] } };
 }
 
 /** Covers what Outlook shows; the invitee's own name is left out so renaming them does not re-send the invitation. */

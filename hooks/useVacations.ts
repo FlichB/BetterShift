@@ -1,7 +1,7 @@
 "use client";
 
 // [fork] Urlaub: board query and mutations (SPEC 12.43). Mutations invalidate everything a replan touches.
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request, type SwapApiError } from "@/hooks/useSwaps";
 import { dayOffQueryKeys } from "@/lib/dayoff/query-keys";
 import { queryKeys } from "@/lib/query-keys";
@@ -22,6 +22,8 @@ export function useVacationBoard(year: number, enabled = true) {
     queryKey: vacationQueryKeys.board(year),
     queryFn: () => request<VacationBoard>(`/api/vacations?year=${year}`),
     enabled,
+    // Navigating the Urlaubskalender across a year keeps the page instead of flashing "loading".
+    placeholderData: keepPreviousData,
   });
 }
 

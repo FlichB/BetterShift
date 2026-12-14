@@ -3,7 +3,7 @@
 // [fork] One Urlaub on the /swaps "Urlaub" tab, with the actions its mode and status allow.
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CalendarClock, Check, Pencil, Undo2, X } from "lucide-react";
+import { CalendarClock, Check, Eye, Pencil, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/form-kit";
 import { SwapApiError } from "@/hooks/useSwaps";
@@ -100,21 +100,52 @@ export function vacationActions(vacation: VacationView, mode: VacationCardMode, 
   }
 }
 
-export function VacationCard({
+/** SPEC 12.46: a timed absence is a Zeitausgleich/Dienstfreistellung, a whole-day entry an Urlaub. */
+export function vacationKindLabel(t: T, vacation: Pick<VacationView, "startTime">): string {
+  return vacation.startTime ? t("vacation.kindName.timed") : t("vacation.kindName.full");
+}
+
+export function VacationStatusPill({ status }: { status: VacationStatus }) {
+  const fmt = useVacationFormat();
+  return <Pill tone={STATUS_TONE[status]}>{fmt.statusLabel(status)}</Pill>;
+}
+
+/** The pending change or cancellation request of an approved vacation. */
+export function PendingChangeNote({ vacation }: { vacation: VacationView }) {
+  const t = useTranslations();
+  const fmt = useVacationFormat();
+  const change = vacation.pendingChange;
+  if (!change) return null;
+  return (
+    <div className="flex flex-col gap-1 rounded-[9px] bg-surface-panel px-3 py-2 text-[13px]">
+      <div className="flex items-center gap-2 font-medium text-fg-strong">
+        <CalendarClock className="size-3.5 shrink-0 text-fg-tertiary" aria-hidden="true" />
+        {change.kind === "change" && change.startDate && change.endDate
+          ? t("vacation.pendingChange.change", { range: fmt.formatSpan({ startDate: change.startDate, endDate: change.endDate, startTime: change.startTime, endTime: change.endTime }) })
+          : t("vacation.pendingChange.cancel")}
+      </div>
+      {change.note && <p className="italic text-fg-secondary">„{change.note}“</p>}
+    </div>
+  );
+}
+
+/** The buttons for the actions a vacation offers in the given mode; shared by the card and the details dialog. */
+export function VacationActionButtons({
   vacation,
   mode,
   busy,
   onAction,
+  onPreview,
 }: {
   vacation: VacationView;
   mode: VacationCardMode;
   busy: boolean;
   onAction: (action: VacationCardAction) => void;
+  /** Shows the entry in the Urlaubskalender (list of open requests only). */
+  onPreview?: () => void;
 }) {
   const t = useTranslations();
-  const fmt = useVacationFormat();
   const actions = vacationActions(vacation, mode, todayLocal());
-  const change = vacation.pendingChange;
   const has = (a: VacationCardAction) => actions.includes(a);
   const button = (action: VacationCardAction, label: string, icon: React.ReactNode, primary = false) =>
     has(action) && (
@@ -123,21 +154,58 @@ export function VacationCard({
         {label}
       </Button>
     );
+  if (actions.length === 0 && !onPreview) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {button("approve", t("vacation.actions.approve"), <Check className="size-4" />, true)}
+      {button("reject", t("vacation.actions.reject"), <X className="size-4" />)}
+      {button("approveChange", t("vacation.actions.approveChange"), <Check className="size-4" />, true)}
+      {button("rejectChange", t("vacation.actions.rejectChange"), <X className="size-4" />)}
+      {button("withdraw", t("vacation.actions.withdraw"), <Undo2 className="size-4" />)}
+      {button("withdrawChange", t("vacation.actions.withdrawChange"), <Undo2 className="size-4" />)}
+      {button("requestChange", t("vacation.actions.requestChange"), <Pencil className="size-4" />)}
+      {button("requestCancel", t("vacation.actions.requestCancel"), <X className="size-4" />)}
+      {button("edit", vacation.startTime ? t("vacation.timedEdit") : t("vacation.actions.edit"), <Pencil className="size-4" />)}
+      {button("cancel", t("vacation.actions.cancel"), <X className="size-4" />)}
+      {onPreview && (
+        <Button size="sm" variant="ghost" title={t("vacation.previewInCalendarHint")} onClick={onPreview}>
+          <Eye className="size-4" />
+          {t("vacation.previewInCalendar")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function VacationCard({
+  vacation,
+  mode,
+  busy,
+  onAction,
+  onPreview,
+}: {
+  vacation: VacationView;
+  mode: VacationCardMode;
+  busy: boolean;
+  onAction: (action: VacationCardAction) => void;
+  onPreview?: () => void;
+}) {
+  const t = useTranslations();
+  const fmt = useVacationFormat();
+  const subline = [
+    mode !== "mine" ? personLabel(vacation.user) : null,
+    vacation.startTime ? vacationKindLabel(t, vacation) : null,
+    vacation.direct ? t("vacation.direct") : null,
+  ].filter(Boolean);
 
   return (
     <article className="flex flex-col gap-2.5 rounded-[11px] border border-line bg-surface-card px-3.5 py-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[15px] font-semibold text-fg-strong">{fmt.formatSpan(vacation)}</div>
-          {(mode !== "mine" || vacation.direct) && (
-            <div className="truncate text-[13px] text-fg-secondary">
-              {mode !== "mine" && personLabel(vacation.user)}
-              {mode !== "mine" && vacation.direct && " · "}
-              {vacation.direct && t("vacation.direct")}
-            </div>
-          )}
+          {subline.length > 0 && <div className="truncate text-[13px] text-fg-secondary">{subline.join(" · ")}</div>}
         </div>
-        <Pill tone={STATUS_TONE[vacation.status]}>{fmt.statusLabel(vacation.status)}</Pill>
+        <VacationStatusPill status={vacation.status} />
       </div>
 
       {vacation.note && <p className="text-[13px] italic text-fg-secondary">„{vacation.note}“</p>}
@@ -147,32 +215,9 @@ export function VacationCard({
         </p>
       )}
 
-      {change && (
-        <div className="flex flex-col gap-1 rounded-[9px] bg-surface-panel px-3 py-2 text-[13px]">
-          <div className="flex items-center gap-2 font-medium text-fg-strong">
-            <CalendarClock className="size-3.5 shrink-0 text-fg-tertiary" aria-hidden="true" />
-            {change.kind === "change" && change.startDate && change.endDate
-              ? t("vacation.pendingChange.change", { range: fmt.formatSpan({ startDate: change.startDate, endDate: change.endDate, startTime: change.startTime, endTime: change.endTime }) })
-              : t("vacation.pendingChange.cancel")}
-          </div>
-          {change.note && <p className="italic text-fg-secondary">„{change.note}“</p>}
-        </div>
-      )}
+      <PendingChangeNote vacation={vacation} />
 
-      {actions.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {button("approve", t("vacation.actions.approve"), <Check className="size-4" />, true)}
-          {button("reject", t("vacation.actions.reject"), <X className="size-4" />)}
-          {button("approveChange", t("vacation.actions.approveChange"), <Check className="size-4" />, true)}
-          {button("rejectChange", t("vacation.actions.rejectChange"), <X className="size-4" />)}
-          {button("withdraw", t("vacation.actions.withdraw"), <Undo2 className="size-4" />)}
-          {button("withdrawChange", t("vacation.actions.withdrawChange"), <Undo2 className="size-4" />)}
-          {button("requestChange", t("vacation.actions.requestChange"), <Pencil className="size-4" />)}
-          {button("requestCancel", t("vacation.actions.requestCancel"), <X className="size-4" />)}
-          {button("edit", t("vacation.actions.edit"), <Pencil className="size-4" />)}
-          {button("cancel", t("vacation.actions.cancel"), <X className="size-4" />)}
-        </div>
-      )}
+      <VacationActionButtons vacation={vacation} mode={mode} busy={busy} onAction={onAction} onPreview={onPreview} />
     </article>
   );
 }

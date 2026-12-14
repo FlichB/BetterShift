@@ -1,4 +1,4 @@
-// [fork] SPEC 12.53: what switching the team switch on would send.
+// [fork] SPEC 12.53/12.54: what switching the team switch on would send.
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
@@ -8,7 +8,7 @@ import { isVacationTeamOutlookOn } from "@/lib/vacation/calendars";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 
 describe("teamPreview", () => {
-  it("counts the team copies and their distinct invitees with the switch still off", async () => {
+  it("counts the events the team would be added to and the distinct team invitees with the switch still off", async () => {
     const s = await seedDuties();
     db.update(rotations).set({ outlookEnabled: true }).where(eq(rotations.id, s.rotation.id)).run();
     const preview = teamPreview(s.team.calendarId, now);

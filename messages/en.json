@@ -776,6 +776,43 @@
         "lastName": "Last name is missing or too long (max. 50 characters).",
         "nickname": "Nickname is too long (max. 30 characters)."
       }
+    },
+    "outlookMenu": "Outlook",
+    "outlook": {
+      "title": "Outlook",
+      "description": "The office@ calendar BetterShift puts its events in.",
+      "notConfigured": "Microsoft 365 is not set up on this server (see docs/OUTLOOK_SETUP.md).",
+      "loadFailed": "The Outlook status could not be loaded.",
+      "dryRun": "Dry run",
+      "dryRunHint": "Dry run: Graph calls are only written to the server log. Only events this server process created since it started are found.",
+      "cleanup": {
+        "title": "Reconcile office@",
+        "description": "Reads all future events in the office@ calendar and looks for those BetterShift created but that no longer have an entry in BetterShift – e.g. old duties after a rotation was replanned, or duplicates. You see them first and then decide. Events not created by BetterShift are never touched.",
+        "scan": "Reconcile office@",
+        "scanning": "Reading office@ …",
+        "none": "No events without an entry found ({scanned, plural, one {# event} other {# events}} checked).",
+        "found": "{count, plural, one {# BetterShift event} other {# BetterShift events}} without an entry in BetterShift ({scanned, plural, one {# event} other {# events}} checked)",
+        "pendingSync": "The regular sync sends {count, plural, one {# more cancellation} other {# more cancellations}} anyway.",
+        "date": "Date",
+        "subject": "Title",
+        "attendees": "Attendees",
+        "noAttendees": "none – will be deleted",
+        "cancelAll": "{count, plural, one {Cancel # event} other {Cancel # events}}",
+        "confirmTitle": "Cancel events in office@?",
+        "confirmDescription": "{count, plural, one {# event is} other {# events are}} cancelled in the office@ calendar. Every attendee receives a cancellation ({attendees, plural, one {# cancellation} other {# cancellations}} in total); events without attendees are deleted. The cancellations go out gradually with the regular sync, at most 30 per minute.",
+        "confirm": "Cancel events",
+        "started": "Cancellations started",
+        "running": "Cancelling: {done} of {total} done, {pending} left",
+        "finished": "Last reconcile {date}: {cancelled} cancelled, {skipped} skipped, {failed} failed",
+        "errors": {
+          "rateLimited": "Too many attempts – please try again later.",
+          "outlookAuth": "Microsoft 365 rejected the sign-in. Please check the credentials.",
+          "outlookThrottled": "office@ is busy right now – please try again in a few minutes.",
+          "cleanupRunning": "The cancellations of an earlier reconcile are still running.",
+          "nothingToCancel": "None of these events is without an entry any more.",
+          "generic": "That didn't work. Please try again."
+        }
+      }
     }
   },
   "appearance": {
@@ -1115,7 +1152,8 @@
   "adminShell": {
     "logsShort": "Logs",
     "announcementsShort": "Announcements",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "outlookShort": "Outlook"
   },
   "adminDashboard": {
     "title": "Overview",
@@ -1244,7 +1282,9 @@
       "vacationChangeRequested": "Change to vacation {from}–{to} requested",
       "vacationChangeApproved": "Change to vacation {from}–{to} approved",
       "vacationChangeRejected": "Change to vacation {from}–{to} rejected",
-      "vacationChangeWithdrawn": "Change to vacation {from}–{to} withdrawn"
+      "vacationChangeWithdrawn": "Change to vacation {from}–{to} withdrawn",
+      "outlookCleanupStarted": "Reconcile office@ started: {count, plural, one {# event} other {# events}} to cancel",
+      "outlookCleanupFinished": "Reconcile office@ finished: {cancelled} cancelled, {skipped} skipped, {failed} failed"
     }
   },
   "adminUsers": {
@@ -2016,6 +2056,15 @@
         "vacationEntered": "Vacation entered",
         "vacationChanged": "Vacation changed",
         "vacationCancelled": "Vacation cancelled",
+        "vacationRequestedTimed": "New request for time off in lieu/leave of absence",
+        "vacationChangeRequestedTimed": "Change to time off in lieu/leave of absence requested",
+        "vacationApprovedTimed": "Time off in lieu/leave of absence approved",
+        "vacationRejectedTimed": "Time off in lieu/leave of absence rejected",
+        "vacationChangeApprovedTimed": "Change to time off in lieu/leave of absence approved",
+        "vacationChangeRejectedTimed": "Change to time off in lieu/leave of absence rejected",
+        "vacationEnteredTimed": "Time off in lieu/leave of absence entered",
+        "vacationChangedTimed": "Time off in lieu/leave of absence changed",
+        "vacationCancelledTimed": "Time off in lieu/leave of absence cancelled",
         "autoExtendFailed": "Rotation \"{rotation}\" was not extended automatically",
         "autoExtendHolidaysMissing": "Holidays {year} missing: rotation \"{rotation}\""
       },
@@ -2045,15 +2094,15 @@
         "vacationEntered": "Vacation from {from} to {to} was entered for you. Your duties in that period were reassigned.",
         "vacationChanged": "Your vacation was changed: now {from} to {to} (before {previous}).",
         "vacationCancelled": "Your vacation from {from} to {to} was cancelled.",
-        "vacationRequestedTimed": "{holder} requests vacation on {from}.",
-        "vacationChangeRequestedTimed": "{holder} wants to change or cancel the vacation on {from}.",
-        "vacationApprovedTimed": "Your vacation on {from} is approved.",
-        "vacationRejectedTimed": "Your vacation request on {from} was declined.",
-        "vacationChangeApprovedTimed": "Your change is approved: vacation now on {from} (before {previous}).",
-        "vacationChangeRejectedTimed": "Your change to the vacation on {from} was declined.",
-        "vacationEnteredTimed": "Vacation on {from} was entered for you.",
-        "vacationChangedTimed": "Your vacation was changed: now on {from} (before {previous}).",
-        "vacationCancelledTimed": "Your vacation on {from} was cancelled.",
+        "vacationRequestedTimed": "{holder} requests time off in lieu/leave of absence on {from}.",
+        "vacationChangeRequestedTimed": "{holder} wants to change or cancel the time off in lieu/leave of absence on {from}.",
+        "vacationApprovedTimed": "Your time off in lieu/leave of absence on {from} is approved.",
+        "vacationRejectedTimed": "Your request for time off in lieu/leave of absence on {from} was rejected.",
+        "vacationChangeApprovedTimed": "Your change is approved: time off in lieu/leave of absence now on {from} (previously {previous}).",
+        "vacationChangeRejectedTimed": "Your change to the time off in lieu/leave of absence on {from} was rejected.",
+        "vacationEnteredTimed": "Time off in lieu/leave of absence on {from} was entered for you.",
+        "vacationChangedTimed": "Your time off in lieu/leave of absence was changed: now on {from} (previously {previous}).",
+        "vacationCancelledTimed": "Your time off in lieu/leave of absence on {from} was cancelled.",
         "autoExtendFailed": "The rotation \"{rotation}\" in the calendar \"{calendar}\" could not be extended automatically. Reason:",
         "autoExtendHolidaysMissing": "The holiday calendar of the rotation \"{rotation}\" in the calendar \"{calendar}\" has no entries for {year}. The rotation was extended anyway; holidays in {year} are not closed in it."
       },
@@ -2084,7 +2133,8 @@
     "vacationCancelComment": "This event is cancelled – the vacation was changed or cancelled, or you no longer receive these vacation events.",
     "teamCancelComment": "This event is cancelled – the entry was changed, swapped or removed, or you no longer receive the team's events.",
     "horizonCancelComment": "You will be invited to this appointment again automatically once it is less than {months, plural, one {# month} other {# months}} away. Until then you will find it in the BetterShift calendar and in your calendar feed.",
-    "teamHorizonCancelComment": "This event will be sent again automatically once it is less than {months, plural, one {# month} other {# months}} away."
+    "teamHorizonCancelComment": "This event will be sent again automatically once it is less than {months, plural, one {# month} other {# months}} away.",
+    "cleanupCancelComment": "This event is cancelled – the entry no longer exists in BetterShift. You find your current events in BetterShift."
   },
   "personalFeed": {
     "calendarName": "My duties",
@@ -2150,7 +2200,53 @@
     "reason": "Reason",
     "emptyMine": "No vacation yet.",
     "emptyRequests": "No open requests.",
-    "emptyCalendar": "No vacation this year.",
+    "emptyCalendar": "No vacation in this period.",
+    "kindName": {
+      "full": "Vacation",
+      "timed": "Time off in lieu/leave of absence"
+    },
+    "timedRequest": "Request time off in lieu/leave of absence",
+    "timedEnter": "Enter time off in lieu/leave of absence",
+    "timedEdit": "Change time off in lieu/leave of absence",
+    "previewInCalendar": "Preview",
+    "previewInCalendarHint": "Show in the vacation calendar",
+    "details": {
+      "period": "Period",
+      "kind": "Type",
+      "status": "Status"
+    },
+    "view": {
+      "label": "View",
+      "year": "Year",
+      "weeks": "5 weeks",
+      "week": "Week"
+    },
+    "nav": {
+      "today": "Today",
+      "weekNumber": "Wk {week}",
+      "slider": {
+        "year": "Start month",
+        "weeks": "Calendar week",
+        "week": "Start day"
+      },
+      "prev": {
+        "year": "One month back",
+        "weeks": "One week back",
+        "week": "One day back"
+      },
+      "next": {
+        "year": "One month forward",
+        "weeks": "One week forward",
+        "week": "One day forward"
+      }
+    },
+    "doneTimed": {
+      "requested": "Time off in lieu/leave of absence requested.",
+      "approved": "Time off in lieu/leave of absence approved.",
+      "entered": "Time off in lieu/leave of absence entered.",
+      "changed": "Time off in lieu/leave of absence changed.",
+      "cancelled": "Time off in lieu/leave of absence cancelled."
+    },
     "loadFailed": "Could not load the vacations.",
     "rejectHint": "Please give {name} a reason for declining.",
     "requestCancelHint": "The management decides on the cancellation.",

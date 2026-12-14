@@ -776,6 +776,43 @@
         "lastName": "Příjmení chybí nebo je příliš dlouhé (max. 50 znaků).",
         "nickname": "Přezdívka je příliš dlouhá (max. 30 znaků)."
       }
+    },
+    "outlookMenu": "Outlook",
+    "outlook": {
+      "title": "Outlook",
+      "description": "Kalendář office@, do kterého BetterShift zapisuje události.",
+      "notConfigured": "Microsoft 365 není na tomto serveru nastaven (viz docs/OUTLOOK_SETUP.md).",
+      "loadFailed": "Stav Outlooku se nepodařilo načíst.",
+      "dryRun": "Zkušební režim",
+      "dryRunHint": "Zkušební režim: volání Graph se jen zapisují do logu serveru. Najdou se jen události, které tento proces vytvořil od svého spuštění.",
+      "cleanup": {
+        "title": "Sladit office@",
+        "description": "Načte všechny budoucí události v kalendáři office@ a hledá ty, které vytvořil BetterShift, ale ke kterým už v BetterShift neexistuje záznam – např. staré služby po přeplánování rotace nebo duplikáty. Nejdřív je uvidíš a pak rozhodneš. Události, které nepocházejí z BetterShift, se nikdy nemění.",
+        "scan": "Sladit office@",
+        "scanning": "Načítá se office@ …",
+        "none": "Nenalezeny žádné události bez záznamu (zkontrolováno: {scanned}).",
+        "found": "Události BetterShift bez záznamu v BetterShift: {count} (zkontrolováno: {scanned})",
+        "pendingSync": "Další zrušení, která běžná synchronizace odešle tak jako tak: {count}.",
+        "date": "Datum",
+        "subject": "Název",
+        "attendees": "Účastníci",
+        "noAttendees": "žádní – bude smazáno",
+        "cancelAll": "Zrušit události ({count})",
+        "confirmTitle": "Zrušit události v office@?",
+        "confirmDescription": "V kalendáři office@ se zruší události: {count}. Každý účastník obdrží zrušení (celkem {attendees}); události bez účastníků se smažou. Zrušení odcházejí postupně s běžnou synchronizací, nejvýše 30 za minutu.",
+        "confirm": "Zrušit události",
+        "started": "Rušení spuštěno",
+        "running": "Probíhá rušení: hotovo {done} z {total}, zbývá {pending}",
+        "finished": "Poslední sladění {date}: zrušeno {cancelled}, přeskočeno {skipped}, chyb {failed}",
+        "errors": {
+          "rateLimited": "Příliš mnoho pokusů – zkus to prosím později.",
+          "outlookAuth": "Microsoft 365 odmítl přihlášení. Zkontroluj přístupové údaje.",
+          "outlookThrottled": "office@ je právě vytížený – zkus to prosím za pár minut.",
+          "cleanupRunning": "Rušení z dřívějšího sladění ještě probíhá.",
+          "nothingToCancel": "Žádná z těchto událostí už není bez záznamu.",
+          "generic": "Nepodařilo se. Zkus to prosím znovu."
+        }
+      }
     }
   },
   "appearance": {
@@ -1115,7 +1152,8 @@
   "adminShell": {
     "logsShort": "Logy",
     "announcementsShort": "Oznámení",
-    "breadcrumb": "Drobečková navigace"
+    "breadcrumb": "Drobečková navigace",
+    "outlookShort": "Outlook"
   },
   "adminDashboard": {
     "title": "Přehled",
@@ -1244,7 +1282,9 @@
       "vacationChangeRequested": "Změna dovolené {from}–{to} požádána",
       "vacationChangeApproved": "Změna dovolené {from}–{to} schválena",
       "vacationChangeRejected": "Změna dovolené {from}–{to} zamítnuta",
-      "vacationChangeWithdrawn": "Změna dovolené {from}–{to} stažena"
+      "vacationChangeWithdrawn": "Změna dovolené {from}–{to} stažena",
+      "outlookCleanupStarted": "Sladění office@ spuštěno: ke zrušení {count}",
+      "outlookCleanupFinished": "Sladění office@ dokončeno: zrušeno {cancelled}, přeskočeno {skipped}, chyb {failed}"
     }
   },
   "adminUsers": {
@@ -2016,6 +2056,15 @@
         "vacationEntered": "Dovolená zapsána",
         "vacationChanged": "Dovolená změněna",
         "vacationCancelled": "Dovolená zrušena",
+        "vacationRequestedTimed": "Nová žádost o náhradní volno/uvolnění ze služby",
+        "vacationChangeRequestedTimed": "Požádáno o změnu náhradního volna/uvolnění ze služby",
+        "vacationApprovedTimed": "Náhradní volno/uvolnění ze služby schváleno",
+        "vacationRejectedTimed": "Náhradní volno/uvolnění ze služby zamítnuto",
+        "vacationChangeApprovedTimed": "Změna náhradního volna/uvolnění ze služby schválena",
+        "vacationChangeRejectedTimed": "Změna náhradního volna/uvolnění ze služby zamítnuta",
+        "vacationEnteredTimed": "Náhradní volno/uvolnění ze služby zapsáno",
+        "vacationChangedTimed": "Náhradní volno/uvolnění ze služby změněno",
+        "vacationCancelledTimed": "Náhradní volno/uvolnění ze služby zrušeno",
         "autoExtendFailed": "Rotace „{rotation}“ nebyla automaticky prodloužena",
         "autoExtendHolidaysMissing": "Chybí svátky {year}: rotace „{rotation}“"
       },
@@ -2045,15 +2094,15 @@
         "vacationEntered": "Byla pro tebe zapsána dovolená od {from} do {to}. Tvé služby v tomto období byly přerozděleny.",
         "vacationChanged": "Tvoje dovolená byla změněna: nyní od {from} do {to} (dříve {previous}).",
         "vacationCancelled": "Tvoje dovolená od {from} do {to} byla zrušena.",
-        "vacationRequestedTimed": "{holder} žádá o dovolenou dne {from}.",
-        "vacationChangeRequestedTimed": "{holder} chce změnit nebo zrušit dovolenou dne {from}.",
-        "vacationApprovedTimed": "Tvoje dovolená dne {from} je schválena.",
-        "vacationRejectedTimed": "Tvoje žádost o dovolenou dne {from} byla zamítnuta.",
-        "vacationChangeApprovedTimed": "Tvoje změna je schválena: dovolená nyní dne {from} (dříve {previous}).",
-        "vacationChangeRejectedTimed": "Tvoje změna dovolené dne {from} byla zamítnuta.",
-        "vacationEnteredTimed": "Byla pro tebe zapsána dovolená dne {from}.",
-        "vacationChangedTimed": "Tvoje dovolená byla změněna: nyní dne {from} (dříve {previous}).",
-        "vacationCancelledTimed": "Tvoje dovolená dne {from} byla zrušena.",
+        "vacationRequestedTimed": "{holder} žádá o náhradní volno/uvolnění ze služby dne {from}.",
+        "vacationChangeRequestedTimed": "{holder} chce změnit nebo zrušit náhradní volno/uvolnění ze služby dne {from}.",
+        "vacationApprovedTimed": "Tvoje náhradní volno/uvolnění ze služby dne {from} je schváleno.",
+        "vacationRejectedTimed": "Tvoje žádost o náhradní volno/uvolnění ze služby dne {from} byla zamítnuta.",
+        "vacationChangeApprovedTimed": "Tvoje změna je schválena: náhradní volno/uvolnění ze služby nyní dne {from} (dříve {previous}).",
+        "vacationChangeRejectedTimed": "Tvoje změna náhradního volna/uvolnění ze služby dne {from} byla zamítnuta.",
+        "vacationEnteredTimed": "Bylo ti zapsáno náhradní volno/uvolnění ze služby dne {from}.",
+        "vacationChangedTimed": "Tvoje náhradní volno/uvolnění ze služby bylo změněno: nyní dne {from} (dříve {previous}).",
+        "vacationCancelledTimed": "Tvoje náhradní volno/uvolnění ze služby dne {from} bylo zrušeno.",
         "autoExtendFailed": "Rotaci „{rotation}“ v kalendáři „{calendar}“ se nepodařilo automaticky prodloužit. Důvod:",
         "autoExtendHolidaysMissing": "Kalendář svátků rotace „{rotation}“ v kalendáři „{calendar}“ nemá pro rok {year} žádné záznamy. Rotace byla přesto prodloužena; svátky roku {year} v ní nejsou zavřené."
       },
@@ -2084,7 +2133,8 @@
     "vacationCancelComment": "Tato událost odpadá – dovolená byla změněna nebo zrušena, nebo už tyto události dovolené nedostáváš.",
     "teamCancelComment": "Tato událost odpadá – záznam byl změněn, vyměněn nebo zrušen, nebo už nedostáváš události týmu.",
     "horizonCancelComment": "Tento termín ti bude automaticky znovu zaslán, jakmile bude vzdálen méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}. Do té doby ho najdeš v kalendáři BetterShift a v kalendářovém feedu.",
-    "teamHorizonCancelComment": "Tato událost bude automaticky znovu zaslána, jakmile bude vzdálena méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}."
+    "teamHorizonCancelComment": "Tato událost bude automaticky znovu zaslána, jakmile bude vzdálena méně než {months, plural, one {# měsíc} few {# měsíce} many {# měsíce} other {# měsíců}}.",
+    "cleanupCancelComment": "Tato událost se ruší – záznam už v BetterShift neexistuje. Své aktuální události najdeš v BetterShift."
   },
   "personalFeed": {
     "calendarName": "Moje služby",
@@ -2150,7 +2200,53 @@
     "reason": "Důvod",
     "emptyMine": "Zatím žádná dovolená.",
     "emptyRequests": "Žádné otevřené žádosti.",
-    "emptyCalendar": "Letos žádná dovolená.",
+    "emptyCalendar": "V tomto období žádná dovolená.",
+    "kindName": {
+      "full": "Dovolená",
+      "timed": "Náhradní volno/uvolnění ze služby"
+    },
+    "timedRequest": "Požádat o náhradní volno/uvolnění ze služby",
+    "timedEnter": "Zapsat náhradní volno/uvolnění ze služby",
+    "timedEdit": "Změnit náhradní volno/uvolnění ze služby",
+    "previewInCalendar": "Náhled",
+    "previewInCalendarHint": "Zobrazit v kalendáři dovolených",
+    "details": {
+      "period": "Období",
+      "kind": "Druh",
+      "status": "Stav"
+    },
+    "view": {
+      "label": "Zobrazení",
+      "year": "Rok",
+      "weeks": "5 týdnů",
+      "week": "Týden"
+    },
+    "nav": {
+      "today": "Dnes",
+      "weekNumber": "T {week}",
+      "slider": {
+        "year": "Počáteční měsíc",
+        "weeks": "Kalendářní týden",
+        "week": "Počáteční den"
+      },
+      "prev": {
+        "year": "O měsíc zpět",
+        "weeks": "O týden zpět",
+        "week": "O den zpět"
+      },
+      "next": {
+        "year": "O měsíc dopředu",
+        "weeks": "O týden dopředu",
+        "week": "O den dopředu"
+      }
+    },
+    "doneTimed": {
+      "requested": "Žádost o náhradní volno/uvolnění ze služby odeslána.",
+      "approved": "Náhradní volno/uvolnění ze služby schváleno.",
+      "entered": "Náhradní volno/uvolnění ze služby zapsáno.",
+      "changed": "Náhradní volno/uvolnění ze služby změněno.",
+      "cancelled": "Náhradní volno/uvolnění ze služby zrušeno."
+    },
     "loadFailed": "Dovolené se nepodařilo načíst.",
     "rejectHint": "Uveď pro {name} důvod zamítnutí.",
     "requestCancelHint": "O zrušení rozhoduje správa.",

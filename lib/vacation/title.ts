@@ -22,16 +22,6 @@ const ABSENCE_TEMPLATES: Record<string, string> = {
   cs: "{Nickname} nepřítomen",
 };
 
-/** SPEC 12.52: the team's event of a vacation or absence ("{Nickname} frei"); says neither which one nor why. */
-const TEAM_TEMPLATES: Record<string, string> = {
-  de: "{Nickname} frei",
-  en: "{Nickname} off",
-  es: "{Nickname} libre",
-  fr: "{Nickname} en repos",
-  it: "{Nickname} libero",
-  cs: "{Nickname} volno",
-};
-
 export function callNameOf(holder: EntryHolder): string {
   return callName(holder);
 }
@@ -42,8 +32,4 @@ export function vacationTitle(holder: EntryHolder, locale = process.env.DEFAULT_
 
 export function absenceTitle(holder: EntryHolder, locale = process.env.DEFAULT_LOCALE ?? "de"): string {
   return entryTitle(ABSENCE_TEMPLATES[locale] ?? ABSENCE_TEMPLATES.de, holder, "");
-}
-
-export function teamFreeTitle(holder: EntryHolder, locale = process.env.DEFAULT_LOCALE ?? "de"): string {
-  return entryTitle(TEAM_TEMPLATES[locale] ?? TEAM_TEMPLATES.de, holder, "");
 }

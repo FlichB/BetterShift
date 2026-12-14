@@ -2,7 +2,7 @@
 // Local fingerprints decide what changed, so Graph is only called for real differences —
 // including holder changes made through upstream signup routes, which fork code never sees.
 // One event per Platz (spec 12.32); a swap is one cancel plus one create.
-import { and, eq, gt, gte, inArray } from "drizzle-orm"; // [fork] gt, gte
+import { and, eq, gte, inArray } from "drizzle-orm"; // [fork] gte
 import { db } from "@/lib/db";
 import { shiftSignups, shifts, user } from "@/lib/db/schema";
 import { formatDateToLocal } from "@/lib/date-utils";
@@ -10,16 +10,16 @@ import type { OutlookSyncFailedMetadata } from "@/lib/outlook/audit";
 import { dayOffs } from "@/lib/dayoff/schema"; // [fork]
 import { entryTitle } from "@/lib/rotation/entry-title"; // [fork]
 import { userNames } from "@/lib/people/schema"; // [fork] SPEC 12.49
-import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, desiredVacationTeamEvent, dutyStartsAt, fingerprint, isTeamKey, teamKeyOf, type Attendee, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
+import { dayOffKey, desiredDayOffEvent, desiredEvents, desiredVacationEvent, dutyStartsAt, fingerprint, isTeamKey, withTeam, type DesiredEvent, type DutyForSync, type PlaceEvent } from "@/lib/outlook/desired";
 import { isWithinHorizon } from "@/lib/outlook/horizon"; // [fork] SPEC 12.47
-import { GraphError, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
+import { GraphError, usableEventId, type GraphClient, type GraphEvent } from "@/lib/outlook/graph-client";
 import { outlookEvents, type OutlookEvent } from "@/lib/outlook/schema";
 import { hasStarted } from "@/lib/rotation/dates";
 import { rotationDuties, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
-import { absenceTitle, teamFreeTitle, vacationTitle } from "@/lib/vacation/title"; // [fork]
-import { teamOutlookCalendarIds, vacationCalendarIds } from "@/lib/vacation/calendars"; // [fork] SPEC 12.52
-import { loadDesiredRotationTeamEvents, loadTeamAudience } from "@/lib/outlook/team"; // [fork] SPEC 12.52/12.53
+import { absenceTitle, vacationTitle } from "@/lib/vacation/title"; // [fork]
+import { teamOutlookCalendarIds } from "@/lib/vacation/calendars"; // [fork] SPEC 12.52
+import { loadTeamInvitees } from "@/lib/outlook/team"; // [fork] SPEC 12.54
 
 // [fork] SPEC 12.53: Exchange Online allows about 30 messages per minute per mailbox; one run per interval tick.
 export const MAX_CALLS_PER_RUN = 30;
@@ -38,14 +38,19 @@ export interface SyncOptions {
   cancelComment: string;
   /** [fork] SPEC 12.47: text for an event that only left the Outlook horizon; falls back to cancelComment. */
   horizonCancelComment?: (months: number) => string;
-  /** [fork] SPEC 12.52: text for a cancelled vacation event (own or team); falls back to cancelComment. */
+  /** [fork] SPEC 12.52: text for a cancelled vacation event; falls back to cancelComment. */
   vacationCancelComment?: string;
-  /** [fork] SPEC 12.53: text for a cancelled team copy of a duty, Dienstfrei or Schließtag; falls back to cancelComment. */
+  /** [fork] SPEC 12.54: text for a cancelled event the team is invited to (and for the former team copies); falls back to cancelComment. */
   teamCancelComment?: string;
-  /** [fork] SPEC 12.53: text for a team copy that only left the Outlook horizon; falls back to horizonCancelComment. */
+  /** [fork] SPEC 12.54: text for an event the team is invited to that only left the Outlook horizon; falls back to horizonCancelComment. */
   teamHorizonCancelComment?: (months: number) => string;
   rotationId?: string;
   limit?: number;
+  /**
+   * [fork] SPEC 12.55: runs after the sync's own cancels and before its upserts with the calls left of the limit
+   * ("office@ abgleichen" queue); returns how many it used.
+   */
+  afterCancels?: (budget: number) => Promise<{ used: number; authError: string | null }>;
 }
 
 export interface SyncResult {
@@ -186,78 +191,43 @@ export function loadDesiredVacations(now: Date, rotationId?: string): PlaceEvent
     });
 }
 
-/**
- * [fork] SPEC 12.52: the team event of every approved, not yet ended vacation of a person who has Urlaub in a calendar
- * with "Urlaub in Outlook ans Team schicken" on. One event per vacation, inviting owner and shares of all those
- * calendars – without the person, banned accounts, accounts without e-mail and whoever switched "othersVacations" off.
- * Like loadDesiredVacations it belongs to no rotation and has no horizon (SPEC 12.47).
- */
-export function loadDesiredVacationTeamEvents(now: Date, rotationId?: string, teamCalendars: string[] = teamOutlookCalendarIds()): PlaceEvent[] {
-  if (rotationId) return [];
-  if (teamCalendars.length === 0) return [];
-  const today = formatDateToLocal(now);
-  const rows = db
-    .select({ id: vacations.id, userId: vacations.userId, startDate: vacations.startDate, endDate: vacations.endDate, startTime: vacations.startTime, endTime: vacations.endTime, email: user.email, name: user.name, firstName: userNames.firstName, nickname: userNames.nickname })
-    .from(vacations)
-    .innerJoin(user, eq(user.id, vacations.userId))
-    .leftJoin(userNames, eq(userNames.userId, user.id))
-    // Strictly after today: from the last day on the team event is left untouched (no patch, no cancel).
-    .where(and(eq(vacations.status, "approved"), gt(vacations.endDate, today)))
-    .all()
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  if (rows.length === 0) return [];
-
-  // Memberships, accounts and preferences once per run, not per vacation.
-  const audience = loadTeamAudience(teamCalendars, now);
-  const teamCalendarsOf = new Map<string, string[]>(); // person → their Urlaubskalender with the team switch on
-  const result: PlaceEvent[] = [];
-  for (const r of rows) {
-    let own = teamCalendarsOf.get(r.userId);
-    if (!own) {
-      own = vacationCalendarIds(r.userId).filter((id) => audience.has(id));
-      teamCalendarsOf.set(r.userId, own);
-    }
-    const invitees = new Map<string, Attendee>(); // by address: one invitation per mailbox
-    for (const calendarId of own) {
-      for (const [id, attendee] of audience.get(calendarId)!) if (id !== r.userId) invitees.set(attendee.address, attendee);
-    }
-    if (invitees.size === 0) continue;
-    const holder = { userId: r.userId, email: r.email, name: r.name, firstName: r.firstName, nickname: r.nickname };
-    const title = teamFreeTitle(holder);
-    result.push(
-      desiredVacationTeamEvent(
-        { id: r.id, userId: r.userId, startDate: r.startDate, endDate: r.endDate, startTime: r.startTime, endTime: r.endTime, title, holder },
-        [...invitees.values()],
-        title
-      )
-    );
-  }
-  return result;
-}
-
-/** Every office@ event the enabled rotations want up to their horizon, their team copies (SPEC 12.53), every approved vacation (SPEC 12.45) and its team event (SPEC 12.52); holder events first. */
-export function loadDesiredPlaces(now: Date, rotationId?: string, skipped?: HorizonSkips): PlaceEvent[] {
-  const duties = loadDesiredDuties(now, rotationId, skipped);
-  const dayOffs = loadDesiredDayOffs(now, rotationId, skipped); // [fork] Dienstfreie
-  // [fork] SPEC 12.53: a team copy beyond the horizon gets the same "comes back" text as its holder event.
-  if (skipped) for (const [key, months] of [...skipped]) skipped.set(teamKeyOf(key), months);
+/** Every office@ event the enabled rotations want up to their horizon and every approved vacation (SPEC 12.45), each with only its holder invited. */
+export function loadOwnPlaces(now: Date, rotationId?: string, skipped?: HorizonSkips): PlaceEvent[] {
   return [
-    ...duties.flatMap(desiredEvents),
-    ...dayOffs,
+    ...loadDesiredDuties(now, rotationId, skipped).flatMap(desiredEvents),
+    ...loadDesiredDayOffs(now, rotationId, skipped), // [fork] Dienstfreie
     ...loadDesiredVacations(now, rotationId), // [fork] Urlaub, never limited by the horizon (SPEC 12.47)
-    ...loadDesiredVacationTeamEvents(now, rotationId), // [fork] SPEC 12.52, no horizon either
-    ...loadDesiredRotationTeamEvents(duties, dayOffs, now), // [fork] SPEC 12.53
   ];
 }
 
+/** [fork] SPEC 12.54: every wanted office@ event – one per entry, the holder and (team switch on) the team invited. */
+export function loadDesiredPlaces(now: Date, rotationId?: string, skipped?: HorizonSkips): PlaceEvent[] {
+  const places = loadOwnPlaces(now, rotationId, skipped);
+  const team = loadTeamInvitees(places, now);
+  return places.map((place) => withTeam(place, team.get(place.key) ?? []));
+}
+
+/** [fork] SPEC 12.54: whether an event's rotation lies in a calendar with the team switch on (so the team got it). */
+function teamCalendarCheck(): (row: OutlookEvent) => boolean {
+  const teamCalendars = new Set(teamOutlookCalendarIds());
+  if (teamCalendars.size === 0) return () => false;
+  const calendarOf = new Map(db.select({ id: rotations.id, calendarId: rotations.calendarId }).from(rotations).all().map((r) => [r.id, r.calendarId] as const));
+  return (row) => Boolean(row.rotationId && teamCalendars.has(calendarOf.get(row.rotationId) ?? ""));
+}
+
 /** [fork] SPEC 12.47: an event that only left the horizon says when it comes back. */
-function cancelCommentFor(job: CancelJob, options: SyncOptions): string {
-  // [fork] SPEC 12.52: vacation events (own and team) never have a horizon and get their own text.
-  if (options.vacationCancelComment && /^vacation(-team)?:/.test(job.row.eventKey)) return options.vacationCancelComment;
-  // [fork] SPEC 12.53: the feed does not show others' entries, so a team copy gets its own horizon text.
-  if (job.horizonMonths !== null && options.teamHorizonCancelComment && isTeamKey(job.row.eventKey)) return options.teamHorizonCancelComment(job.horizonMonths);
-  if (job.horizonMonths !== null && options.horizonCancelComment) return options.horizonCancelComment(job.horizonMonths);
-  if (options.teamCancelComment && isTeamKey(job.row.eventKey)) return options.teamCancelComment; // [fork] SPEC 12.53
+function cancelCommentFor(job: CancelJob, options: SyncOptions, teamInvited: (row: OutlookEvent) => boolean): string {
+  // [fork] SPEC 12.54: the former team copies (vacation ones included) are cancelled once, with the team text.
+  if (isTeamKey(job.row.eventKey)) return options.teamCancelComment ?? options.cancelComment;
+  // [fork] SPEC 12.52: vacation events never have a horizon and get their own text.
+  if (options.vacationCancelComment && job.row.eventKey.startsWith("vacation:")) return options.vacationCancelComment;
+  // [fork] SPEC 12.54: the team reads the cancel too, and the feed does not show it others' entries.
+  const team = teamInvited(job.row);
+  if (job.horizonMonths !== null) {
+    if (team && options.teamHorizonCancelComment) return options.teamHorizonCancelComment(job.horizonMonths);
+    if (options.horizonCancelComment) return options.horizonCancelComment(job.horizonMonths);
+  }
+  if (team && options.teamCancelComment) return options.teamCancelComment;
   return options.cancelComment;
 }
 
@@ -274,8 +244,8 @@ async function upsert(client: GraphClient, job: UpsertJob, now: Date, renderBody
   const startsAt = dutyStartsAt(place.date, place.startTime);
   const input = { ...event, bodyHtml: renderBody(event) };
 
-  // A cancelled event of a duty that is wanted again starts over with a fresh event.
-  const eventId = row?.state === "active" ? row.eventId : null;
+  // A cancelled event of a duty that is wanted again starts over with a fresh event; so does a dry-run id under the real client.
+  const eventId = row?.state === "active" ? usableEventId(client, row.eventId) : null;
   if (eventId) {
     try {
       await client.updateEvent(eventId, input);
@@ -283,8 +253,8 @@ async function upsert(client: GraphClient, job: UpsertJob, now: Date, renderBody
       result.updated++;
       return;
     } catch (error) {
-      if (!(error instanceof GraphError && error.isNotFound)) throw error;
-      // Deleted in office@: fall through and create it again.
+      if (!(error instanceof GraphError && error.isGone)) throw error;
+      // Deleted in office@ (or an id Graph cannot read): fall through and create it again.
     }
   }
 
@@ -303,20 +273,24 @@ async function upsert(client: GraphClient, job: UpsertJob, now: Date, renderBody
 }
 
 async function cancel(client: GraphClient, row: OutlookEvent, now: Date, comment: string, result: SyncResult): Promise<void> {
+  // [fork] A dry-run id never reached office@: under the real client the row is only marked cancelled.
+  const dryOnly = row.eventId !== null && usableEventId(client, row.eventId) === null;
   // A create whose response was lost may still have stored the event: find it by its transaction id.
-  const eventId = row.eventId ?? (row.transactionId ? await client.findEventByTransactionId(row.transactionId, row.startsAt) : null);
+  const eventId = dryOnly ? null : (row.eventId ?? (row.transactionId ? await client.findEventByTransactionId(row.transactionId, row.startsAt) : null));
   if (eventId) {
     try {
       await client.cancelEvent(eventId, comment);
     } catch (error) {
-      if (error instanceof GraphError && error.status === 400) {
+      if (error instanceof GraphError && error.isGone) {
+        // [fork] Already gone, or an id Graph cannot read: nothing left to cancel.
+      } else if (error instanceof GraphError && error.status === 400) {
         // Events without attendees are plain appointments, which cannot be cancelled: delete them.
         try {
           await client.deleteEvent(eventId);
         } catch (deleteError) {
-          if (!(deleteError instanceof GraphError && deleteError.isNotFound)) throw deleteError;
+          if (!(deleteError instanceof GraphError && deleteError.isGone)) throw deleteError;
         }
-      } else if (!(error instanceof GraphError && error.isNotFound)) throw error;
+      } else throw error;
     }
   }
   db.update(outlookEvents)
@@ -356,38 +330,67 @@ export async function syncOutlook(client: GraphClient, now: Date, options: SyncO
       .map((r) => [r.eventKey, r])
   );
 
-  const jobs: Job[] = [];
-  const desiredKeys = new Set<string>();
-  for (const place of places) {
-    desiredKeys.add(place.key);
-    const fp = fingerprint(place.event);
-    const row = rows.get(place.key);
-    if (row?.state === "active" && row.eventId && !row.lastError && row.fingerprint === fp) continue; // [fork] a stale error is cleared by the upsert
-    jobs.push({ kind: "upsert", place, fp, row });
-  }
+  const desiredKeys = new Set(places.map((place) => place.key));
+  // [fork] SPEC 12.54: cancels go first, nearest first. Upserts come in waves (a regenerated rotation changes hundreds of
+  // events) and would otherwise fill every run's call limit, so office@ kept showing entries BetterShift no longer has.
+  const cancels: CancelJob[] = [];
   for (const row of rows.values()) {
     if (row.state !== "active" || desiredKeys.has(row.eventKey)) continue;
     if (row.startsAt.getTime() <= now.getTime()) continue; // begun duties are never touched
-    jobs.push({ kind: "cancel", row, horizonMonths: skipped.get(row.eventKey) ?? null });
+    cancels.push({ kind: "cancel", row, horizonMonths: skipped.get(row.eventKey) ?? null });
+  }
+  cancels.sort((a, b) => a.row.startsAt.getTime() - b.row.startsAt.getTime());
+  const jobs: Job[] = [...cancels];
+  // Then the nearest changes first.
+  const byDate = [...places].sort((a, b) => a.event.start.dateTime.localeCompare(b.event.start.dateTime));
+  for (const place of byDate) {
+    const fp = fingerprint(place.event);
+    const row = rows.get(place.key);
+    const liveId = row ? usableEventId(client, row.eventId) : null; // [fork] a dry-run id counts as no event under the real client
+    if (row?.state === "active" && liveId && !row.lastError && row.fingerprint === fp) continue; // [fork] a stale error is cleared by the upsert
+    // [fork] SPEC 12.52/12.54: from a vacation's last day on its sent event is left as it is, like a begun duty.
+    if (row?.state === "active" && liveId && dutyStartsAt(place.date, place.startTime).getTime() <= now.getTime()) continue;
+    jobs.push({ kind: "upsert", place, fp, row });
   }
 
+  let teamInvited: ((row: OutlookEvent) => boolean) | null = null; // only looked up when something is cancelled
   const due = jobs.filter((job) => !job.row?.nextAttemptAt || job.row.nextAttemptAt.getTime() <= now.getTime());
-  const limit = options.limit ?? MAX_CALLS_PER_RUN;
-  result.remaining = Math.max(0, due.length - limit);
-
-  for (const job of due.slice(0, limit)) {
-    try {
-      if (job.kind === "upsert") await upsert(client, job, now, options.renderBody, result);
-      else await cancel(client, job.row, now, cancelCommentFor(job, options), result);
-    } catch (error) {
-      if (error instanceof GraphError && error.isAuth) {
-        result.authError = error.message;
-        return result;
+  let budget = options.limit ?? MAX_CALLS_PER_RUN;
+  let done = 0;
+  // [fork] SPEC 12.55: the sync's cancels, then the cleanup queue's, then the upserts – all within one limit.
+  const dueCancels = due.filter((job) => job.kind === "cancel");
+  const dueUpserts = due.filter((job) => job.kind === "upsert");
+  const runJobs = async (list: Job[]): Promise<boolean> => {
+    for (const job of list) {
+      if (budget <= 0) return true;
+      budget--;
+      done++;
+      try {
+        if (job.kind === "upsert") await upsert(client, job, now, options.renderBody, result);
+        else await cancel(client, job.row, now, cancelCommentFor(job, options, (teamInvited ??= teamCalendarCheck())), result);
+      } catch (error) {
+        if (error instanceof GraphError && error.isAuth) {
+          result.authError = error.message;
+          return false;
+        }
+        const failure = recordFailure(job, error, now);
+        if (failure) result.failures.push(failure);
       }
-      const failure = recordFailure(job, error, now);
-      if (failure) result.failures.push(failure);
+    }
+    return true;
+  };
+
+  if (!(await runJobs(dueCancels))) return result;
+  if (options.afterCancels && budget > 0) {
+    const extra = await options.afterCancels(budget);
+    budget -= extra.used;
+    if (extra.authError) {
+      result.authError = extra.authError;
+      return result;
     }
   }
+  if (!(await runJobs(dueUpserts))) return result;
+  result.remaining = Math.max(0, due.length - done);
   return result;
 }
 
@@ -432,14 +435,19 @@ export async function verifyOutlook(
     .filter((r) => r.eventId && wanted.has(r.eventKey));
 
   let drifted = 0;
+  const clear = (eventKey: string) =>
+    db.update(outlookEvents).set({ eventId: null, fingerprint: null, transactionId: null }).where(eq(outlookEvents.eventKey, eventKey)).run();
   for (const row of rows) {
+    // [fork] A dry-run id under the real client: forget it so the next sync creates a real event.
+    if (!usableEventId(client, row.eventId)) {
+      clear(row.eventKey);
+      drifted++;
+      continue;
+    }
     try {
       const actual = await client.getEvent(row.eventId!);
       if (!actual || actual.isCancelled) {
-        db.update(outlookEvents)
-          .set({ eventId: null, fingerprint: null, transactionId: null })
-          .where(eq(outlookEvents.eventKey, row.eventKey))
-          .run();
+        clear(row.eventKey);
         drifted++;
       } else if (!eventMatches(actual, wanted.get(row.eventKey)!)) {
         db.update(outlookEvents).set({ fingerprint: null }).where(eq(outlookEvents.eventKey, row.eventKey)).run();
@@ -447,6 +455,12 @@ export async function verifyOutlook(
       }
     } catch (error) {
       if (error instanceof GraphError && error.isAuth) return { drifted, authError: error.message };
+      // [fork] An id Graph cannot read heals like a deleted event: the next sync creates it again.
+      if (error instanceof GraphError && error.isGone) {
+        clear(row.eventKey);
+        drifted++;
+        continue;
+      }
       // Throttled: stop here and let a later tick repeat the whole verify.
       if (error instanceof GraphError && error.status === 429) return { drifted, authError: null, throttled: true };
       console.error(`[Outlook] Verifying event ${row.eventKey} failed:`, error);

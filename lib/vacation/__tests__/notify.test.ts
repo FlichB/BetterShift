@@ -67,6 +67,10 @@ describe("render", () => {
     expect(mail.html).toContain("08:00–10:00");
     expect(mail.html).toContain("13.01.2027");
     expect(mail.html).not.toContain(" bis ");
+    // SPEC 12.46: a timed absence is "Zeitausgleich/Dienstfreistellung", never "Urlaub".
+    expect(mail.subject).toBe("Zeitausgleich/Dienstfreistellung genehmigt");
+    expect(mail.html).toContain("Zeitausgleich/Dienstfreistellung am");
+    expect(mail.html).not.toContain("Urlaub");
   });
 });
 

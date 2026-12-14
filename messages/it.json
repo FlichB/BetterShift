@@ -776,6 +776,43 @@
         "lastName": "Il cognome manca o è troppo lungo (max. 50 caratteri).",
         "nickname": "Il soprannome è troppo lungo (max. 30 caratteri)."
       }
+    },
+    "outlookMenu": "Outlook",
+    "outlook": {
+      "title": "Outlook",
+      "description": "Il calendario di office@ in cui BetterShift inserisce i suoi appuntamenti.",
+      "notConfigured": "Microsoft 365 non è configurato su questo server (vedi docs/OUTLOOK_SETUP.md).",
+      "loadFailed": "Impossibile caricare lo stato di Outlook.",
+      "dryRun": "Simulazione",
+      "dryRunHint": "Simulazione: le chiamate a Graph vengono solo scritte nel log del server. Vengono trovati solo gli appuntamenti creati da questo processo dall'avvio.",
+      "cleanup": {
+        "title": "Allinea office@",
+        "description": "Legge tutti gli appuntamenti futuri del calendario di office@ e cerca quelli creati da BetterShift che non hanno più una voce in BetterShift, ad es. vecchi turni dopo la ripianificazione di una rotazione o duplicati. Prima li vedi, poi decidi. Gli appuntamenti non creati da BetterShift non vengono mai toccati.",
+        "scan": "Allinea office@",
+        "scanning": "Lettura di office@ …",
+        "none": "Nessun appuntamento senza voce trovato ({scanned, plural, one {# appuntamento controllato} other {# appuntamenti controllati}}).",
+        "found": "{count, plural, one {# appuntamento di BetterShift} other {# appuntamenti di BetterShift}} senza voce in BetterShift ({scanned, plural, one {# appuntamento controllato} other {# appuntamenti controllati}})",
+        "pendingSync": "La sincronizzazione normale invia comunque {count, plural, one {# altro annullamento} other {# altri annullamenti}}.",
+        "date": "Data",
+        "subject": "Titolo",
+        "attendees": "Partecipanti",
+        "noAttendees": "nessuno – verrà eliminato",
+        "cancelAll": "{count, plural, one {Annulla # appuntamento} other {Annulla # appuntamenti}}",
+        "confirmTitle": "Annullare appuntamenti in office@?",
+        "confirmDescription": "{count, plural, one {# appuntamento viene annullato} other {# appuntamenti vengono annullati}} nel calendario di office@. Ogni partecipante riceve un annullamento ({attendees, plural, one {# annullamento} other {# annullamenti}} in totale); gli appuntamenti senza partecipanti vengono eliminati. Gli annullamenti partono gradualmente con la sincronizzazione normale, al massimo 30 al minuto.",
+        "confirm": "Annulla appuntamenti",
+        "started": "Annullamenti avviati",
+        "running": "Annullamento in corso: {done} di {total} fatti, {pending} rimanenti",
+        "finished": "Ultimo allineamento {date}: {cancelled} annullati, {skipped} saltati, {failed} non riusciti",
+        "errors": {
+          "rateLimited": "Troppi tentativi – riprova più tardi.",
+          "outlookAuth": "Microsoft 365 ha rifiutato l'accesso. Controlla le credenziali.",
+          "outlookThrottled": "office@ è occupato in questo momento – riprova tra qualche minuto.",
+          "cleanupRunning": "Gli annullamenti di un allineamento precedente sono ancora in corso.",
+          "nothingToCancel": "Nessuno di questi appuntamenti è più senza voce.",
+          "generic": "Non ha funzionato. Riprova."
+        }
+      }
     }
   },
   "appearance": {
@@ -1115,7 +1152,8 @@
   "adminShell": {
     "logsShort": "Log",
     "announcementsShort": "Annunci",
-    "breadcrumb": "Percorso di navigazione"
+    "breadcrumb": "Percorso di navigazione",
+    "outlookShort": "Outlook"
   },
   "adminDashboard": {
     "title": "Panoramica",
@@ -1244,7 +1282,9 @@
       "vacationChangeRequested": "Modifica delle ferie {from}–{to} richiesta",
       "vacationChangeApproved": "Modifica delle ferie {from}–{to} approvata",
       "vacationChangeRejected": "Modifica delle ferie {from}–{to} rifiutata",
-      "vacationChangeWithdrawn": "Modifica delle ferie {from}–{to} ritirata"
+      "vacationChangeWithdrawn": "Modifica delle ferie {from}–{to} ritirata",
+      "outlookCleanupStarted": "Allineamento di office@ avviato: {count, plural, one {# appuntamento} other {# appuntamenti}} da annullare",
+      "outlookCleanupFinished": "Allineamento di office@ concluso: {cancelled} annullati, {skipped} saltati, {failed} non riusciti"
     }
   },
   "adminUsers": {
@@ -2016,6 +2056,15 @@
         "vacationEntered": "Ferie registrate",
         "vacationChanged": "Ferie modificate",
         "vacationCancelled": "Ferie annullate",
+        "vacationRequestedTimed": "Nuova richiesta di recupero ore/permesso",
+        "vacationChangeRequestedTimed": "Modifica di recupero ore/permesso richiesta",
+        "vacationApprovedTimed": "Recupero ore/permesso approvato",
+        "vacationRejectedTimed": "Recupero ore/permesso rifiutato",
+        "vacationChangeApprovedTimed": "Modifica di recupero ore/permesso approvata",
+        "vacationChangeRejectedTimed": "Modifica di recupero ore/permesso rifiutata",
+        "vacationEnteredTimed": "Recupero ore/permesso inserito",
+        "vacationChangedTimed": "Recupero ore/permesso modificato",
+        "vacationCancelledTimed": "Recupero ore/permesso annullato",
         "autoExtendFailed": "La rotazione “{rotation}” non è stata prolungata automaticamente",
         "autoExtendHolidaysMissing": "Mancano le festività {year}: rotazione “{rotation}”"
       },
@@ -2045,15 +2094,15 @@
         "vacationEntered": "Sono state registrate per te ferie dal {from} al {to}. I tuoi turni in questo periodo sono stati riassegnati.",
         "vacationChanged": "Le tue ferie sono state modificate: ora dal {from} al {to} (prima: {previous}).",
         "vacationCancelled": "Le tue ferie dal {from} al {to} sono state annullate.",
-        "vacationRequestedTimed": "{holder} richiede ferie il {from}.",
-        "vacationChangeRequestedTimed": "{holder} vuole modificare o annullare le ferie del {from}.",
-        "vacationApprovedTimed": "Le tue ferie del {from} sono approvate.",
-        "vacationRejectedTimed": "La tua richiesta di ferie del {from} è stata rifiutata.",
-        "vacationChangeApprovedTimed": "La tua modifica è approvata: ferie ora il {from} (prima: {previous}).",
-        "vacationChangeRejectedTimed": "La tua modifica delle ferie del {from} è stata rifiutata.",
-        "vacationEnteredTimed": "Sono state registrate per te ferie il {from}.",
-        "vacationChangedTimed": "Le tue ferie sono state modificate: ora il {from} (prima: {previous}).",
-        "vacationCancelledTimed": "Le tue ferie del {from} sono state annullate.",
+        "vacationRequestedTimed": "{holder} richiede recupero ore/permesso il {from}.",
+        "vacationChangeRequestedTimed": "{holder} vuole modificare o annullare il recupero ore/permesso del {from}.",
+        "vacationApprovedTimed": "Il tuo recupero ore/permesso del {from} è approvato.",
+        "vacationRejectedTimed": "La tua richiesta di recupero ore/permesso del {from} è stata rifiutata.",
+        "vacationChangeApprovedTimed": "La tua modifica è approvata: recupero ore/permesso ora il {from} (prima {previous}).",
+        "vacationChangeRejectedTimed": "La tua modifica al recupero ore/permesso del {from} è stata rifiutata.",
+        "vacationEnteredTimed": "È stato inserito per te un recupero ore/permesso il {from}.",
+        "vacationChangedTimed": "Il tuo recupero ore/permesso è stato modificato: ora il {from} (prima {previous}).",
+        "vacationCancelledTimed": "Il tuo recupero ore/permesso del {from} è stato annullato.",
         "autoExtendFailed": "La rotazione “{rotation}” nel calendario “{calendar}” non è stata prolungata automaticamente. Motivo:",
         "autoExtendHolidaysMissing": "Il calendario delle festività della rotazione “{rotation}” nel calendario “{calendar}” non ha voci per il {year}. La rotazione è stata prolungata comunque; le festività del {year} non vi risultano chiuse."
       },
@@ -2084,7 +2133,8 @@
     "vacationCancelComment": "Questo appuntamento è annullato: le ferie sono state modificate o annullate, oppure non ricevi più questi appuntamenti di ferie.",
     "teamCancelComment": "Questo appuntamento è annullato: la voce è stata modificata, scambiata o eliminata, oppure non ricevi più gli appuntamenti del team.",
     "horizonCancelComment": "Questo appuntamento ti verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}. Fino ad allora lo trovi nel calendario di BetterShift e nel feed del calendario.",
-    "teamHorizonCancelComment": "Questo appuntamento verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}."
+    "teamHorizonCancelComment": "Questo appuntamento verrà inviato di nuovo automaticamente quando mancherà meno di {months, plural, one {# mese} other {# mesi}}.",
+    "cleanupCancelComment": "Questo appuntamento è annullato: la voce non esiste più in BetterShift. I tuoi appuntamenti attuali sono in BetterShift."
   },
   "personalFeed": {
     "calendarName": "I miei turni",
@@ -2150,7 +2200,53 @@
     "reason": "Motivo",
     "emptyMine": "Ancora nessuna ferie.",
     "emptyRequests": "Nessuna richiesta aperta.",
-    "emptyCalendar": "Nessuna ferie quest'anno.",
+    "emptyCalendar": "Nessuna ferie in questo periodo.",
+    "kindName": {
+      "full": "Ferie",
+      "timed": "Recupero ore/permesso"
+    },
+    "timedRequest": "Richiedi recupero ore/permesso",
+    "timedEnter": "Inserisci recupero ore/permesso",
+    "timedEdit": "Modifica recupero ore/permesso",
+    "previewInCalendar": "Anteprima",
+    "previewInCalendarHint": "Mostra nel calendario ferie",
+    "details": {
+      "period": "Periodo",
+      "kind": "Tipo",
+      "status": "Stato"
+    },
+    "view": {
+      "label": "Vista",
+      "year": "Anno",
+      "weeks": "5 settimane",
+      "week": "Settimana"
+    },
+    "nav": {
+      "today": "Oggi",
+      "weekNumber": "Sett. {week}",
+      "slider": {
+        "year": "Mese iniziale",
+        "weeks": "Settimana",
+        "week": "Giorno iniziale"
+      },
+      "prev": {
+        "year": "Un mese indietro",
+        "weeks": "Una settimana indietro",
+        "week": "Un giorno indietro"
+      },
+      "next": {
+        "year": "Un mese avanti",
+        "weeks": "Una settimana avanti",
+        "week": "Un giorno avanti"
+      }
+    },
+    "doneTimed": {
+      "requested": "Recupero ore/permesso richiesto.",
+      "approved": "Recupero ore/permesso approvato.",
+      "entered": "Recupero ore/permesso inserito.",
+      "changed": "Recupero ore/permesso modificato.",
+      "cancelled": "Recupero ore/permesso annullato."
+    },
     "loadFailed": "Impossibile caricare le ferie.",
     "rejectHint": "Indica a {name} il motivo del rifiuto.",
     "requestCancelHint": "La gestione decide sull'annullamento.",

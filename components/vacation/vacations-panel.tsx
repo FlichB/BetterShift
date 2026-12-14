@@ -3,7 +3,7 @@
 // [fork] Content of the "Urlaub" tab on /swaps: own vacations and, for the Verwaltung, open requests,
 // the Urlaubskalender and entering vacations. Mutations are deliberately not optimistic: the server
 // replans the duties and may refuse, so the UI waits for the response (buttons disabled while pending).
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertTriangle, CalendarPlus, Plus } from "lucide-react";
@@ -21,8 +21,10 @@ import {
 import { RequestSheet, type RequestSheetMode, type RequestSheetValues } from "@/components/vacation/request-sheet";
 import { PreviewDialog } from "@/components/vacation/preview-dialog";
 import { ReasonDialog } from "@/components/vacation/reason-dialog";
-import { VacationCalendar, YearSwitcher } from "@/components/vacation/vacation-calendar";
+import { CalendarNavigation, VacationCalendar, YearSwitcher } from "@/components/vacation/vacation-calendar";
+import { VacationDetailsDialog } from "@/components/vacation/details-dialog";
 import { todayLocal } from "@/components/vacation/use-vacation-format";
+import { calendarWindow, focusWithYear, navYear, windowYears, type VacationCalendarView } from "@/lib/vacation/calendar-window";
 
 const emptyClass = "rounded-[11px] border border-dashed border-control px-3.5 py-6 text-center text-[13px] text-fg-tertiary";
 
@@ -43,8 +45,17 @@ interface ReasonState {
 
 export function VacationsPanel() {
   const t = useTranslations();
-  const [year, setYear] = useState(() => new Date().getFullYear());
+  // Urlaubskalender: the view and the day it is centred on (Jahr starts at the focus month).
+  const [view, setView] = useState<VacationCalendarView>("year");
+  const [focus, setFocus] = useState(() => `${todayLocal().slice(0, 4)}-01-01`);
+  const year = navYear(view, focus);
   const board = useVacationBoard(year);
+  // The board loads per calendar year; a window across the turn of the year needs the other year too.
+  const otherYear = windowYears(calendarWindow(view, focus)).find((y) => y !== year);
+  const otherBoard = useVacationBoard(otherYear ?? year, otherYear !== undefined && board.data?.isManager === true);
+  const calendarRef = useRef<HTMLElement>(null);
+  const [highlight, setHighlight] = useState<{ id: string } | null>(null);
+  const [details, setDetails] = useState<{ id: string; open: boolean } | null>(null);
   const m = useVacationMutations();
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -53,6 +64,12 @@ export function VacationsPanel() {
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const [reason, setReason] = useState<ReasonState | null>(null);
   const busy = Object.values(m).some((mutation) => mutation.isPending);
+  // The marked entry of a Vorschau fades after a few seconds.
+  useEffect(() => {
+    if (!highlight) return;
+    const timer = setTimeout(() => setHighlight(null), 3000);
+    return () => clearTimeout(timer);
+  }, [highlight]);
   const onError = (error: unknown) => toastVacationError(error, t);
   const done = (message: string, after?: () => void) => ({
     onSuccess: () => {
@@ -93,7 +110,11 @@ export function VacationsPanel() {
         setPreview({
           action: { kind: "approve", vacationId: v.id },
           confirmText: t("vacation.actions.approve"),
-          run: (affected) => m.approve.mutate(v.id, done(affected ? t("vacation.done.approved") : t("vacation.done.approvedPlain"))),
+          run: (affected) =>
+            m.approve.mutate(
+              v.id,
+              done(affected ? t("vacation.done.approved") : v.startTime ? t("vacation.doneTimed.approved") : t("vacation.done.approvedPlain"))
+            ),
         });
         break;
       case "approveChange":
@@ -108,10 +129,14 @@ export function VacationsPanel() {
                   change.kind === "cancel"
                     ? affected
                       ? t("vacation.done.cancelled")
-                      : t("vacation.done.cancelledPlain")
+                      : v.startTime
+                        ? t("vacation.doneTimed.cancelled")
+                        : t("vacation.done.cancelledPlain")
                     : affected
                       ? t("vacation.done.changed")
-                      : t("vacation.done.changedPlain")
+                      : change.startTime
+                        ? t("vacation.doneTimed.changed")
+                        : t("vacation.done.changedPlain")
                 )
               ),
           });
@@ -120,7 +145,11 @@ export function VacationsPanel() {
         setPreview({
           action: { kind: "cancel", vacationId: v.id },
           confirmText: t("vacation.actions.cancel"),
-          run: (affected) => m.cancel.mutate(v.id, done(affected ? t("vacation.done.cancelled") : t("vacation.done.cancelledPlain"))),
+          run: (affected) =>
+            m.cancel.mutate(
+              v.id,
+              done(affected ? t("vacation.done.cancelled") : v.startTime ? t("vacation.doneTimed.cancelled") : t("vacation.done.cancelledPlain"))
+            ),
         });
         break;
     }
@@ -132,7 +161,10 @@ export function VacationsPanel() {
     if (!sheet) return;
     const { mode, vacation } = sheet;
     if (mode === "request") {
-      m.request.mutate({ startDate, endDate, startTime, endTime, note }, done(t("vacation.done.requested"), closeSheet));
+      m.request.mutate(
+        { startDate, endDate, startTime, endTime, note },
+        done(startTime ? t("vacation.doneTimed.requested") : t("vacation.done.requested"), closeSheet)
+      );
     } else if (mode === "requestChange" && vacation) {
       m.requestChange.mutate(
         { id: vacation.id, kind: "change", startDate, endDate, startTime, endTime, note },
@@ -141,16 +173,22 @@ export function VacationsPanel() {
     } else if (mode === "enter" && userId) {
       setPreview({
         action: { kind: "enter", userId, startDate, endDate, startTime, endTime },
-        confirmText: t("vacation.enter"),
+        confirmText: startTime ? t("vacation.timedEnter") : t("vacation.enter"),
         run: (affected) =>
-          m.enter.mutate({ userId, startDate, endDate, startTime, endTime, note }, done(affected ? t("vacation.done.entered") : t("vacation.done.enteredPlain"), closeSheet)),
+          m.enter.mutate(
+            { userId, startDate, endDate, startTime, endTime, note },
+            done(affected ? t("vacation.done.entered") : startTime ? t("vacation.doneTimed.entered") : t("vacation.done.enteredPlain"), closeSheet)
+          ),
       });
     } else if (mode === "change" && vacation) {
       setPreview({
         action: { kind: "change", vacationId: vacation.id, startDate, endDate, startTime, endTime },
-        confirmText: t("vacation.actions.edit"),
+        confirmText: startTime ? t("vacation.timedEdit") : t("vacation.actions.edit"),
         run: (affected) =>
-          m.change.mutate({ id: vacation.id, startDate, endDate, startTime, endTime }, done(affected ? t("vacation.done.changed") : t("vacation.done.changedPlain"), closeSheet)),
+          m.change.mutate(
+            { id: vacation.id, startDate, endDate, startTime, endTime },
+            done(affected ? t("vacation.done.changed") : startTime ? t("vacation.doneTimed.changed") : t("vacation.done.changedPlain"), closeSheet)
+          ),
       });
     }
   };
@@ -174,10 +212,21 @@ export function VacationsPanel() {
     list.map((v) => <VacationCard key={v.id} vacation={v} mode={mode} busy={busy} onAction={act(v)} />);
   // Approved vacations the Verwaltung can still change or cancel; the rest is visible in the calendar.
   const editable = (data?.team ?? []).filter((v) => vacationActions(v, "team", today).length > 0);
+  const team = [...new Map([...(data?.team ?? []), ...(otherYear !== undefined ? (otherBoard.data?.team ?? []) : [])].map((v) => [v.id, v])).values()];
+  // Calendar entries act like their card: an open request decides, everything else is a team entry.
+  const detailsMode = (v: VacationView): VacationCardMode => (data?.requests.some((r) => r.id === v.id) ? "request" : "team");
+  const detailsVacation = details && (data?.requests.find((v) => v.id === details.id) ?? team.find((v) => v.id === details.id));
+  const showInCalendar = (v: VacationView) => {
+    setView("weeks");
+    setFocus(v.startDate);
+    setHighlight({ id: v.id }); // a new object restarts the fade timer
+    calendarRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
     <div className="flex flex-col gap-5">
-      <YearSwitcher year={year} onChange={setYear} />
+      {/* The Verwaltung gets the year control above the Urlaubskalender instead. */}
+      {!data?.isManager && <YearSwitcher year={year} onChange={(y) => setFocus(focusWithYear(view, focus, y))} />}
 
       {board.isError && !data ? (
         <div className="flex flex-col items-start gap-2.5">
@@ -217,11 +266,13 @@ export function VacationsPanel() {
                 {data.requests.length === 0 ? (
                   <p className={emptyClass}>{t("vacation.emptyRequests")}</p>
                 ) : (
-                  cards(data.requests, "request")
+                  data.requests.map((v) => (
+                    <VacationCard key={v.id} vacation={v} mode="request" busy={busy} onAction={act(v)} onPreview={() => showInCalendar(v)} />
+                  ))
                 )}
               </section>
 
-              <section className="flex flex-col gap-2.5">
+              <section ref={calendarRef} className="flex scroll-mt-4 flex-col gap-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <SectionLabel className="mb-0">{t("vacation.calendar")}</SectionLabel>
                   <Button size="sm" variant="outline" onClick={() => openSheet("enter")}>
@@ -229,7 +280,15 @@ export function VacationsPanel() {
                     {t("vacation.enter")}
                   </Button>
                 </div>
-                <VacationCalendar year={year} people={data.people} team={data.team} />
+                <CalendarNavigation view={view} focus={focus} onViewChange={setView} onFocusChange={setFocus} />
+                <VacationCalendar
+                  view={view}
+                  focus={focus}
+                  people={data.people}
+                  team={team}
+                  highlightId={highlight?.id ?? null}
+                  onOpen={(v) => setDetails({ id: v.id, open: true })}
+                />
                 {cards(editable, "team")}
               </section>
             </>
@@ -237,6 +296,20 @@ export function VacationsPanel() {
         </>
       )}
 
+      {details && detailsVacation && (
+        <VacationDetailsDialog
+          open={details.open}
+          onOpenChange={(open) => setDetails(open ? details : { ...details, open: false })}
+          vacation={detailsVacation}
+          mode={detailsMode(detailsVacation)}
+          busy={busy}
+          onAction={(action) => {
+            // The follow-up sheet or dialog takes over; the details close underneath.
+            setDetails({ ...details, open: false });
+            act(detailsVacation)(action);
+          }}
+        />
+      )}
       {sheet && (
         <RequestSheet
           key={sheetKey}

@@ -29,7 +29,7 @@ describe("desiredEvents", () => {
       end: { dateTime: "2026-11-08T00:00:00", timeZone: "W. Europe Standard Time" },
       isAllDay: true,
       showAs: "free",
-      reminder: true,
+      reminder: false,
       attendees: [{ address: "g.maier@example.at", name: "Günther Maier" }],
       details: { time: "09:30–15:00", partners: ["Anna Berger"] },
     });
@@ -56,11 +56,11 @@ describe("desiredEvents", () => {
     expect(night.details.time).toBe("22:00–06:00");
   });
 
-  it("a Schließeintrag stays one busy event without attendees, keyed by the shift", () => {
+  it("a Schließeintrag stays one free event without attendees, keyed by the shift", () => {
     const [closure] = desiredEvents(duty({ kind: "closed", isAllDay: true, title: "Geschlossen (Inventur)", holders: [] }));
     expect(closure.key).toBe(placeKey("s1", null));
     expect(closure.key).toBe("s1");
-    expect(closure.event).toMatchObject({ subject: "Geschlossen (Inventur)", isAllDay: true, showAs: "busy", attendees: [] });
+    expect(closure.event).toMatchObject({ subject: "Geschlossen (Inventur)", isAllDay: true, showAs: "free", reminder: false, attendees: [] });
   });
 
   it("fingerprint follows subject, partners and time, not the holder's display name", () => {

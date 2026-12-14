@@ -38,3 +38,38 @@ export const outlookEvents = sqliteTable(
 );
 
 export type OutlookEvent = typeof outlookEvents.$inferSelect;
+
+// [fork] SPEC 12.55: "office@ abgleichen" – BetterShift-made office@ events without a wanted entry, cancelled through
+// the worker's pacing. Persisted so a restart continues where it stopped.
+export const outlookCleanupRuns = sqliteTable("outlook_cleanup_runs", {
+  id: text("id").primaryKey(),
+  startedBy: text("started_by"),
+  startedAt: integer("started_at", { mode: "timestamp" }).notNull(),
+  finishedAt: integer("finished_at", { mode: "timestamp" }),
+  total: integer("total").notNull(),
+});
+
+export type OutlookCleanupState = "pending" | "cancelled" | "skipped" | "failed";
+
+export const outlookCleanupEvents = sqliteTable(
+  "outlook_cleanup_events",
+  {
+    // Graph id of the office@ event; one queue entry per event.
+    eventId: text("event_id").primaryKey(),
+    runId: text("run_id").notNull(),
+    subject: text("subject").notNull(),
+    startsAt: integer("starts_at", { mode: "timestamp" }).notNull(),
+    attendeeCount: integer("attendee_count").notNull(),
+    state: text("state").$type<OutlookCleanupState>().notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    nextAttemptAt: integer("next_attempt_at", { mode: "timestamp" }),
+    lastError: text("last_error"),
+    doneAt: integer("done_at", { mode: "timestamp" }),
+  },
+  (table) => [
+    index("outlook_cleanup_events_runId_idx").on(table.runId),
+    index("outlook_cleanup_events_state_idx").on(table.state, table.startsAt),
+  ]
+);
+
+export type OutlookCleanupEvent = typeof outlookCleanupEvents.$inferSelect;
