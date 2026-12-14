@@ -44,7 +44,7 @@ const raw = (id: string, extra: Record<string, unknown> = {}) => ({
 });
 
 const from = new Date(2026, 9, 22, 12, 0);
-const to = new Date(2036, 9, 22, 12, 0);
+const to = new Date(2027, 8, 22, 12, 0); // under one window
 
 describe("listEvents", () => {
   it("follows every Graph page, reads the marker and asks for local times", async () => {
@@ -80,6 +80,25 @@ describe("listEvents", () => {
 
     const bad = fakeFetch([token(), throttled(), throttled(), throttled(), throttled()]);
     await expect(createGraphClient(config, bad.fetchImpl, sleep).listEvents(from, to)).rejects.toMatchObject({ status: 429 });
+  });
+
+  it("reads ten years in windows Graph accepts and keeps an event on a window border once", async () => {
+    const tenYears = new Date(2036, 9, 22, 12, 0);
+    const responses = [token(), json(200, { value: [raw("a")] }), json(200, { value: [raw("a"), raw("b")] })];
+    for (let i = 0; i < 9; i++) responses.push(json(200, { value: [] }));
+    const { calls, fetchImpl } = fakeFetch(responses);
+    const events = await createGraphClient(config, fetchImpl).listEvents(from, tenYears);
+    expect(events.map((e) => e.id)).toEqual(["a", "b"]);
+    const windows = calls.slice(1).map((c) => new URL(c.url).searchParams);
+    expect(windows).toHaveLength(11); // 3653 days in windows of 365
+    expect(windows[0].get("startDateTime")).toBe(from.toISOString());
+    expect(windows.at(-1)!.get("endDateTime")).toBe(tenYears.toISOString());
+    for (let i = 0; i < windows.length; i++) {
+      const start = Date.parse(windows[i].get("startDateTime")!);
+      const end = Date.parse(windows[i].get("endDateTime")!);
+      expect(end - start).toBeLessThanOrEqual(1825 * 86_400_000);
+      if (i > 0) expect(windows[i].get("startDateTime")).toBe(windows[i - 1].get("endDateTime"));
+    }
   });
 
   it("never follows a nextLink away from Graph", async () => {
