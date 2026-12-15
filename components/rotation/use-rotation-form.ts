@@ -124,6 +124,10 @@ export function useRotationForm(calendar: RotationCalendar, rotation: RotationDe
   const toggleMemberDayOff = (id: string, on: boolean) =>
     set("dayOffExcludedIds", on ? state.dayOffExcludedIds.filter((x) => x !== id) : [...state.dayOffExcludedIds, id]);
 
+  // [fork] SPEC 12.57: experienced per Teilnehmer
+  const toggleMemberExperienced = (id: string, on: boolean) =>
+    set("experiencedIds", on ? [...state.experiencedIds.filter((x) => x !== id), id] : state.experiencedIds.filter((x) => x !== id));
+
   const addSkipDate = () => set("skipDates", [...state.skipDates, { date: state.startDate, reason: "" }]);
   const updateSkipDate = (index: number, patch: Partial<SkipDate>) =>
     set(
@@ -203,6 +207,7 @@ export function useRotationForm(calendar: RotationCalendar, rotation: RotationDe
     removeReinforcedDate,
     removeOpenDate,
     toggleMemberDayOff,
+    toggleMemberExperienced,
     toInput,
   };
 }

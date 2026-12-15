@@ -51,6 +51,7 @@ export function RotationForm({
     removeReinforcedDate,
     removeOpenDate,
     toggleMemberDayOff,
+    toggleMemberExperienced,
     toInput,
   } =
     useRotationForm(calendar, rotation, { closedTitle: t("rotation.fields.closedTitleDefault") });
@@ -378,6 +379,40 @@ export function RotationForm({
               className={inputClass}
             />
           </Field>
+        )}
+      </div>
+
+      {/* [fork] SPEC 12.57: Mindestens 1 erfahrene Person pro Dienst */}
+      <div className="space-y-3 rounded-[11px] border border-control px-3.5 py-2.5">
+        <ToggleRow
+          id="rotation-require-experienced"
+          title={t("rotation.fields.requireExperienced")}
+          description={state.perShift < 2 ? t("rotation.fields.requireExperiencedSingle") : t("rotation.fields.requireExperiencedHint")}
+          checked={state.requireExperienced}
+          disabled={state.perShift < 2 && !state.requireExperienced}
+          onCheckedChange={(checked) => set("requireExperienced", checked)}
+        />
+        {state.requireExperienced && state.memberIds.length > 0 && (
+          <Field label={t("rotation.fields.experiencedMembers")} hint={t("rotation.fields.experiencedMembersHint")}>
+            <ul className="divide-y divide-line rounded-[9px] border border-line">
+              {state.memberIds.map((id) => (
+                <li key={id} className="flex items-center gap-2 px-3 py-1.5">
+                  <label htmlFor={`rotation-experienced-${id}`} className="min-w-0 flex-1 cursor-pointer truncate">
+                    {memberLabel(id)}
+                  </label>
+                  <Switch
+                    id={`rotation-experienced-${id}`}
+                    aria-label={t("rotation.fields.experienced")}
+                    checked={state.experiencedIds.includes(id)}
+                    onCheckedChange={(on) => toggleMemberExperienced(id, on)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </Field>
+        )}
+        {state.requireExperienced && !state.experiencedIds.some((id) => state.memberIds.includes(id)) && (
+          <p className="text-[13px] text-warning">{t("rotation.fields.experiencedNone")}</p>
         )}
       </div>
 
