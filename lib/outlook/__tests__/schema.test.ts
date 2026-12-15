@@ -85,6 +85,7 @@ describe("phase 3 schema", () => {
       myVacations: true,
       vacationRequests: true,
       othersVacations: true, // [fork] SPEC 12.52
+      noExperienced: true, // [fork] SPEC 12.57
     });
   });
 });
