@@ -1,25 +1,18 @@
-// [fork] Urlaub: preview and replanning of every rotation of a person (SPEC 12.43 points 3–5, 7; design §4).
-import { eq, inArray } from "drizzle-orm";
+// [fork] Urlaub: what a vacation action resolves to, and its preview (SPEC 12.43 points 3–5, 7; SPEC 12.56).
+import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { calendars, user } from "@/lib/db/schema";
 import { formatDateToLocal } from "@/lib/date-utils";
-import { logReconcileEventsLater } from "@/lib/dayoff/audit";
-import { reconcileRotation, type ReconcileEvent } from "@/lib/dayoff/service";
 import { addDays } from "@/lib/rotation/dates";
-import {
-  applyPlan,
-  planEnd,
-  planInTx,
-  prepareGeneration,
-  rotationsOfMember,
-  type PreparedGeneration,
-  type Tx,
-  type VacationOverride,
-} from "@/lib/rotation/service";
+import { hasExperienced, shiftExperience } from "@/lib/rotation/experience"; // [fork] SPEC 12.57
+import type { Tx, VacationOverride } from "@/lib/rotation/service";
+import { SwapServiceError } from "@/lib/swap/service";
+import { applyAssignments, sentAffectedBy, simulate } from "@/lib/vacation/assign";
 import { approvedRanges, type Reader } from "@/lib/vacation/dates";
+import { overlapsOf } from "@/lib/vacation/overlap";
 import { vacationChanges, vacations } from "@/lib/vacation/schema";
 import { staffingGaps, targetRange } from "@/lib/vacation/staffing";
-import type { DateRange, VacationAction, VacationPreview, VacationSpan } from "@/lib/vacation/types";
+import { assignmentsFit, emptyTaken, overlapOptions, sentKeys, take } from "@/lib/vacation/substitute";
+import type { Assignment, DateRange, SentAffected, VacationAction, VacationPreview, VacationSpan } from "@/lib/vacation/types";
 import { VacationServiceError } from "@/lib/vacation/errors";
 
 const later = (a: string, b: string) => (a > b ? a : b);
@@ -81,85 +74,110 @@ export function resolveAction(reader: Reader, action: VacationAction, today: str
   }
 }
 
-const names = (ids: string[]) => {
-  if (ids.length === 0) return new Map<string, string>();
-  return new Map(db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, ids)).all().map((u) => [u.id, u.name]));
-};
+const wholeDays = (span: { startDate: string; endDate: string; startTime: string | null }): DateRange | null =>
+  span.startTime === null ? { from: span.startDate, to: span.endDate } : null;
 
-/** Whether the rotation has written duties from `changedFrom` on, i.e. anything to replan. */
-const reaches = (reader: Reader, rotationId: string, changedFrom: string): boolean => {
-  const to = planEnd(reader, rotationId);
-  return to !== null && changedFrom <= to;
-};
+/** [fork] SPEC 12.56: the whole-day span the action puts in place; null for a timed absence or a cancellation. */
+function actionRange(reader: Reader, action: VacationAction): DateRange | null {
+  switch (action.kind) {
+    case "enter":
+    case "change":
+      return wholeDays(action);
+    case "approve": {
+      const v = reader.select().from(vacations).where(eq(vacations.id, action.vacationId)).get();
+      return v ? wholeDays(v) : null;
+    }
+    case "cancel":
+      return null;
+    case "approveChange": {
+      const c = reader.select().from(vacationChanges).where(eq(vacationChanges.id, action.changeId)).get();
+      return c && c.kind === "change" && c.startDate && c.endDate ? wholeDays({ startDate: c.startDate, endDate: c.endDate, startTime: c.startTime }) : null;
+    }
+  }
+}
+
+/** [fork] SPEC 12.56: the vacation row as the action leaves it, for a rolled-back simulation only. */
+function writePreviewVacation(tx: Tx, action: VacationAction, userId: string): void {
+  switch (action.kind) {
+    case "approve":
+      tx.update(vacations).set({ status: "approved" }).where(eq(vacations.id, action.vacationId)).run();
+      return;
+    case "enter":
+      tx.insert(vacations)
+        .values({ userId, startDate: action.startDate, endDate: action.endDate, startTime: action.startTime, endTime: action.endTime, status: "approved", requestedBy: userId })
+        .run();
+      return;
+    case "change":
+      tx.update(vacations).set({ startDate: action.startDate, endDate: action.endDate, startTime: action.startTime, endTime: action.endTime }).where(eq(vacations.id, action.vacationId)).run();
+      return;
+    case "cancel":
+      tx.update(vacations).set({ status: "cancelled" }).where(eq(vacations.id, action.vacationId)).run();
+      return;
+    case "approveChange": {
+      const c = tx.select().from(vacationChanges).where(eq(vacationChanges.id, action.changeId)).get();
+      if (!c) return;
+      if (c.kind === "cancel") tx.update(vacations).set({ status: "cancelled" }).where(eq(vacations.id, c.vacationId)).run();
+      else tx.update(vacations).set({ startDate: c.startDate!, endDate: c.endDate!, startTime: c.startTime, endTime: c.endTime }).where(eq(vacations.id, c.vacationId)).run();
+    }
+  }
+}
 
 /**
- * Templates of the rotations that have something to replan. A rotation planned only up to before
- * `changedFrom` is not prepared, so its preset or sign-up settings cannot block the vacation.
+ * [fork] SPEC 12.56: the duties the action overlaps with their Ersatz options and suggestion, who already got an
+ * Outlook event the chosen assignments change, and the Mindestbesetzung gaps. Nothing is written.
  */
-async function prepareReaching(rotationIds: string[], changedFrom: string): Promise<Map<string, PreparedGeneration>> {
-  const ids = rotationIds.filter((id) => reaches(db, id, changedFrom));
-  return new Map(await Promise.all(ids.map(async (id) => [id, await prepareGeneration(id)] as const)));
-}
-
-/** What each rotation of the person would change; nothing is written. */
-export async function previewAction(action: VacationAction, now: Date): Promise<VacationPreview> {
+export async function previewAction(action: VacationAction, now: Date, assignments?: Assignment[]): Promise<VacationPreview> {
   const today = formatDateToLocal(now);
-  const { userId, override, changedFrom, replan } = resolveAction(db, action, today);
-  if (!replan) return { rotations: [] }; // [fork] SPEC 12.46: a timed absence changes no duty
-  const gaps = staffingGaps(db, userId, override.ranges, targetRange(db, action), today);
-  const list = rotationsOfMember(db, userId);
-  const prepared = await prepareReaching(list.map((r) => r.id), changedFrom);
-  const calendarNames = new Map(db.select({ id: calendars.id, name: calendars.name }).from(calendars).all().map((c) => [c.id, c.name]));
-  const rotations = db.transaction((tx) =>
-    list.map((r) => {
-      const to = planEnd(tx, r.id);
-      const p = prepared.get(r.id);
-      const plan = p && to && changedFrom <= to ? planInTx(tx, p, changedFrom, to, now, override) : null;
-      const entries = (plan?.entries ?? []).filter((e) => e.kind === "update" && (e.add.length > 0 || e.remove.length > 0));
-      const people = names([...new Set(entries.flatMap((e) => (e.kind === "update" ? [...e.userIds, ...e.remove] : [])))]);
-      return {
-        rotationId: r.id,
-        rotationName: r.name,
-        calendarName: calendarNames.get(r.calendarId) ?? "",
-        changes: entries.map((e) => {
-          if (e.kind !== "update") throw new Error("unreachable");
-          const before = [...e.userIds.filter((u) => !e.add.includes(u)), ...e.remove];
-          return { date: e.date, before: before.map((u) => people.get(u) ?? "?"), after: e.userIds.map((u) => people.get(u) ?? "?") };
-        }),
-        warnings: plan?.warnings ?? [],
-        staffing: gaps.filter((g) => g.rotationId === r.id),
-      };
-    })
-  );
-  return { rotations };
-}
-
-/** Runs `write` and regenerates every rotation of the user from `changedFrom` to its Planende, all in one transaction. */
-export async function runWithReplan<T>(userId: string, changedFrom: string, actorId: string, now: Date, write: (tx: Tx) => T): Promise<T> {
-  const list = rotationsOfMember(db, userId);
-  const prepared = await prepareReaching(list.map((r) => r.id), changedFrom);
-  let events: ReconcileEvent[] = [];
-  const result = db.transaction((tx) => {
-    const value = write(tx);
-    for (const r of list) {
-      const p = prepared.get(r.id);
-      const to = planEnd(tx, r.id);
-      if (!p || !to || changedFrom > to) {
-        // Nothing to replan; the Dienstfreie still move off the new vacation days.
-        events = [...events, ...reconcileRotation(tx, r.id, now).events];
-        continue;
-      }
-      const applied = applyPlan(tx, p, planInTx(tx, p, changedFrom, to, now), actorId, now);
-      events = [...events, ...applied.dayOffEvents];
-    }
-    return value;
+  const { userId, override, replan } = resolveAction(db, action, today);
+  const range = actionRange(db, action);
+  const overlaps = range ? overlapsOf(db, userId, range, today) : [];
+  const keys = sentKeys(db);
+  // Built row by row: a later suggestion avoids the Ersatz and Rücktausch the earlier ones took.
+  const taken = emptyTaken();
+  const previews = overlaps.map((o) => {
+    const p = overlapOptions(db, userId, o, range!, keys, taken);
+    if (p.suggestion) take(taken, p, p.suggestion);
+    return p;
   });
-  logReconcileEventsLater(events);
-  return result;
-}
-
-/** Runs `write` with a replan only when a whole-day vacation is involved (SPEC 12.46). */
-export async function maybeReplan<T>(replan: boolean, userId: string, changedFrom: string, actorId: string, now: Date, write: (tx: Tx) => T): Promise<T> {
-  if (!replan) return db.transaction((tx) => write(tx));
-  return runWithReplan(userId, changedFrom, actorId, now, write);
+  const chosen = assignments ?? previews.flatMap((p) => (p.suggestion ? [{ shiftId: p.shiftId, ...p.suggestion }] : []));
+  let sentAffected: SentAffected[] = [];
+  let invalid = false;
+  // The confirming call answers assignmentInvalid for exactly these cases, so the dialog blocks them up front.
+  if (overlaps.length > 0 && chosen.length === overlaps.length) {
+    if (!assignmentsFit(db, userId, overlaps, range!, keys, chosen)) invalid = true;
+    else {
+      try {
+        sentAffected = simulate((tx) =>
+          sentAffectedBy(
+            tx,
+            userId,
+            (t) => {
+              writePreviewVacation(t, action, userId);
+              applyAssignments(t, userId, chosen, userId, now);
+            },
+            today
+          )
+        );
+      } catch (e) {
+        // A chosen Ersatz or Rücktausch breaks a swap rule.
+        if (!(e instanceof SwapServiceError)) throw e;
+        invalid = true;
+      }
+    }
+  }
+  const staffing = replan ? staffingGaps(db, userId, override.ranges, targetRange(db, action), today) : [];
+  // [fork] SPEC 12.57: which duties the chosen Ersatz and Rücktausch leave without an experienced person.
+  const noExperienced = [
+    ...new Set(
+      chosen.flatMap((a) => {
+        const dates: string[] = [];
+        const duty = shiftExperience(db, a.shiftId);
+        if (duty && !hasExperienced([...duty.holderIds.filter((u) => u !== userId), a.substituteId], duty.experienced)) dates.push(duty.date);
+        const counter = shiftExperience(db, a.counterShiftId);
+        if (counter && !hasExperienced([...counter.holderIds.filter((u) => u !== a.substituteId), userId], counter.experienced)) dates.push(counter.date);
+        return dates;
+      })
+    ),
+  ].sort();
+  return { overlaps: previews, assignments: chosen, sentAffected, staffing, invalid, noExperienced };
 }

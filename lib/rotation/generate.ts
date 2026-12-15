@@ -46,6 +46,8 @@ const OFF_BEAT = 50_000;
 const MAX_IMPROVEMENTS = 200;
 // [fork] Jahresausgleich: per Teilnehmer still owed a seat when someone owed fewer starts serving.
 const OWED_FIRST = 1_000;
+// [fork] SPEC 12.57: above BACK_TO_BACK – rather two duties in a row than a duty without an experienced person.
+const NO_EXPERIENCED = 100_000_000;
 
 interface PairStat {
   count: number;
@@ -140,6 +142,15 @@ function owedFirstCost(groups: string[][], owed: ReadonlyMap<string, number>): n
     }
     for (const u of group) served.add(u);
   }
+  return cost;
+}
+
+/** [fork] SPEC 12.57: prices every complete duty of the round that has no experienced person. */
+function experienceCost(groups: string[][], complete: readonly boolean[], experienced: ReadonlySet<string>): number {
+  let cost = 0;
+  groups.forEach((group, j) => {
+    if (complete[j] && !group.some((u) => experienced.has(u))) cost += NO_EXPERIENCED;
+  });
   return cost;
 }
 
@@ -508,6 +519,8 @@ export function* dutyGroups(
     return map;
   };
   const beatless = new Set<string>();
+  // [fork] SPEC 12.57: absent or empty = rule off, the plan stays bit-identical.
+  const experienced = rule.experiencedIds?.length ? new Set(rule.experiencedIds) : null;
 
   /**
    * [fork] Seats of a yearly round in drawing order, `total` of them. A round gives everyone
@@ -653,7 +666,7 @@ export function* dutyGroups(
         book(afterMakeUp);
         touched = repairAbsences(groups, fixed, duties, absence, konten, position, rule.memberIds) || touched;
       }
-      if (round > 0 || offBeat || touched || rebuilt) {
+      if (round > 0 || offBeat || touched || rebuilt || experienced) {
         // [fork] Urlaub: a duty left with an open Platz keeps its place.
         const movable = groups.map((g, j) => fixed[j] === 0 && complete[j] && g.length === capacity(duties[j]));
         const settle = owed;
@@ -664,7 +677,8 @@ export function* dutyGroups(
           movable,
           (g) =>
             roundCost(g, duties, history, idealGap, pos, !offBeat, yearly !== undefined, beatless) +
-            (settle ? owedFirstCost(g, settle) : 0),
+            (settle ? owedFirstCost(g, settle) : 0) +
+            (experienced ? experienceCost(g, complete, experienced) : 0), // [fork] SPEC 12.57
           allowedAt
         );
       }

@@ -26,6 +26,11 @@ export const vacations = sqliteTable(
     decidedBy: text("decided_by").references(() => user.id, { onDelete: "set null" }),
     decidedAt: integer("decided_at", { mode: "timestamp" }),
     decisionNote: text("decision_note"),
+    // [fork] SPEC 12.56: "Diensttausch anfordern" – the request waits until the person swapped the duty away.
+    swapRequestedAt: integer("swap_requested_at", { mode: "timestamp" }),
+    swapRequestedBy: text("swap_requested_by").references(() => user.id, { onDelete: "set null" }),
+    // Set once the Verwaltung was told that no overlap is left, so the mail goes out once.
+    swapResolvedNotifiedAt: integer("swap_resolved_notified_at", { mode: "timestamp" }),
     createdAt: integer("created_at", { mode: "timestamp" })
       .notNull()
       .default(sql`CURRENT_TIMESTAMP`),

@@ -3,6 +3,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { calendarShares, calendars, shiftSignups, user,userCalendarSubscriptions } from "@/lib/db/schema";
+import { calendarManagerIds } from "@/lib/dayoff/recipients"; // [fork] SPEC 12.57
 import { getPreferences, preferenceFor } from "@/lib/notify/preferences";
 import type { NotificationKind } from "@/lib/notify/schema";
 import { canOtherUserSwap } from "@/lib/swap/permissions";
@@ -57,6 +58,9 @@ export async function resolveRecipients(
     case "duty_transferred":
     case "counter_chosen":
       ids = [swap.offeredByUserId];
+      break;
+    case "no_experienced":
+      ids = await calendarManagerIds(calendarId); // [fork] SPEC 12.57: the Verwaltung of the calendar
       break;
   }
   ids = ids.filter((id) => id !== actorUserId);

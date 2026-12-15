@@ -16,9 +16,10 @@ import {
   withdrawVacation,
 } from "@/lib/vacation/service";
 import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
-import { createRotation, runGeneration, RotationServiceError } from "@/lib/rotation/service";
+import { createRotation, runGeneration } from "@/lib/rotation/service";
 import { rotations } from "@/lib/rotation/schema";
-import { vacationErrorResponse } from "@/lib/vacation/http";
+import { previewAction } from "@/lib/vacation/replan";
+import type { Decision, VacationAction } from "@/lib/vacation/types";
 import { setNames } from "@/lib/people/service";
 import { createUser } from "@/tests/helpers/seed";
 
@@ -30,6 +31,9 @@ beforeEach(() => {
   vi.stubEnv("OUTLOOK_DRY_RUN", "true");
   db.delete(vacationOutbox).run();
 });
+
+/** [fork] SPEC 12.56: the Verwaltung takes the suggested Ersatz and Rücktausch for every overlapped duty. */
+const suggested = async (action: VacationAction): Promise<Decision> => ({ assignments: (await previewAction(action, now)).assignments, confirmSent: false });
 
 const kinds = () => db.select({ kind: vacationOutbox.kind }).from(vacationOutbox).all().map((r) => r.kind);
 
@@ -56,21 +60,23 @@ describe("requests", () => {
   });
 });
 
-describe("approve and enter replan", () => {
+describe("approve and enter with Ersatz and Rücktausch (SPEC 12.56)", () => {
   it("approving takes the person off their duties", async () => {
     const s = await seedDuties();
     const v = await requestVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", startTime: null, endTime: null, note: null }, now);
-    const approved = await approveVacation(v.id, s.team.ownerId, now);
+    const approved = await approveVacation(v.id, s.team.ownerId, now, await suggested({ kind: "approve", vacationId: v.id }));
     expect(approved.status).toBe("approved");
     expect(s.holders(s.duty("2026-11-07"))).not.toContain(s.m0);
     expect(kinds()).toContain("vacation_approved");
   });
 
-  it("entering, changing and cancelling replan from the earlier start", async () => {
+  it("entering, changing and cancelling keep the person off the vacation days", async () => {
     const s = await seedDuties();
-    const v = await enterVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
+    const first = { startDate: "2026-11-05", endDate: "2026-11-09", startTime: null, endTime: null };
+    const v = await enterVacation(s.m0, { ...first, note: null }, s.team.ownerId, now, await suggested({ kind: "enter", userId: s.m0, ...first }));
     expect(v.status).toBe("approved");
-    await changeVacation(v.id, { startDate: "2026-11-20", endDate: "2026-11-22", startTime: null, endTime: null }, s.team.ownerId, now);
+    const next = { startDate: "2026-11-20", endDate: "2026-11-22", startTime: null, endTime: null };
+    await changeVacation(v.id, next, s.team.ownerId, now, await suggested({ kind: "change", vacationId: v.id, ...next }));
     const holders1107 = s.holders(s.duty("2026-11-07"));
     expect(s.holders(s.duty("2026-11-21"))).not.toContain(s.m0);
     await cancelVacation(v.id, s.team.ownerId, now);
@@ -81,9 +87,10 @@ describe("approve and enter replan", () => {
 });
 
 describe("change requests", () => {
-  it("one open request, approved with replan", async () => {
+  it("one open request, approved", async () => {
     const s = await seedDuties();
-    const v = await enterVacation(s.m3, { startDate: "2026-11-12", endDate: "2026-11-16", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
+    const range = { startDate: "2026-11-12", endDate: "2026-11-16", startTime: null, endTime: null };
+    const v = await enterVacation(s.m3, { ...range, note: null }, s.team.ownerId, now, await suggested({ kind: "enter", userId: s.m3, ...range }));
     const c = await requestChange(v.id, s.m3, { kind: "cancel", note: "doch nicht" }, now);
     await expect(requestChange(v.id, s.m3, { kind: "cancel", note: null }, now)).rejects.toMatchObject({ code: "changePending" });
     await approveChange(c.id, s.team.ownerId, now);
@@ -128,7 +135,8 @@ describe("write-time guards", () => {
   it("lets exactly one of two concurrent approvals through", async () => {
     const s = await seedDuties();
     const v = await requestVacation(s.m0, { startDate: "2026-11-05", endDate: "2026-11-09", startTime: null, endTime: null, note: null }, now);
-    const results = await Promise.allSettled([approveVacation(v.id, s.team.ownerId, now), approveVacation(v.id, s.team.ownerId, now)]);
+    const decision = await suggested({ kind: "approve", vacationId: v.id });
+    const results = await Promise.allSettled([approveVacation(v.id, s.team.ownerId, now, decision), approveVacation(v.id, s.team.ownerId, now, decision)]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     const failed = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
     expect(failed.reason).toMatchObject({ code: "wrongStatus" });
@@ -143,8 +151,9 @@ describe("write-time guards", () => {
   });
 });
 
-describe("rotations that cannot be planned (final review I1)", () => {
-  const second = async (s: Awaited<ReturnType<typeof seedDuties>>, generate: boolean) => {
+// [fork] SPEC 12.56: no regeneration, so a rotation without a template no longer blocks a vacation (was final review I1).
+describe("rotations that cannot be planned", () => {
+  const second = async (s: Awaited<ReturnType<typeof seedDuties>>) => {
     const r = createRotation(
       {
         name: "Zweite",
@@ -166,48 +175,41 @@ describe("rotations that cannot be planned (final review I1)", () => {
         dayOffExcludedIds: [],
         yearlyFairness: false,
         minPresent: null,
+        requireExperienced: false,
+        experiencedIds: [],
         reinforcedDates: [],
         holidayCalendarId: null,
         holidayOpenDates: [],
       },
       s.team.ownerId
     );
-    if (generate) await runGeneration(r.id, "2026-11-02", "2026-12-27", s.team.ownerId, now);
+    await runGeneration(r.id, "2026-11-02", "2026-12-27", s.team.ownerId, now);
     db.update(rotations).set({ presetId: null }).where(eq(rotations.id, r.id)).run(); // the preset was deleted
     return r;
   };
 
-  it("enters a vacation when another rotation of the person has nothing planned", async () => {
+  it("enters a vacation although a rotation has no preset", async () => {
     const s = await seedDuties();
-    await second(s, false);
-    const v = await enterVacation(s.m1, { startDate: "2026-11-07", endDate: "2026-11-07", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
+    await second(s);
+    // A Tuesday: no duty of m1 in either rotation, but both rotations still reconcile their Dienstfreie.
+    const v = await enterVacation(s.m1, { startDate: "2026-11-10", endDate: "2026-11-10", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
     expect(v.status).toBe("approved");
-    expect(s.holders(s.duty("2026-11-07"))).not.toContain(s.m1);
-  });
-
-  it("answers 409 rotationUnavailable when a rotation to replan has no template", async () => {
-    const s = await seedDuties();
-    await second(s, true);
-    const error = await enterVacation(s.m1, { startDate: "2026-11-07", endDate: "2026-11-07", startTime: null, endTime: null, note: null }, s.team.ownerId, now).catch((e) => e);
-    expect(error).toBeInstanceOf(RotationServiceError);
-    const res = vacationErrorResponse(error, "x");
-    expect(res.status).toBe(409);
-    expect(await res.json()).toEqual({ error: "rotationUnavailable" });
-    expect(db.select().from(vacations).where(eq(vacations.userId, s.m1)).all()).toEqual([]);
   });
 });
 
 describe("change approval and approve-time guards (final review M4)", () => {
   it("approving a change request moves the dates and mails the approval", async () => {
     const s = await seedDuties();
-    const v = await enterVacation(s.m3, { startDate: "2026-11-12", endDate: "2026-11-16", startTime: null, endTime: null, note: null }, s.team.ownerId, now);
+    const range = { startDate: "2026-11-12", endDate: "2026-11-16", startTime: null, endTime: null };
+    const v = await enterVacation(s.m3, { ...range, note: null }, s.team.ownerId, now, await suggested({ kind: "enter", userId: s.m3, ...range }));
+    const ersatz = s.holders(s.duty("2026-11-14"));
     const c = await requestChange(v.id, s.m3, { kind: "change", startDate: "2026-12-10", endDate: "2026-12-14", note: null }, now);
-    const approved = await approveChange(c.id, s.team.ownerId, now);
+    const approved = await approveChange(c.id, s.team.ownerId, now, await suggested({ kind: "approveChange", changeId: c.id }));
     expect(approved.status).toBe("approved");
     const row = db.select().from(vacations).where(eq(vacations.id, v.id)).get();
     expect(row).toMatchObject({ status: "approved", startDate: "2026-12-10", endDate: "2026-12-14" });
     expect(kinds()).toContain("vacation_change_approved");
-    expect(s.holders(s.duty("2026-11-14"))).toContain(s.m3); // back on the duty the old range blocked
+    expect(s.holders(s.duty("2026-11-14"))).toEqual(ersatz); // SPEC 12.56: no regeneration, the Ersatz keeps the duty
     expect(s.holders(s.duty("2026-12-12"))).not.toContain(s.m3);
   });
 

@@ -18,6 +18,8 @@ export interface VacationMailContext {
   previousEnd: string | null;
   note: string | null;
   appUrl: string;
+  /** [fork] SPEC 12.56: the overlapped duty dates of a vacation_swap_requested mail; [] otherwise. */
+  dates: string[];
 }
 
 const day = (date: string, locale: string) => format(parseLocalDate(date), "EEEE, P", { locale: getDateLocale(locale) });
@@ -43,6 +45,10 @@ function subjectOf(kind: VacationNotificationKind, timed: boolean, t: MailTransl
       return timed ? t("notifications.mail.subject.vacationChangedTimed") : t("notifications.mail.subject.vacationChanged");
     case "vacation_cancelled":
       return timed ? t("notifications.mail.subject.vacationCancelledTimed") : t("notifications.mail.subject.vacationCancelled");
+    case "vacation_swap_requested":
+      return t("notifications.mail.subject.vacationSwapRequested");
+    case "vacation_swap_resolved":
+      return t("notifications.mail.subject.vacationSwapResolved");
   }
 }
 
@@ -78,6 +84,10 @@ function leadOf(ctx: VacationMailContext, t: MailTranslator, locale: string): st
       return timed ? t("notifications.mail.lead.vacationChangedTimed", { from, previous }) : t("notifications.mail.lead.vacationChanged", { from, to, previous });
     case "vacation_cancelled":
       return timed ? t("notifications.mail.lead.vacationCancelledTimed", { from }) : t("notifications.mail.lead.vacationCancelled", { from, to });
+    case "vacation_swap_requested":
+      return t("notifications.mail.lead.vacationSwapRequested", { from, to, dates: ctx.dates.map((d) => day(d, locale)).join(", ") });
+    case "vacation_swap_resolved":
+      return t("notifications.mail.lead.vacationSwapResolved", { holder, from, to });
   }
 }
 
@@ -92,7 +102,7 @@ export function renderVacationMail(ctx: VacationMailContext, t: MailTranslator, 
     `<p style="font-size:16px;font-weight:600;margin:0 0 12px">${escapeHtml(subject)}</p>`,
     ...lines.map((line) => `<p style="margin:0 0 8px">${escapeHtml(line)}</p>`),
     `<p style="margin:20px 0">${link(
-      `${ctx.appUrl}/swaps?tab=vacation`,
+      ctx.kind === "vacation_swap_requested" ? `${ctx.appUrl}/swaps` : `${ctx.appUrl}/swaps?tab=vacation`,
       t("notifications.mail.button"),
       "background:#2563eb;color:#ffffff;padding:10px 16px;border-radius:8px;text-decoration:none;display:inline-block"
     )}</p>`,

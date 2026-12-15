@@ -118,6 +118,8 @@ export function rotationInputFor(
     dayOffExcludedIds: [],
     yearlyFairness: false,
     minPresent: null,
+    requireExperienced: false,
+    experiencedIds: [],
     reinforcedDates: [],
   };
 }

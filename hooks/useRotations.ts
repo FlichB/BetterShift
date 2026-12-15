@@ -8,6 +8,7 @@ import type { GenerationPreview } from "@/lib/rotation/service"; // [fork] SPEC 
 import type { GenerationSummary, RotationDetail } from "@/lib/rotation/service";
 import type { RotationInput } from "@/lib/rotation/validate";
 import type { AutoExtendInfo } from "@/lib/rotation/auto-extend-types"; // [fork] SPEC 12.51
+import type { ExperienceStatus } from "@/lib/rotation/experience"; // [fork] SPEC 12.57 (type only)
 
 export interface RotationCalendar {
   id: string;
@@ -91,6 +92,7 @@ export function useGenerateRotation() {
     onSettled: (_data, _error, { id }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.shifts.all });
       queryClient.invalidateQueries({ queryKey: rotationQueryKeys.autoExtend(id) }); // [fork] SPEC 12.51: new plan end
+      queryClient.invalidateQueries({ queryKey: rotationQueryKeys.experience(id) }); // [fork] SPEC 12.57
     },
   });
 }
@@ -114,5 +116,23 @@ export function useRotationAutoExtend(rotationId: string | undefined) {
     queryKey: rotationQueryKeys.autoExtend(rotationId ?? ""),
     queryFn: () => request<AutoExtendInfo>(`/api/rotations/${rotationId}/auto-extend`),
     enabled: Boolean(rotationId),
+  });
+}
+
+/** [fork] SPEC 12.57: experienced Teilnehmer of a duty's rotation (null = rule not active); Verwaltung only. */
+export function useDutyExperience(shiftId: string, enabled = true) {
+  return useQuery({
+    queryKey: rotationQueryKeys.dutyExperience(shiftId),
+    queryFn: () => request<{ experiencedIds: string[] | null }>(`/api/rotations/experience?shiftId=${encodeURIComponent(shiftId)}`),
+    enabled,
+    retry: false,
+  });
+}
+
+/** [fork] SPEC 12.57: upcoming duties without an experienced person. */
+export function useRotationExperience(rotationId: string) {
+  return useQuery({
+    queryKey: rotationQueryKeys.experience(rotationId),
+    queryFn: () => request<ExperienceStatus>(`/api/rotations/${rotationId}/experience`),
   });
 }

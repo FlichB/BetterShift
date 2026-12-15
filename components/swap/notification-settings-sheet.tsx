@@ -104,6 +104,16 @@ export function NotificationSettingsSheet({
             checked={data.preferences.vacationRequests}
             onCheckedChange={change("vacationRequests")}
           />
+          {/* [fork] SPEC 12.57: only the Verwaltung of rotations sees the experience switch */}
+          {data.managesRotations && (
+            <ToggleRow
+              id="notify-no-experienced"
+              title={t("swap.notifications.noExperienced")}
+              description={t("swap.notifications.noExperiencedHint")}
+              checked={data.preferences.noExperienced}
+              onCheckedChange={change("noExperienced")}
+            />
+          )}
           {/* [fork] SPEC 12.52: Outlook events, no mail; also for people who only have Urlaub */}
           <ToggleRow
             id="notify-others-vacations"

@@ -2,6 +2,7 @@
 import { and, asc, eq, isNull, lte, or } from "drizzle-orm";
 import { logSystemEvent } from "@/lib/audit-log";
 import { db } from "@/lib/db";
+import { lacksExperienced } from "@/lib/rotation/experience"; // [fork] SPEC 12.57
 import { shifts, user } from "@/lib/db/schema";
 import { resolveRecipients } from "@/lib/notify/recipients";
 import { renderMail, type MailDuty } from "@/lib/notify/render";
@@ -104,6 +105,44 @@ export async function dispatchNotifications(client: GraphClient, config: Outlook
       const openOnly = row.kind === "offer_to_all" || row.kind === "offer_to_me" || row.kind === "forced_to_all";
       if (!swap || !offered || (openOnly && swap.status !== "open")) {
         finish("skipped");
+        continue;
+      }
+      // [fork] SPEC 12.57: one mail per duty of the swap that still has no experienced person.
+      if (row.kind === "no_experienced") {
+        const lacking = [swap.offeredShiftId, swap.acceptedShiftId]
+          .filter((id): id is string => Boolean(id))
+          .filter((id) => lacksExperienced(db, id, now))
+          .map((id) => loadSlot(db, id))
+          .filter((slot): slot is NonNullable<typeof slot> => slot !== null);
+        const managers = lacking.length ? await resolveRecipients(row.kind, swap, offered.duty.calendarId, row.actorUserId) : [];
+        if (managers.length === 0) {
+          finish("skipped");
+          continue;
+        }
+        const managerEmails = managers.map((r) => r.email);
+        const onlyOne = managerEmails.length === 1;
+        for (const slot of lacking) {
+          const mail = renderMail(
+            {
+              kind: row.kind,
+              type: swap.type,
+              offered: withTitle(slot.duty),
+              requested: null,
+              accepted: null,
+              offeredByName: "",
+              acceptedByName: "",
+              actorName: nameOf(row.actorUserId) ?? t("notifications.mail.someone"),
+              note: null,
+              counterWindowEnd: null,
+              appUrl: config.appUrl,
+              holderNames: slot.holderIds.map((id) => nameOf(id) ?? "?").join(", "),
+            },
+            t,
+            locale
+          );
+          await client.sendMail({ ...mail, to: onlyOne ? managerEmails : [config.organizer], bcc: onlyOne ? [] : managerEmails });
+        }
+        finish("sent");
         continue;
       }
       const recipients = await resolveRecipients(row.kind, swap, offered.duty.calendarId, row.actorUserId);

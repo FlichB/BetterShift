@@ -28,6 +28,7 @@ export interface MailContext {
   note: string | null;
   counterWindowEnd: string | null;
   appUrl: string;
+  holderNames?: string; // [fork] SPEC 12.57
 }
 
 export function escapeHtml(value: string): string {
@@ -62,6 +63,8 @@ function subjectOf(kind: NotificationKind, t: MailTranslator, duty: string): str
       return t("notifications.mail.subject.dutyTransferred", { duty });
     case "counter_chosen":
       return t("notifications.mail.subject.counterChosen", { duty });
+    case "no_experienced": // [fork] SPEC 12.57
+      return t("notifications.mail.subject.noExperienced", { duty });
   }
 }
 
@@ -86,6 +89,8 @@ function leadOf(ctx: MailContext, t: MailTranslator, duty: string, locale: strin
         duty,
         counter: ctx.accepted ? formatDuty(ctx.accepted, t, locale) : "",
       });
+    case "no_experienced": // [fork] SPEC 12.57
+      return t("notifications.mail.lead.noExperienced", { duty, names: ctx.holderNames ?? "" });
   }
 }
 

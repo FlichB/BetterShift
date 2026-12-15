@@ -48,7 +48,18 @@ export async function PUT(request: NextRequest, { params }: Context) {
     // [fork] Mindestbesetzung: the same for the minimum staffing.
     const keepsMinPresent = (body as Record<string, unknown>).minPresent === undefined;
     const kept = keepsSwitch ? { ...parsed.value, yearlyFairness: existing.yearlyFairness } : parsed.value;
-    const input = keepsMinPresent ? { ...kept, minPresent: existing.minPresent } : kept;
+    const keptMin = keepsMinPresent ? { ...kept, minPresent: existing.minPresent } : kept;
+    // [fork] SPEC 12.57: the same for the experience rule and the marks; stored marks of removed Teilnehmer drop out.
+    const sent = body as Record<string, unknown>; // validated: an object
+    const keptRule =
+      sent.requireExperienced === undefined ? { ...keptMin, requireExperienced: existing.requireExperienced } : keptMin;
+    const input =
+      sent.experiencedIds === undefined
+        ? { ...keptRule, experiencedIds: existing.experiencedIds.filter((id) => keptRule.memberIds.includes(id)) }
+        : keptRule;
+    if (input.requireExperienced && input.perShift < 2) {
+      return NextResponse.json({ error: "requireExperienced" }, { status: 400 });
+    }
     if (input.calendarId !== existing.calendarId) {
       return NextResponse.json({ error: "calendarId" }, { status: 400 });
     }
@@ -89,6 +100,12 @@ export async function PUT(request: NextRequest, { params }: Context) {
         startDate: input.startDate,
         addedMemberIds: added, // [fork] SPEC 12.48
         removedMemberIds: removed, // [fork] SPEC 12.48
+        // [fork] SPEC 12.57: the experience switch (only when it changed) and the marks set or cleared.
+        ...(input.requireExperienced !== existing.requireExperienced && {
+          requireExperienced: { before: existing.requireExperienced, after: input.requireExperienced },
+        }),
+        addedExperiencedIds: addedMemberIds(existing.experiencedIds, input.experiencedIds),
+        removedExperiencedIds: addedMemberIds(input.experiencedIds, existing.experiencedIds),
       },
       request,
     });

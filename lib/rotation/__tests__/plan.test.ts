@@ -253,3 +253,19 @@ it("[fork] warns when a desired duty has fewer holders than Plätze", () => {
   expect(result.entries[0]).toMatchObject({ kind: "create", userIds: ["a"], capacity: 2 });
   expect(result.warnings).toContainEqual({ kind: "understaffed", shiftId: null, date: "2027-04-03", capacity: 2, filled: 1 });
 });
+
+// [fork] SPEC 12.57
+describe("noExperienced warning", () => {
+  const base = { template, presetId: "preset", memberIds: members, perShift: 2, now };
+
+  it("warns for a planned duty without an experienced person, only with the rule", () => {
+    const desired = [
+      { date: "2026-11-07", userIds: ["a", "b"], capacity: 2 },
+      { date: "2026-11-14", userIds: ["c", "d"], capacity: 2 },
+    ];
+    expect(planGeneration({ ...base, desired, existing: [] }).warnings).toEqual([]);
+    expect(planGeneration({ ...base, desired, existing: [], experiencedIds: ["a"] }).warnings).toEqual([
+      { kind: "noExperienced", shiftId: null, date: "2026-11-14" },
+    ]);
+  });
+});

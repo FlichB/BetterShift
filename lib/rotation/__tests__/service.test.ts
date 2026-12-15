@@ -54,6 +54,8 @@ beforeEach(() => {
     dayOffExcludedIds: [],
     yearlyFairness: false,
     minPresent: null,
+    requireExperienced: false,
+    experiencedIds: [],
     reinforcedDates: [],
   };
 });
@@ -80,6 +82,13 @@ function dutiesOf(rotationId: string) {
 }
 
 describe("rotation service", () => {
+  it("stores the experience rule and who is experienced (SPEC 12.57)", () => {
+    const rotation = createRotation({ ...input, requireExperienced: true, experiencedIds: [team.memberIds[0], team.memberIds[3]] }, team.ownerId);
+    expect(getRotation(rotation.id)).toMatchObject({ requireExperienced: true, experiencedIds: [team.memberIds[0], team.memberIds[3]] });
+    updateRotation(rotation.id, { ...input, requireExperienced: false, experiencedIds: [team.memberIds[1]] }, now);
+    expect(getRotation(rotation.id)).toMatchObject({ requireExperienced: false, experiencedIds: [team.memberIds[1]] });
+  });
+
   it("generates 12 Saturdays with 2 Plätze each as normal shifts", async () => {
     const rotation = createRotation(input, team.ownerId);
     const summary = await runGeneration(rotation.id, "2026-11-02", "2027-01-24", team.ownerId, now);

@@ -1535,6 +1535,13 @@
       "minPresentEnabled": "Minimum staffing on weekdays",
       "minPresentEnabledHint": "This many participants must be present Mon–Fri. Days off avoid full days; vacations show a warning.",
       "minPresent": "At least present",
+      "requireExperienced": "At least 1 experienced person per duty",
+      "requireExperiencedHint": "The generator pairs every duty with an experienced person without changing how many duties each person gets. Where that is not enough, the preview shows a hint. Staff do not see this setting.",
+      "requireExperiencedSingle": "Only possible with at least 2 people per duty.",
+      "experiencedMembers": "Experienced",
+      "experiencedMembersHint": "Switch on for experienced participants. Visible to the administration only.",
+      "experienced": "experienced",
+      "experiencedNone": "Nobody is marked experienced yet – the rule only applies once at least one person is marked.",
       "minPresentHint": "of {count} participants",
       "dayOffTitle": "Day-off entry text",
       "dayOffMembers": "Day off per member",
@@ -1626,7 +1633,8 @@
         "lockedNonMember": "{date}: {user} is no longer a participant but has a swapped slot.",
         "lockedWithoutDuty": "{date}: No duty planned any more, but swapped slots exist – the duty stays.",
         "lockedOverCapacity": "{date}: More swapped Plätze ({count}) than now planned – the duty keeps all swapped Plätze.",
-        "understaffed": "{date}: Only {filled} of {capacity} places filled."
+        "understaffed": "{date}: Only {filled} of {capacity} places filled.",
+        "noExperienced": "{date}: Duty without an experienced person."
       },
       "unlock": "Remove lock",
       "skipReason": "Reason for closing",
@@ -1666,6 +1674,11 @@
         "rateLimited": "Too many syncs – please try again later.",
         "generic": "That did not work. Please try again."
       }
+    },
+    "experience": {
+      "title": "Upcoming duties without an experienced person",
+      "none": "Every upcoming duty has an experienced person.",
+      "duty": "{date}: {names}"
     },
     "autoExtend": {
       "title": "Extend automatically",
@@ -1720,6 +1733,8 @@
       "dayOffTitle": "The day-off entry template is invalid.",
       "dayOffTiming": "Invalid day-off timing.",
       "minPresent": "Minimum staffing must be between 1 and the number of participants minus 1.",
+      "requireExperienced": "“At least 1 experienced person per duty” needs at least 2 people per duty.",
+      "experienced": "Only participants of the rotation can be marked experienced.",
       "dayOffExcluded": "Day off per member is invalid: only members of the rotation can be excluded.",
       "reinforcedDates": "Invalid reinforced days: one entry per date; future days need more people than \"People per duty\" and at most as many as there are participants.",
       "yearlyFairness": "Invalid setting for yearly fairness.",
@@ -1757,6 +1772,8 @@
       "myVacationsHint": "Decisions and changes to my vacation",
       "vacationRequests": "Vacation requests",
       "vacationRequestsHint": "New requests and change requests from the participants I manage",
+      "noExperienced": "Duties without an experienced person",
+      "noExperiencedHint": "When a swap leaves a duty in a rotation I manage without an experienced person",
       "othersVacations": "Others' events in Outlook",
       "othersVacationsHint": "Invitations from office@ to the others' duties, days off, closed days and vacations in your calendars"
     },
@@ -1924,7 +1941,8 @@
       "submit": "Force",
       "confirmTitle": "Force this swap?",
       "confirmPerson": "{absent}'s place goes to {name} immediately. {name} then picks one of their own duties in the next 3 months, which goes to {absent}.",
-      "confirmEveryone": "{absent}'s duty appears as “Cover needed”. Whoever takes it gets the place immediately and then picks one of their own duties in the next 3 months in return."
+      "confirmEveryone": "{absent}'s duty appears as “Cover needed”. Whoever takes it gets the place immediately and then picks one of their own duties in the next 3 months in return.",
+      "noExperienced": "With this person, nobody experienced is on duty."
     }
   },
   "dayOff": {
@@ -2039,6 +2057,7 @@
         "forcedToMe": "You are covering: {duty}",
         "dutyTransferred": "Your duty was handed over: {duty}",
         "counterChosen": "Counter duty for your duty: {duty}",
+        "noExperienced": "Duty without an experienced person: {duty}",
         "dayOffLocked": "Your day off was locked",
         "dayOffProposed": "Proposed dates for a day off",
         "dayOffCountered": "Counter-proposal for your day off",
@@ -2056,6 +2075,8 @@
         "vacationEntered": "Vacation entered",
         "vacationChanged": "Vacation changed",
         "vacationCancelled": "Vacation cancelled",
+        "vacationSwapRequested": "Please swap your duty first",
+        "vacationSwapResolved": "Duty swapped – vacation request can be approved",
         "vacationRequestedTimed": "New request for time off in lieu/leave of absence",
         "vacationChangeRequestedTimed": "Change to time off in lieu/leave of absence requested",
         "vacationApprovedTimed": "Time off in lieu/leave of absence approved",
@@ -2077,6 +2098,7 @@
         "forcedToMe": "{actor} assigned you to cover {name} on {duty}.",
         "dutyTransferred": "Your duty on {duty} was handed over to {name}.",
         "counterChosen": "In return for your duty on {duty}, you take over the duty on {counter}.",
+        "noExperienced": "After a swap, nobody experienced is on duty on {duty} ({names}). Please check whether a swap is needed.",
         "dayOffLocked": "Your day off for the duty on {duty} was locked. Please propose dates.",
         "dayOffProposed": "{holder} proposes for the day off for the duty on {duty}: {dates}.",
         "dayOffCountered": "For your day off for the duty on {duty}, {date} is proposed.",
@@ -2087,13 +2109,15 @@
         "dayOffReminder": "The proposals by {holder} for the day off for the duty on {duty} have been waiting 3 days for an answer.",
         "vacationRequested": "{holder} requests vacation from {from} to {to}.",
         "vacationChangeRequested": "{holder} wants to change or cancel the vacation from {from} to {to}.",
-        "vacationApproved": "Your vacation from {from} to {to} is approved. Your duties in that period were reassigned.",
+        "vacationApproved": "Your vacation from {from} to {to} is approved.",
         "vacationRejected": "Your vacation request from {from} to {to} was declined.",
         "vacationChangeApproved": "Your change is approved: vacation now {from} to {to} (before {previous}).",
         "vacationChangeRejected": "Your change to the vacation from {from} to {to} was declined.",
-        "vacationEntered": "Vacation from {from} to {to} was entered for you. Your duties in that period were reassigned.",
+        "vacationEntered": "Vacation from {from} to {to} was entered for you.",
         "vacationChanged": "Your vacation was changed: now {from} to {to} (before {previous}).",
         "vacationCancelled": "Your vacation from {from} to {to} was cancelled.",
+        "vacationSwapRequested": "Your vacation from {from} to {to} overlaps your duty on {dates}. Please swap this duty via the swap board; after that your vacation can be approved.",
+        "vacationSwapResolved": "{holder} no longer has a duty during the requested vacation from {from} to {to}. The request can now be approved.",
         "vacationRequestedTimed": "{holder} requests time off in lieu/leave of absence on {from}.",
         "vacationChangeRequestedTimed": "{holder} wants to change or cancel the time off in lieu/leave of absence on {from}.",
         "vacationApprovedTimed": "Your time off in lieu/leave of absence on {from} is approved.",
@@ -2176,13 +2200,18 @@
       "overlap": "The period overlaps another vacation.",
       "wrongStatus": "That is no longer possible in this state.",
       "changePending": "There is already an open change request.",
-      "rotationUnavailable": "A rotation of this person cannot be replanned right now (template missing or sign-ups off). Please check the rotation."
+      "rotationUnavailable": "A rotation of this person cannot be replanned right now (template missing or sign-ups off). Please check the rotation.",
+      "assignmentMissing": "Every duty during the vacation needs a substitute and a return swap.",
+      "assignmentInvalid": "The substitute or return swap no longer fits (duty swapped, vacation or double booking). Please reopen the preview.",
+      "sentAffected": "Outlook events that were already sent are affected. Please confirm in the dialog.",
+      "noOverlap": "The vacation no longer overlaps a duty."
     },
     "tab": "Vacation",
     "menu": "Vacation",
     "mine": "My vacations",
     "requests": "Open requests",
     "calendar": "Vacation calendar",
+    "calendarReadOnly": "Team vacations and requests – for coordination. Only the administration can change them.",
     "request": "Request vacation",
     "requestStaffing": "On {count, plural, one {# weekday} other {# weekdays}} the team would be understaffed ({dates}). The managers decide.",
     "enter": "Enter vacation",
@@ -2272,34 +2301,50 @@
       "approveChange": "Approve change",
       "rejectChange": "Decline change",
       "edit": "Change",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "requestSwap": "Request duty swap"
     },
     "preview": {
       "title": "Effect on the duties",
-      "loading": "Calculating the new plan …",
+      "loading": "Calculating the effects …",
       "none": "No duties affected.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Date",
-      "before": "Before",
-      "after": "After",
-      "understaffed": "On {date} only {filled} of {capacity} places are filled.",
       "staffing": "On {date} only {present} of at least {minimum} would be present.",
-      "hint": "After confirming, duties from the vacation on are redistributed. Those affected get new Outlook invitations.",
-      "hintPlain": "No duties are redistributed."
+      "hintPlain": "No duties are redistributed.",
+      "hintOverlap": "The vacation overlaps own duties. Choose a replacement and the return swap for each duty.",
+      "overlapDuty": "Duty on {date} · {rotation}",
+      "substitute": "Replacement",
+      "counter": "Return swap",
+      "choose": "Please choose",
+      "noCounter": "(no return swap possible)",
+      "sent": "already sent",
+      "noSubstitute": "No suitable replacement found – please choose a replacement and a return swap.",
+      "consentTitle": "This change needs the consent of:",
+      "consentDuty": "Duty {date}",
+      "consentDayOff": "Day off {date}",
+      "consentHint": "The affected events were already sent via Outlook. Please obtain the consent yourself.",
+      "confirmAnyway": "Approve anyway",
+      "invalid": "This selection doesn't fit together (e.g. the same return swap twice). Please change the replacement or the return swap.",
+      "takenElsewhere": "(already chosen for another duty)",
+      "noExperienced": "Afterwards without an experienced person: {dates}."
     },
     "done": {
       "requested": "Vacation requested.",
-      "approved": "Vacation approved, duties redistributed.",
+      "approved": "Vacation approved, replacement and return swap entered.",
       "approvedPlain": "Vacation approved.",
       "rejected": "Request declined.",
-      "entered": "Vacation entered, duties redistributed.",
+      "entered": "Vacation entered, replacement and return swap applied.",
       "enteredPlain": "Vacation entered.",
-      "changed": "Vacation changed, duties redistributed.",
+      "changed": "Vacation changed, replacement and return swap entered.",
       "changedPlain": "Vacation changed.",
-      "cancelled": "Vacation cancelled, duties redistributed.",
       "cancelledPlain": "Vacation cancelled.",
       "withdrawn": "Withdrawn.",
-      "changeRequested": "Change requested."
-    }
+      "changeRequested": "Change requested.",
+      "swapRequested": "Duty swap requested – {name} gets an email."
+    },
+    "overlapNote": "Overlaps a duty on {dates}",
+    "swapRequested": "Swap requested",
+    "overlapLegend": "Red frame: vacation overlaps an own duty",
+    "requestOverlap": "You are on duty on {dates} – the administration may ask you to swap it first.",
+    "enterOverlap": "{name} is on duty on {dates} – when entering you choose the replacement and return swap."
   }
 }

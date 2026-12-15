@@ -23,6 +23,7 @@ import { InfoNote, ListRow, Pill, inputClass, CheckRow } from "@/components/form
 import { accountWideContentClass, AccountPageHeader } from "@/components/profile/account-layout";
 import { OutlookPanel } from "@/components/rotation/outlook-panel";
 import { AutoExtendStatusPanel } from "@/components/rotation/auto-extend-status"; // [fork] SPEC 12.51
+import { ExperienceStatusPanel } from "@/components/rotation/experience-status"; // [fork] SPEC 12.57
 import { RotationForm } from "@/components/rotation/rotation-form";
 import { RotationGenerator } from "@/components/rotation/rotation-generator";
 import { handleRateLimitError } from "@/lib/rate-limit-client";
@@ -201,6 +202,7 @@ export default function RotationsPage() {
                               {t("common.delete")}
                             </Button>
                           </div>
+                          <ExperienceStatusPanel rotationId={rotation.id} members={calendar.members} />
                           <AutoExtendStatusPanel rotationId={rotation.id} members={calendar.members} />
                           <OutlookPanel rotationId={rotation.id} />
                         </ListRow>

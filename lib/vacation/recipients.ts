@@ -10,7 +10,7 @@ import type { Vacation } from "@/lib/vacation/schema";
 import type { VacationNotificationKind } from "@/lib/vacation/types";
 
 export function audienceOf(kind: VacationNotificationKind): "holder" | "managers" {
-  return kind === "vacation_requested" || kind === "vacation_change_requested" ? "managers" : "holder";
+  return kind === "vacation_requested" || kind === "vacation_change_requested" || kind === "vacation_swap_resolved" ? "managers" : "holder";
 }
 
 export async function resolveVacationRecipients(kind: VacationNotificationKind, vacation: Vacation, actorUserId: string | null): Promise<Recipient[]> {

@@ -1535,6 +1535,13 @@
       "minPresentEnabled": "Minimální obsazení v pracovní dny",
       "minPresentEnabledHint": "Tolik účastníků musí být přítomno od pondělí do pátku. Volno se vyhýbá plným dnům, u dovolené se zobrazí upozornění.",
       "minPresent": "Alespoň přítomno",
+      "requireExperienced": "Alespoň 1 zkušená osoba na službu",
+      "requireExperiencedHint": "Generátor přidělí ke každé službě zkušenou osobu, aniž by změnil počet služeb jednotlivých lidí. Kde to nestačí, ukáže náhled upozornění. Zaměstnanci toto nastavení nevidí.",
+      "requireExperiencedSingle": "Možné jen při alespoň 2 osobách na službu.",
+      "experiencedMembers": "Zkušení",
+      "experiencedMembersHint": "Zapněte u zkušených účastníků. Vidí jen správa.",
+      "experienced": "zkušený",
+      "experiencedNone": "Zatím nikdo není označen jako zkušený – pravidlo platí, až bude označena alespoň jedna osoba.",
       "minPresentHint": "z {count} účastníků",
       "dayOffTitle": "Text volna",
       "dayOffMembers": "Volno pro každého účastníka",
@@ -1626,7 +1633,8 @@
         "lockedNonMember": "{date}: {user} už není účastník, ale má vyměněné místo.",
         "lockedWithoutDuty": "{date}: Žádná služba už není naplánovaná, ale existují vyměněná místa – služba zůstane.",
         "lockedOverCapacity": "{date}: Víc vyměněných míst ({count}) než je teď plánováno – služba si ponechá všechna vyměněná místa.",
-        "understaffed": "{date}: obsazeno jen {filled} z {capacity} míst."
+        "understaffed": "{date}: obsazeno jen {filled} z {capacity} míst.",
+        "noExperienced": "{date}: Služba bez zkušené osoby."
       },
       "unlock": "Odstranit zámek",
       "skipReason": "Důvod zavření",
@@ -1666,6 +1674,11 @@
         "rateLimited": "Příliš mnoho synchronizací – zkus to prosím později.",
         "generic": "To se nepovedlo. Zkus to prosím znovu."
       }
+    },
+    "experience": {
+      "title": "Nadcházející služby bez zkušené osoby",
+      "none": "Každá nadcházející služba má zkušenou osobu.",
+      "duty": "{date}: {names}"
     },
     "autoExtend": {
       "title": "Automaticky prodlužovat",
@@ -1720,6 +1733,8 @@
       "dayOffTitle": "Šablona záznamu volného dne je neplatná.",
       "dayOffTiming": "Umístění volna je neplatné.",
       "minPresent": "Minimální obsazení musí být mezi 1 a počtem účastníků minus 1.",
+      "requireExperienced": "„Alespoň 1 zkušená osoba na službu“ vyžaduje alespoň 2 osoby na službu.",
+      "experienced": "Jako zkušené lze označit jen účastníky rotace.",
       "dayOffExcluded": "Volno pro každého účastníka je neplatné: vyloučit lze jen účastníky rotace.",
       "reinforcedDates": "Neplatné posílené dny: jeden záznam na datum; budoucí dny potřebují víc lidí než „Osob na službu“ a nejvýš tolik, kolik je účastníků.",
       "yearlyFairness": "Neplatné nastavení ročního vyrovnání.",
@@ -1757,6 +1772,8 @@
       "myVacationsHint": "Rozhodnutí a změny k mé dovolené",
       "vacationRequests": "Žádosti o dovolenou",
       "vacationRequestsHint": "Nové žádosti a žádosti o změnu od účastníků, které spravuji",
+      "noExperienced": "Služby bez zkušené osoby",
+      "noExperiencedHint": "Když výměna nechá službu v rotaci, kterou spravuji, bez zkušené osoby",
       "othersVacations": "Události ostatních v Outlooku",
       "othersVacationsHint": "Pozvánky od office@ ke službám, volnu, zavíracím dnům a dovoleným ostatních ve tvých kalendářích"
     },
@@ -1924,7 +1941,8 @@
       "submit": "Vynutit",
       "confirmTitle": "Vynutit tuto výměnu?",
       "confirmPerson": "Místo uživatele {absent} okamžitě přebírá {name}. {name} si poté vybere jednu vlastní službu z následujících 3 měsíců, která připadne uživateli {absent}.",
-      "confirmEveryone": "Služba uživatele {absent} se zobrazí jako „Hledá se zástup“. Kdo ji převezme, získá místo okamžitě a poté si jako náhradu vybere jednu vlastní službu z následujících 3 měsíců."
+      "confirmEveryone": "Služba uživatele {absent} se zobrazí jako „Hledá se zástup“. Kdo ji převezme, získá místo okamžitě a poté si jako náhradu vybere jednu vlastní službu z následujících 3 měsíců.",
+      "noExperienced": "S touto osobou není ve službě nikdo zkušený."
     }
   },
   "dayOff": {
@@ -2039,6 +2057,7 @@
         "forcedToMe": "Zaskakuješ: {duty}",
         "dutyTransferred": "Tvoje služba byla převedena: {duty}",
         "counterChosen": "Vyrovnání za tvoji službu: {duty}",
+        "noExperienced": "Služba bez zkušené osoby: {duty}",
         "dayOffLocked": "Tvé volno bylo zablokováno",
         "dayOffProposed": "Navržené termíny volna",
         "dayOffCountered": "Protinávrh k tvému volnu",
@@ -2056,6 +2075,8 @@
         "vacationEntered": "Dovolená zapsána",
         "vacationChanged": "Dovolená změněna",
         "vacationCancelled": "Dovolená zrušena",
+        "vacationSwapRequested": "Nejprve prosím vyměň svou službu",
+        "vacationSwapResolved": "Služba vyměněna – žádost o dovolenou lze schválit",
         "vacationRequestedTimed": "Nová žádost o náhradní volno/uvolnění ze služby",
         "vacationChangeRequestedTimed": "Požádáno o změnu náhradního volna/uvolnění ze služby",
         "vacationApprovedTimed": "Náhradní volno/uvolnění ze služby schváleno",
@@ -2077,6 +2098,7 @@
         "forcedToMe": "{actor} tě určil(a) jako zástup za {name} dne {duty}.",
         "dutyTransferred": "Tvoje služba dne {duty} byla převedena na {name}.",
         "counterChosen": "Jako vyrovnání za tvoji službu dne {duty} přebíráš službu dne {counter}.",
+        "noExperienced": "Po výměně není {duty} ve službě žádná zkušená osoba ({names}). Zkontrolujte prosím, zda je potřeba výměna.",
         "dayOffLocked": "Tvé volno ke službě dne {duty} bylo zablokováno. Navrhni prosím termíny.",
         "dayOffProposed": "{holder} navrhuje pro volno ke službě dne {duty}: {dates}.",
         "dayOffCountered": "Pro tvé volno ke službě dne {duty} se navrhuje {date}.",
@@ -2087,13 +2109,15 @@
         "dayOffReminder": "Návrhy od {holder} pro volno ke službě dne {duty} čekají na odpověď už 3 dny.",
         "vacationRequested": "{holder} žádá o dovolenou od {from} do {to}.",
         "vacationChangeRequested": "{holder} chce změnit nebo zrušit dovolenou od {from} do {to}.",
-        "vacationApproved": "Tvoje dovolená od {from} do {to} je schválena. Tvé služby v tomto období byly přerozděleny.",
+        "vacationApproved": "Tvoje dovolená od {from} do {to} je schválena.",
         "vacationRejected": "Tvoje žádost o dovolenou od {from} do {to} byla zamítnuta.",
         "vacationChangeApproved": "Tvoje změna je schválena: dovolená nyní od {from} do {to} (dříve {previous}).",
         "vacationChangeRejected": "Tvoje změna dovolené od {from} do {to} byla zamítnuta.",
-        "vacationEntered": "Byla pro tebe zapsána dovolená od {from} do {to}. Tvé služby v tomto období byly přerozděleny.",
+        "vacationEntered": "Byla pro tebe zapsána dovolená od {from} do {to}.",
         "vacationChanged": "Tvoje dovolená byla změněna: nyní od {from} do {to} (dříve {previous}).",
         "vacationCancelled": "Tvoje dovolená od {from} do {to} byla zrušena.",
+        "vacationSwapRequested": "Tvoje dovolená od {from} do {to} se překrývá se tvou službou dne {dates}. Vyměň prosím tuto službu přes burzu výměn; poté bude možné dovolenou schválit.",
+        "vacationSwapResolved": "{holder} už nemá v požadované dovolené od {from} do {to} žádnou službu. Žádost lze nyní schválit.",
         "vacationRequestedTimed": "{holder} žádá o náhradní volno/uvolnění ze služby dne {from}.",
         "vacationChangeRequestedTimed": "{holder} chce změnit nebo zrušit náhradní volno/uvolnění ze služby dne {from}.",
         "vacationApprovedTimed": "Tvoje náhradní volno/uvolnění ze služby dne {from} je schváleno.",
@@ -2176,13 +2200,18 @@
       "overlap": "Období se překrývá s jinou dovolenou.",
       "wrongStatus": "V tomto stavu to už nejde.",
       "changePending": "Žádost o změnu už je otevřená.",
-      "rotationUnavailable": "Rotaci této osoby teď nelze znovu naplánovat (chybí šablona nebo jsou přihlášky vypnuté). Zkontroluj rotaci."
+      "rotationUnavailable": "Rotaci této osoby teď nelze znovu naplánovat (chybí šablona nebo jsou přihlášky vypnuté). Zkontroluj rotaci.",
+      "assignmentMissing": "Pro každou službu během dovolené je potřeba náhrada a zpětná výměna.",
+      "assignmentInvalid": "Náhrada nebo zpětná výměna už nevyhovuje (služba vyměněna, dovolená nebo dvojí obsazení). Otevři náhled znovu.",
+      "sentAffected": "Dotčeny jsou již odeslané termíny v Outlooku. Potvrď to v dialogu.",
+      "noOverlap": "Dovolená už se nepřekrývá s žádnou službou."
     },
     "tab": "Dovolená",
     "menu": "Dovolená",
     "mine": "Moje dovolené",
     "requests": "Otevřené žádosti",
     "calendar": "Kalendář dovolených",
+    "calendarReadOnly": "Dovolené a žádosti týmu – pro domluvu. Měnit je může jen správa.",
     "request": "Požádat o dovolenou",
     "requestStaffing": "V {count, plural, one {# pracovním dni} few {# pracovních dnech} other {# pracovních dnech}} by tým byl nedostatečně obsazen ({dates}). Rozhodne správa.",
     "enter": "Zapsat dovolenou",
@@ -2272,34 +2301,50 @@
       "approveChange": "Schválit změnu",
       "rejectChange": "Zamítnout změnu",
       "edit": "Změnit",
-      "cancel": "Zrušit"
+      "cancel": "Zrušit",
+      "requestSwap": "Vyžádat výměnu služby"
     },
     "preview": {
       "title": "Dopad na služby",
-      "loading": "Počítá se nový plán …",
+      "loading": "Počítají se dopady …",
       "none": "Žádné služby nejsou dotčeny.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Datum",
-      "before": "Předtím",
-      "after": "Potom",
-      "understaffed": "Dne {date} je obsazeno jen {filled} z {capacity} míst.",
       "staffing": "Dne {date} by bylo přítomno jen {present} z minimálně {minimum}.",
-      "hint": "Po potvrzení se služby od dovolené znovu rozdělí. Dotčení dostanou nové pozvánky v Outlooku.",
-      "hintPlain": "Žádné služby se znovu nerozdělují."
+      "hintPlain": "Žádné služby se znovu nerozdělují.",
+      "hintOverlap": "Dovolená se překrývá s vlastními službami. Pro každou službu vyber zástup a zpětnou výměnu.",
+      "overlapDuty": "Služba dne {date} · {rotation}",
+      "substitute": "Zástup",
+      "counter": "Zpětná výměna",
+      "choose": "Vyberte",
+      "noCounter": "(zpětná výměna není možná)",
+      "sent": "již odesláno",
+      "noSubstitute": "Nenalezen vhodný zástup – vyber zástup a zpětnou výměnu.",
+      "consentTitle": "Tato změna vyžaduje souhlas:",
+      "consentDuty": "Služba {date}",
+      "consentDayOff": "Volno {date}",
+      "consentHint": "Dotčené události už byly odeslány přes Outlook. Souhlas si prosím zajisti sám.",
+      "confirmAnyway": "Přesto schválit",
+      "invalid": "Tento výběr do sebe nezapadá (např. stejná zpětná výměna dvakrát). Změň prosím zástup nebo zpětnou výměnu.",
+      "takenElsewhere": "(už vybráno u jiné služby)",
+      "noExperienced": "Poté bez zkušené osoby: {dates}."
     },
     "done": {
       "requested": "O dovolenou bylo požádáno.",
-      "approved": "Dovolená schválena, služby znovu rozděleny.",
+      "approved": "Dovolená schválena, zástup a zpětná výměna zapsány.",
       "approvedPlain": "Dovolená schválena.",
       "rejected": "Žádost zamítnuta.",
-      "entered": "Dovolená zapsána, služby znovu rozděleny.",
+      "entered": "Dovolená zapsána, zástup a zpětná výměna zapsány.",
       "enteredPlain": "Dovolená zapsána.",
-      "changed": "Dovolená změněna, služby znovu rozděleny.",
+      "changed": "Dovolená změněna, zástup a zpětná výměna zapsány.",
       "changedPlain": "Dovolená změněna.",
-      "cancelled": "Dovolená zrušena, služby znovu rozděleny.",
       "cancelledPlain": "Dovolená zrušena.",
       "withdrawn": "Staženo.",
-      "changeRequested": "O změnu bylo požádáno."
-    }
+      "changeRequested": "O změnu bylo požádáno.",
+      "swapRequested": "Výměna služby vyžádána – {name} dostane e-mail."
+    },
+    "overlapNote": "Překrývá se se službou dne {dates}",
+    "swapRequested": "Výměna vyžádána",
+    "overlapLegend": "Červený rámeček: dovolená se překrývá s vlastní službou",
+    "requestOverlap": "Dne {dates} máš službu – vedení může požadovat, abys ji nejdřív vyměnil(a).",
+    "enterOverlap": "{name} má dne {dates} službu – při zápisu vybereš zástup a zpětnou výměnu."
   }
 }

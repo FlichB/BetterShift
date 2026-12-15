@@ -1535,6 +1535,13 @@
       "minPresentEnabled": "Effectif minimal les jours ouvrés",
       "minPresentEnabledHint": "Autant de participants doivent être présents du lun. au ven. Les Dienstfrei évitent les jours complets ; les vacances affichent un avertissement.",
       "minPresent": "Présents au minimum",
+      "requireExperienced": "Au moins 1 personne expérimentée par service",
+      "requireExperiencedHint": "Le générateur associe à chaque service une personne expérimentée sans changer le nombre de services de chacun. Si ce n'est pas possible, l'aperçu l'indique. Le personnel ne voit pas ce réglage.",
+      "requireExperiencedSingle": "Possible uniquement avec au moins 2 personnes par service.",
+      "experiencedMembers": "Expérimenté",
+      "experiencedMembersHint": "Activer pour les participants expérimentés. Visible uniquement par l'administration.",
+      "experienced": "expérimenté",
+      "experiencedNone": "Personne n'est encore marqué comme expérimenté : la règle ne s'applique qu'une fois au moins une personne marquée.",
       "minPresentHint": "sur {count} participants",
       "dayOffTitle": "Texte du jour de congé",
       "dayOffMembers": "Jour de repos par participant",
@@ -1626,7 +1633,8 @@
         "lockedNonMember": "{date} : {user} ne participe plus, mais a une place échangée.",
         "lockedWithoutDuty": "{date} : plus aucun service prévu, mais des places échangées existent – le service est conservé.",
         "lockedOverCapacity": "{date} : plus de places échangées ({count}) que prévu maintenant – le service garde toutes les places échangées.",
-        "understaffed": "{date} : seules {filled} places sur {capacity} sont occupées."
+        "understaffed": "{date} : seules {filled} places sur {capacity} sont occupées.",
+        "noExperienced": "{date} : service sans personne expérimentée."
       },
       "unlock": "Lever le verrouillage",
       "skipReason": "Motif de la fermeture",
@@ -1666,6 +1674,11 @@
         "rateLimited": "Trop de synchronisations – réessaie plus tard.",
         "generic": "Cela n'a pas fonctionné. Réessaie."
       }
+    },
+    "experience": {
+      "title": "Prochains services sans personne expérimentée",
+      "none": "Chaque service à venir a une personne expérimentée.",
+      "duty": "{date}: {names}"
     },
     "autoExtend": {
       "title": "Prolonger automatiquement",
@@ -1720,6 +1733,8 @@
       "dayOffTitle": "Le modèle d'entrée du jour de repos est invalide.",
       "dayOffTiming": "Le moment du jour de repos est invalide.",
       "minPresent": "L'effectif minimal doit être compris entre 1 et le nombre de participants moins 1.",
+      "requireExperienced": "« Au moins 1 personne expérimentée par service » nécessite au moins 2 personnes par service.",
+      "experienced": "Seuls les participants de la rotation peuvent être marqués comme expérimentés.",
       "dayOffExcluded": "Jour de repos par participant invalide : seuls les participants de la rotation peuvent être exclus.",
       "reinforcedDates": "Jours renforcés invalides : une entrée par date ; les jours à venir ont besoin de plus de personnes que « Personnes par service », au maximum autant que de participants.",
       "yearlyFairness": "Réglage invalide pour l’équité annuelle.",
@@ -1757,6 +1772,8 @@
       "myVacationsHint": "Décisions et changements concernant mes congés",
       "vacationRequests": "Demandes de congé",
       "vacationRequestsHint": "Nouvelles demandes et demandes de changement des participants que je gère",
+      "noExperienced": "Services sans personne expérimentée",
+      "noExperiencedHint": "Quand un échange laisse un service d'une rotation que je gère sans personne expérimentée",
       "othersVacations": "Rendez-vous des autres dans Outlook",
       "othersVacationsHint": "Invitations d'office@ aux services, repos, jours de fermeture et congés des autres dans tes calendriers"
     },
@@ -1924,7 +1941,8 @@
       "submit": "Forcer",
       "confirmTitle": "Forcer cet échange ?",
       "confirmPerson": "La place de {absent} passe immédiatement à {name}. {name} choisit ensuite l'un de ses propres services des 3 prochains mois, qui ira à {absent}.",
-      "confirmEveryone": "Le service de {absent} apparaît comme « Remplaçant recherché ». Celui ou celle qui le prend reçoit la place immédiatement, puis choisit en échange l'un de ses propres services des 3 prochains mois."
+      "confirmEveryone": "Le service de {absent} apparaît comme « Remplaçant recherché ». Celui ou celle qui le prend reçoit la place immédiatement, puis choisit en échange l'un de ses propres services des 3 prochains mois.",
+      "noExperienced": "Avec cette personne, aucune personne expérimentée n'est de service."
     }
   },
   "dayOff": {
@@ -2039,6 +2057,7 @@
         "forcedToMe": "Tu remplaces : {duty}",
         "dutyTransferred": "Ton service a été transféré : {duty}",
         "counterChosen": "Service de compensation pour ton service : {duty}",
+        "noExperienced": "Service sans personne expérimentée : {duty}",
         "dayOffLocked": "Ton jour de repos a été verrouillé",
         "dayOffProposed": "Dates proposées pour un jour de repos",
         "dayOffCountered": "Contre-proposition pour ton jour de repos",
@@ -2056,6 +2075,8 @@
         "vacationEntered": "Congés enregistrés",
         "vacationChanged": "Congés modifiés",
         "vacationCancelled": "Congés annulés",
+        "vacationSwapRequested": "Merci d'abord d'échanger ton service",
+        "vacationSwapResolved": "Service échangé – la demande de congés peut être approuvée",
         "vacationRequestedTimed": "Nouvelle demande de récupération/autorisation d'absence",
         "vacationChangeRequestedTimed": "Modification de récupération/autorisation d'absence demandée",
         "vacationApprovedTimed": "Récupération/autorisation d'absence approuvée",
@@ -2077,6 +2098,7 @@
         "forcedToMe": "{actor} t'a désigné comme remplaçant de {name} le {duty}.",
         "dutyTransferred": "Ton service du {duty} a été transféré à {name}.",
         "counterChosen": "En compensation de ton service du {duty}, tu reprends le service du {counter}.",
+        "noExperienced": "Après un échange, aucune personne expérimentée n'est de service le {duty} ({names}). Veuillez vérifier si un échange est nécessaire.",
         "dayOffLocked": "Ton jour de repos pour le service du {duty} a été verrouillé. Propose des dates, s'il te plaît.",
         "dayOffProposed": "{holder} propose pour le jour de repos pour le service du {duty} : {dates}.",
         "dayOffCountered": "Pour ton jour de repos pour le service du {duty}, le {date} est proposé.",
@@ -2087,13 +2109,15 @@
         "dayOffReminder": "Les propositions de {holder} pour le jour de repos pour le service du {duty} attendent une réponse depuis 3 jours.",
         "vacationRequested": "{holder} demande des congés du {from} au {to}.",
         "vacationChangeRequested": "{holder} souhaite modifier ou annuler les congés du {from} au {to}.",
-        "vacationApproved": "Tes congés du {from} au {to} sont approuvés. Tes services de cette période ont été réattribués.",
+        "vacationApproved": "Tes congés du {from} au {to} sont approuvés.",
         "vacationRejected": "Ta demande de congés du {from} au {to} a été refusée.",
         "vacationChangeApproved": "Ta modification est approuvée : congés désormais du {from} au {to} (avant : {previous}).",
         "vacationChangeRejected": "Ta modification des congés du {from} au {to} a été refusée.",
-        "vacationEntered": "Des congés du {from} au {to} ont été enregistrés pour toi. Tes services de cette période ont été réattribués.",
+        "vacationEntered": "Des congés du {from} au {to} ont été enregistrés pour toi.",
         "vacationChanged": "Tes congés ont été modifiés : désormais du {from} au {to} (avant : {previous}).",
         "vacationCancelled": "Tes congés du {from} au {to} ont été annulés.",
+        "vacationSwapRequested": "Tes congés du {from} au {to} chevauchent ton service du {dates}. Merci d'échanger ce service via la bourse d'échange ; tes congés pourront ensuite être approuvés.",
+        "vacationSwapResolved": "{holder} n'a plus de service pendant les congés demandés du {from} au {to}. La demande peut maintenant être approuvée.",
         "vacationRequestedTimed": "{holder} demande une récupération/autorisation d'absence le {from}.",
         "vacationChangeRequestedTimed": "{holder} souhaite modifier ou annuler la récupération/autorisation d'absence du {from}.",
         "vacationApprovedTimed": "Ta récupération/autorisation d'absence du {from} est approuvée.",
@@ -2176,13 +2200,18 @@
       "overlap": "La période chevauche un autre congé.",
       "wrongStatus": "Ce n'est plus possible dans cet état.",
       "changePending": "Une demande de modification est déjà ouverte.",
-      "rotationUnavailable": "Une rotation de cette personne ne peut pas être replanifiée pour le moment (modèle manquant ou inscriptions désactivées). Vérifie la rotation."
+      "rotationUnavailable": "Une rotation de cette personne ne peut pas être replanifiée pour le moment (modèle manquant ou inscriptions désactivées). Vérifie la rotation.",
+      "assignmentMissing": "Chaque service pendant les vacances nécessite un remplaçant et un échange en retour.",
+      "assignmentInvalid": "Le remplaçant ou l'échange en retour ne convient plus (service échangé, vacances ou double affectation). Rouvre l'aperçu.",
+      "sentAffected": "Des rendez-vous Outlook déjà envoyés sont concernés. Confirme dans la boîte de dialogue.",
+      "noOverlap": "Les vacances ne chevauchent plus aucun service."
     },
     "tab": "Congés",
     "menu": "Congés",
     "mine": "Mes congés",
     "requests": "Demandes ouvertes",
     "calendar": "Calendrier des congés",
+    "calendarReadOnly": "Congés et demandes de l'équipe – pour se coordonner. Seule l'administration peut les modifier.",
     "request": "Demander un congé",
     "requestStaffing": "Sur {count, plural, one {# jour ouvré} other {# jours ouvrés}}, l'équipe serait en sous-effectif ({dates}). La gestion décide.",
     "enter": "Saisir un congé",
@@ -2272,34 +2301,50 @@
       "approveChange": "Approuver le changement",
       "rejectChange": "Refuser le changement",
       "edit": "Modifier",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "requestSwap": "Demander un échange de service"
     },
     "preview": {
       "title": "Effet sur les services",
-      "loading": "Calcul du nouveau planning …",
+      "loading": "Calcul des effets …",
       "none": "Aucun service concerné.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Date",
-      "before": "Avant",
-      "after": "Après",
-      "understaffed": "Le {date}, seules {filled} places sur {capacity} sont occupées.",
       "staffing": "Le {date}, {present, plural, one {seule # personne} other {seules # personnes}} sur au moins {minimum} seraient présentes.",
-      "hint": "Après confirmation, les services sont redistribués à partir du congé. Les personnes concernées reçoivent de nouvelles invitations Outlook.",
-      "hintPlain": "Aucun service n'est redistribué."
+      "hintPlain": "Aucun service n'est redistribué.",
+      "hintOverlap": "Le congé chevauche des services propres. Choisis pour chaque service un remplaçant et l’échange retour.",
+      "overlapDuty": "Service le {date} · {rotation}",
+      "substitute": "Remplaçant",
+      "counter": "Échange retour",
+      "choose": "Choisir",
+      "noCounter": "(aucun échange retour possible)",
+      "sent": "déjà envoyé",
+      "noSubstitute": "Aucun remplaçant adapté trouvé – choisis un remplaçant et un échange retour.",
+      "consentTitle": "Ce changement nécessite l’accord de :",
+      "consentDuty": "Service {date}",
+      "consentDayOff": "Jour de repos {date}",
+      "consentHint": "Les rendez-vous concernés ont déjà été envoyés via Outlook. Obtiens toi-même l’accord.",
+      "confirmAnyway": "Approuver quand même",
+      "invalid": "Cette sélection n’est pas cohérente (p. ex. le même échange retour deux fois). Modifie le remplaçant ou l’échange retour.",
+      "takenElsewhere": "(déjà choisi pour un autre service)",
+      "noExperienced": "Ensuite sans personne expérimentée : {dates}."
     },
     "done": {
       "requested": "Congé demandé.",
-      "approved": "Congé approuvé, services redistribués.",
+      "approved": "Congé approuvé, remplaçant et échange retour saisis.",
       "approvedPlain": "Congé approuvé.",
       "rejected": "Demande refusée.",
-      "entered": "Congé saisi, services redistribués.",
+      "entered": "Congé saisi, remplaçant et échange retour saisis.",
       "enteredPlain": "Congé saisi.",
-      "changed": "Congé modifié, services redistribués.",
+      "changed": "Congé modifié, remplaçant et échange retour saisis.",
       "changedPlain": "Congé modifié.",
-      "cancelled": "Congé annulé, services redistribués.",
       "cancelledPlain": "Congé annulé.",
       "withdrawn": "Retiré.",
-      "changeRequested": "Changement demandé."
-    }
+      "changeRequested": "Changement demandé.",
+      "swapRequested": "Échange de service demandé – {name} reçoit un e-mail."
+    },
+    "overlapNote": "Chevauche un service le {dates}",
+    "swapRequested": "Échange demandé",
+    "overlapLegend": "Cadre rouge : le congé chevauche un service propre",
+    "requestOverlap": "Tu es de service le {dates} – l’administration peut te demander de l’échanger d’abord.",
+    "enterOverlap": "{name} est de service le {dates} – à la saisie, tu choisis le remplaçant et l’échange retour."
   }
 }

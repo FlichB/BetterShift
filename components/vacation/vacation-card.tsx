@@ -3,7 +3,7 @@
 // [fork] One Urlaub on the /swaps "Urlaub" tab, with the actions its mode and status allow.
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { CalendarClock, Check, Eye, Pencil, Undo2, X } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, CalendarClock, Check, Eye, Pencil, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/form-kit";
 import { SwapApiError } from "@/hooks/useSwaps";
@@ -41,6 +41,14 @@ function vacationErrorText(t: T, code: string): string | null {
       return t("vacation.errors.changePending");
     case "rotationUnavailable":
       return t("vacation.errors.rotationUnavailable");
+    case "assignmentMissing":
+      return t("vacation.errors.assignmentMissing");
+    case "assignmentInvalid":
+      return t("vacation.errors.assignmentInvalid");
+    case "sentAffected":
+      return t("vacation.errors.sentAffected");
+    case "noOverlap":
+      return t("vacation.errors.noOverlap");
     default:
       return null;
   }
@@ -68,7 +76,7 @@ const STATUS_TONE: Record<VacationStatus, "neutral" | "brand" | "success" | "dan
   cancelled: "neutral",
 };
 
-export type VacationCardMode = "mine" | "request" | "team";
+export type VacationCardMode = "mine" | "request" | "team" | "colleague";
 export type VacationCardAction =
   | "withdraw"
   | "requestChange"
@@ -79,7 +87,8 @@ export type VacationCardAction =
   | "approveChange"
   | "rejectChange"
   | "edit"
-  | "cancel";
+  | "cancel"
+  | "requestSwap";
 
 /** The actions a card offers; begun days are immutable, so a running vacation can only change its end. */
 export function vacationActions(vacation: VacationView, mode: VacationCardMode, today: string): VacationCardAction[] {
@@ -92,11 +101,16 @@ export function vacationActions(vacation: VacationView, mode: VacationCardMode, 
       if (pendingChange) return ["withdrawChange"];
       return [...(changeable ? ["requestChange" as const] : []), ...(cancellable ? ["requestCancel" as const] : [])];
     case "request":
-      if (status === "pending") return ["approve", "reject"];
+      // [fork] SPEC 12.56: a request over an own duty can first be sent back with "Diensttausch anfordern".
+      if (status === "pending")
+        return vacation.overlaps.length > 0 && !vacation.swapRequested ? ["approve", "requestSwap", "reject"] : ["approve", "reject"];
       return pendingChange ? ["approveChange", "rejectChange"] : [];
     case "team":
       if (pendingChange) return [];
       return [...(changeable ? ["edit" as const] : []), ...(cancellable ? ["cancel" as const] : [])];
+    case "colleague":
+      // [fork] SPEC 12.58: a colleague's entry is read-only.
+      return [];
   }
 }
 
@@ -158,6 +172,7 @@ export function VacationActionButtons({
   return (
     <div className="flex flex-wrap gap-2">
       {button("approve", t("vacation.actions.approve"), <Check className="size-4" />, true)}
+      {button("requestSwap", t("vacation.actions.requestSwap"), <ArrowLeftRight className="size-4" />)}
       {button("reject", t("vacation.actions.reject"), <X className="size-4" />)}
       {button("approveChange", t("vacation.actions.approveChange"), <Check className="size-4" />, true)}
       {button("rejectChange", t("vacation.actions.rejectChange"), <X className="size-4" />)}
@@ -205,8 +220,19 @@ export function VacationCard({
           <div className="text-[15px] font-semibold text-fg-strong">{fmt.formatSpan(vacation)}</div>
           {subline.length > 0 && <div className="truncate text-[13px] text-fg-secondary">{subline.join(" · ")}</div>}
         </div>
-        <VacationStatusPill status={vacation.status} />
+        <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+          {vacation.swapRequested && <Pill tone="warning">{t("vacation.swapRequested")}</Pill>}
+          <VacationStatusPill status={vacation.status} />
+        </div>
       </div>
+
+      {/* [fork] SPEC 12.56: the vacation overlaps not yet begun own duties. */}
+      {vacation.overlaps.length > 0 && (
+        <p className="flex items-start gap-1.5 text-[13px] text-warning">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          {t("vacation.overlapNote", { dates: vacation.overlaps.map((d) => fmt.short(d)).join(", ") })}
+        </p>
+      )}
 
       {vacation.note && <p className="text-[13px] italic text-fg-secondary">„{vacation.note}“</p>}
       {vacation.decisionNote && (

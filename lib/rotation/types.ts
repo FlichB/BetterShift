@@ -76,6 +76,11 @@ export interface RotationRule {
   frozenBefore?: string;
   /** [fork] Urlaub: holders per Diensttag before frozenBefore, as the plan sees them (a swap's taker counts as the one replaced). */
   frozenDuties?: Record<string, string[]>;
+  /**
+   * [fork] SPEC 12.57: Teilnehmer marked experienced; set only while the rule is active. A duty
+   * without one of them costs more than any other soft rule; seats only move within a round.
+   */
+  experiencedIds?: string[];
 }
 
 export interface PlannedDuty {

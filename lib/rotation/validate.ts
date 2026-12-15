@@ -32,6 +32,10 @@ export interface RotationInput {
   /** [fork] Jahresausgleich (SPEC 12.41). */
   yearlyFairness: boolean;
   minPresent: number | null; // [fork] Mindestbesetzung
+  /** [fork] SPEC 12.57: "Mindestens 1 erfahrene Person pro Dienst". */
+  requireExperienced: boolean;
+  /** [fork] SPEC 12.57: Teilnehmer marked experienced. */
+  experiencedIds: string[];
   /** [fork] SPEC 12.51: present only when sent; left out, a PUT keeps the stored value and a POST the column default. */
   autoExtendEnabled?: boolean;
   autoExtendMonths?: number;
@@ -60,6 +64,8 @@ export type RotationValidationError =
   | "dayOffExcluded"
   | "yearlyFairness"
   | "minPresent"
+  | "experienced" // [fork] SPEC 12.57
+  | "requireExperienced" // [fork] SPEC 12.57
   | "autoExtendEnabled" // [fork] SPEC 12.51
   | "autoExtendMonths" // [fork] SPEC 12.51
   | "yearDelta"
@@ -165,6 +171,13 @@ export function validateRotationInput(body: unknown, today: string = formatDateT
   // [fork] Mindestbesetzung: off unless set; at least one Teilnehmer must be able to be away.
   const minPresent = b.minPresent ?? null;
   if (minPresent !== null && (!isInt(minPresent) || minPresent < 1 || minPresent > memberIds.length - 1)) return fail("minPresent");
+  // [fork] SPEC 12.57: off and nobody experienced unless sent; the rule needs a partner on every duty.
+  const requireExperienced = b.requireExperienced ?? false;
+  if (typeof requireExperienced !== "boolean" || (requireExperienced && b.perShift < 2)) return fail("requireExperienced");
+  const experiencedIds = b.experiencedIds ?? [];
+  if (!Array.isArray(experiencedIds) || !experiencedIds.every((id) => typeof id === "string" && memberIds.includes(id))) {
+    return fail("experienced");
+  }
   // [fork] SPEC 12.51: Automatisch fortschreiben; only checked and returned when sent.
   const autoExtendEnabled = b.autoExtendEnabled;
   if (autoExtendEnabled !== undefined && typeof autoExtendEnabled !== "boolean") return fail("autoExtendEnabled");
@@ -215,6 +228,8 @@ export function validateRotationInput(body: unknown, today: string = formatDateT
       dayOffExcludedIds: [...new Set(dayOffExcludedIds as string[])], // [fork] Dienstfrei
       yearlyFairness, // [fork] Jahresausgleich
       minPresent, // [fork] Mindestbesetzung
+      requireExperienced, // [fork] SPEC 12.57
+      experiencedIds: [...new Set(experiencedIds as string[])], // [fork] SPEC 12.57
       ...(autoExtendEnabled !== undefined ? { autoExtendEnabled } : {}), // [fork] SPEC 12.51
       ...(autoExtendMonths !== undefined ? { autoExtendMonths } : {}), // [fork] SPEC 12.51
     },

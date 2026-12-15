@@ -15,6 +15,10 @@ export type RotationUpdatedMetadata = RotationAuditBase & {
   startDate: string;
   addedMemberIds: string[];
   removedMemberIds: string[];
+  // [fork] SPEC 12.57: set only when the switch changed; the marks given or taken (also by removing a Teilnehmer).
+  requireExperienced?: { before: boolean; after: boolean };
+  addedExperiencedIds: string[];
+  removedExperiencedIds: string[];
 };
 export type RotationDeletedMetadata = RotationAuditBase & { deletedDuties: number };
 export type RotationGeneratedMetadata = RotationAuditBase & {

@@ -6,10 +6,12 @@ import { shiftSwaps } from "@/lib/swap/schema";
 import {
   acceptOffer,
   chooseCounter,
+  chooseCounterInTx,
   createOffer,
   declineOffer,
   expireDue,
   forceSwap,
+  forceSwapInTx,
   getSwap,
   hideOffer,
   listCounterCandidates,
@@ -143,5 +145,24 @@ describe("Ausgleich", () => {
       counterResolvedByUserId: s.team.ownerId,
     });
     expect(code(() => waiveCounter(second.id, "nochmal", s.team.ownerId, now))).toBe("counterNotDue");
+  });
+});
+
+describe("InTx variants", () => {
+  it("runs a forced swap with Ausgleich inside a caller's transaction (SPEC 12.56)", () => {
+    const taken = "2026-11-07";
+    const absent = s.holders(s.duty(taken))[0];
+    const substitute = [s.m0, s.m1, s.m2, s.m3, s.m4, s.m5].find(
+      (u) => !s.holders(s.duty(taken)).includes(u) && !s.holders(s.duty("2026-11-14")).includes(u)
+    )!;
+    const counterDate = ["2026-11-21", "2026-11-28", "2026-12-05"].find(
+      (d) => s.holders(s.duty(d)).includes(substitute) && !s.holders(s.duty(d)).includes(absent)
+    )!;
+    db.transaction((tx) => {
+      const forced = forceSwapInTx(tx, { shiftId: s.duty(taken), absentUserId: absent, substituteUserId: substitute, note: null }, s.team.ownerId, now);
+      chooseCounterInTx(tx, forced.swap.id, s.duty(counterDate), s.team.ownerId, now);
+    });
+    expect(s.holders(s.duty(taken))).toContain(substitute);
+    expect(s.holders(s.duty(counterDate))).toContain(absent);
   });
 });

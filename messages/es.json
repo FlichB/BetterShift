@@ -1535,6 +1535,13 @@
       "minPresentEnabled": "Dotación mínima en días laborables",
       "minPresentEnabledHint": "Tantos participantes deben estar presentes de lun. a vie. Los Dienstfrei evitan los días completos; las vacaciones muestran un aviso.",
       "minPresent": "Presentes como mínimo",
+      "requireExperienced": "Al menos 1 persona con experiencia por turno",
+      "requireExperiencedHint": "El generador asigna a cada turno una persona con experiencia sin cambiar cuántos turnos tiene cada persona. Si no es posible, la vista previa lo indica. El personal no ve este ajuste.",
+      "requireExperiencedSingle": "Solo es posible con al menos 2 personas por turno.",
+      "experiencedMembers": "Con experiencia",
+      "experiencedMembersHint": "Activar para participantes con experiencia. Solo visible para la administración.",
+      "experienced": "con experiencia",
+      "experiencedNone": "Aún nadie está marcado con experiencia: la regla solo se aplica cuando al menos una persona está marcada.",
       "minPresentHint": "de {count} participantes",
       "dayOffTitle": "Texto del día libre",
       "dayOffMembers": "Día libre por participante",
@@ -1626,7 +1633,8 @@
         "lockedNonMember": "{date}: {user} ya no participa, pero tiene una plaza intercambiada.",
         "lockedWithoutDuty": "{date}: Ya no hay ningún turno previsto, pero existen plazas intercambiadas: el turno se mantiene.",
         "lockedOverCapacity": "{date}: Más plazas intercambiadas ({count}) de las previstas ahora; el turno conserva todas las plazas intercambiadas.",
-        "understaffed": "{date}: Solo {filled} de {capacity} plazas ocupadas."
+        "understaffed": "{date}: Solo {filled} de {capacity} plazas ocupadas.",
+        "noExperienced": "{date}: Turno sin persona con experiencia."
       },
       "unlock": "Quitar bloqueo",
       "skipReason": "Motivo del cierre",
@@ -1666,6 +1674,11 @@
         "rateLimited": "Demasiadas sincronizaciones: inténtalo de nuevo más tarde.",
         "generic": "No ha funcionado. Inténtalo de nuevo."
       }
+    },
+    "experience": {
+      "title": "Próximos turnos sin persona con experiencia",
+      "none": "Todos los próximos turnos tienen una persona con experiencia.",
+      "duty": "{date}: {names}"
     },
     "autoExtend": {
       "title": "Ampliar automáticamente",
@@ -1720,6 +1733,8 @@
       "dayOffTitle": "La plantilla de entrada del día libre no es válida.",
       "dayOffTiming": "La posición del día libre no es válida.",
       "minPresent": "La dotación mínima debe estar entre 1 y el número de participantes menos 1.",
+      "requireExperienced": "«Al menos 1 persona con experiencia por turno» requiere al menos 2 personas por turno.",
+      "experienced": "Solo los participantes de la rotación pueden marcarse con experiencia.",
       "dayOffExcluded": "Día libre por participante no válido: solo se pueden excluir participantes de la rotación.",
       "reinforcedDates": "Días reforzados no válidos: una entrada por fecha; los días futuros necesitan más personas que «Personas por turno» y como máximo tantas como participantes.",
       "yearlyFairness": "Ajuste no válido para el reparto anual.",
@@ -1757,6 +1772,8 @@
       "myVacationsHint": "Decisiones y cambios sobre mis vacaciones",
       "vacationRequests": "Solicitudes de vacaciones",
       "vacationRequestsHint": "Nuevas solicitudes y peticiones de cambio de los participantes que gestiono",
+      "noExperienced": "Turnos sin persona con experiencia",
+      "noExperiencedHint": "Cuando un intercambio deja un turno de una rotación que gestiono sin persona con experiencia",
       "othersVacations": "Eventos de los demás en Outlook",
       "othersVacationsHint": "Invitaciones de office@ a los turnos, días libres, días de cierre y vacaciones de los demás en tus calendarios"
     },
@@ -1924,7 +1941,8 @@
       "submit": "Forzar",
       "confirmTitle": "¿Forzar este intercambio?",
       "confirmPerson": "El puesto de {absent} pasa de inmediato a {name}. Después, {name} elige uno de sus propios turnos de los próximos 3 meses, que pasará a {absent}.",
-      "confirmEveryone": "El turno de {absent} aparece como «Se busca suplente». Quien lo asuma recibe el puesto de inmediato y después elige a cambio uno de sus propios turnos de los próximos 3 meses."
+      "confirmEveryone": "El turno de {absent} aparece como «Se busca suplente». Quien lo asuma recibe el puesto de inmediato y después elige a cambio uno de sus propios turnos de los próximos 3 meses.",
+      "noExperienced": "Con esta persona no hay nadie con experiencia en el turno."
     }
   },
   "dayOff": {
@@ -2039,6 +2057,7 @@
         "forcedToMe": "Vas a sustituir: {duty}",
         "dutyTransferred": "Tu turno ha sido traspasado: {duty}",
         "counterChosen": "Turno de compensación para tu turno: {duty}",
+        "noExperienced": "Turno sin persona con experiencia: {duty}",
         "dayOffLocked": "Tu día libre ha sido bloqueado",
         "dayOffProposed": "Fechas propuestas para un día libre",
         "dayOffCountered": "Contrapropuesta para tu día libre",
@@ -2056,6 +2075,8 @@
         "vacationEntered": "Vacaciones registradas",
         "vacationChanged": "Vacaciones modificadas",
         "vacationCancelled": "Vacaciones canceladas",
+        "vacationSwapRequested": "Primero cambia tu servicio",
+        "vacationSwapResolved": "Servicio cambiado: la solicitud de vacaciones puede aprobarse",
         "vacationRequestedTimed": "Nueva solicitud de compensación horaria/permiso",
         "vacationChangeRequestedTimed": "Cambio de compensación horaria/permiso solicitado",
         "vacationApprovedTimed": "Compensación horaria/permiso aprobado",
@@ -2077,6 +2098,7 @@
         "forcedToMe": "{actor} te ha asignado para sustituir a {name} el {duty}.",
         "dutyTransferred": "Tu turno del {duty} ha sido traspasado a {name}.",
         "counterChosen": "A cambio de tu turno del {duty}, asumes el turno del {counter}.",
+        "noExperienced": "Tras un intercambio, el {duty} no hay ninguna persona con experiencia en el turno ({names}). Comprueba si hace falta un cambio.",
         "dayOffLocked": "Tu día libre para el servicio del {duty} ha sido bloqueado. Propón fechas, por favor.",
         "dayOffProposed": "{holder} propone para el día libre para el servicio del {duty}: {dates}.",
         "dayOffCountered": "Para tu día libre para el servicio del {duty} se propone el {date}.",
@@ -2087,13 +2109,15 @@
         "dayOffReminder": "Las propuestas de {holder} para el día libre para el servicio del {duty} llevan 3 días esperando respuesta.",
         "vacationRequested": "{holder} solicita vacaciones del {from} al {to}.",
         "vacationChangeRequested": "{holder} quiere modificar o cancelar las vacaciones del {from} al {to}.",
-        "vacationApproved": "Tus vacaciones del {from} al {to} están aprobadas. Tus turnos en ese periodo se han reasignado.",
+        "vacationApproved": "Tus vacaciones del {from} al {to} están aprobadas.",
         "vacationRejected": "Tu solicitud de vacaciones del {from} al {to} fue rechazada.",
         "vacationChangeApproved": "Tu cambio está aprobado: vacaciones ahora del {from} al {to} (antes {previous}).",
         "vacationChangeRejected": "Tu cambio de las vacaciones del {from} al {to} fue rechazado.",
-        "vacationEntered": "Se han registrado para ti vacaciones del {from} al {to}. Tus turnos en ese periodo se han reasignado.",
+        "vacationEntered": "Se han registrado para ti vacaciones del {from} al {to}.",
         "vacationChanged": "Tus vacaciones se han modificado: ahora del {from} al {to} (antes {previous}).",
         "vacationCancelled": "Tus vacaciones del {from} al {to} fueron canceladas.",
+        "vacationSwapRequested": "Tus vacaciones del {from} al {to} coinciden con tu servicio del {dates}. Cambia ese servicio en la bolsa de cambios; después se podrán aprobar tus vacaciones.",
+        "vacationSwapResolved": "{holder} ya no tiene servicio durante las vacaciones solicitadas del {from} al {to}. La solicitud ya puede aprobarse.",
         "vacationRequestedTimed": "{holder} solicita compensación horaria/permiso el {from}.",
         "vacationChangeRequestedTimed": "{holder} quiere cambiar o cancelar la compensación horaria/permiso del {from}.",
         "vacationApprovedTimed": "Tu compensación horaria/permiso del {from} está aprobado.",
@@ -2176,13 +2200,18 @@
       "overlap": "El período se solapa con otras vacaciones.",
       "wrongStatus": "Ya no es posible en este estado.",
       "changePending": "Ya hay una solicitud de cambio abierta.",
-      "rotationUnavailable": "Ahora mismo no se puede volver a planificar una rotación de esta persona (falta la plantilla o las inscripciones están desactivadas). Revisa la rotación."
+      "rotationUnavailable": "Ahora mismo no se puede volver a planificar una rotación de esta persona (falta la plantilla o las inscripciones están desactivadas). Revisa la rotación.",
+      "assignmentMissing": "Cada turno durante las vacaciones necesita un sustituto y un intercambio de vuelta.",
+      "assignmentInvalid": "El sustituto o el intercambio de vuelta ya no encaja (turno intercambiado, vacaciones o doble asignación). Abre de nuevo la vista previa.",
+      "sentAffected": "Hay citas de Outlook ya enviadas afectadas. Confírmalo en el diálogo.",
+      "noOverlap": "Las vacaciones ya no se solapan con ningún turno."
     },
     "tab": "Vacaciones",
     "menu": "Vacaciones",
     "mine": "Mis vacaciones",
     "requests": "Solicitudes abiertas",
     "calendar": "Calendario de vacaciones",
+    "calendarReadOnly": "Vacaciones y solicitudes del equipo – para coordinarse. Solo la administración puede modificarlas.",
     "request": "Solicitar vacaciones",
     "requestStaffing": "En {count, plural, one {# día laborable} other {# días laborables}} el equipo quedaría sin personal suficiente ({dates}). La administración decide.",
     "enter": "Registrar vacaciones",
@@ -2272,34 +2301,50 @@
       "approveChange": "Aprobar cambio",
       "rejectChange": "Rechazar cambio",
       "edit": "Cambiar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "requestSwap": "Solicitar intercambio de turno"
     },
     "preview": {
       "title": "Efecto en los turnos",
-      "loading": "Calculando el nuevo plan …",
+      "loading": "Calculando los efectos …",
       "none": "Ningún turno afectado.",
-      "rotation": "{rotation} · {calendar}",
-      "date": "Fecha",
-      "before": "Antes",
-      "after": "Después",
-      "understaffed": "El {date} solo están ocupadas {filled} de {capacity} plazas.",
       "staffing": "El {date} solo estarían presentes {present} de al menos {minimum}.",
-      "hint": "Al confirmar, los turnos se redistribuyen a partir de las vacaciones. Las personas afectadas reciben nuevas invitaciones de Outlook.",
-      "hintPlain": "No se redistribuye ningún turno."
+      "hintPlain": "No se redistribuye ningún turno.",
+      "hintOverlap": "Las vacaciones coinciden con turnos propios. Elige para cada turno un sustituto y el intercambio de vuelta.",
+      "overlapDuty": "Turno el {date} · {rotation}",
+      "substitute": "Sustituto",
+      "counter": "Intercambio de vuelta",
+      "choose": "Elegir",
+      "noCounter": "(sin intercambio de vuelta posible)",
+      "sent": "ya enviado",
+      "noSubstitute": "No se encontró un sustituto adecuado – elige un sustituto y un intercambio de vuelta.",
+      "consentTitle": "Este cambio necesita el consentimiento de:",
+      "consentDuty": "Turno {date}",
+      "consentDayOff": "Día libre {date}",
+      "consentHint": "Las citas afectadas ya se enviaron por Outlook. Obtén tú mismo el consentimiento.",
+      "confirmAnyway": "Aprobar de todos modos",
+      "invalid": "Esta selección no encaja (p. ej., el mismo intercambio de vuelta dos veces). Cambia el sustituto o el intercambio de vuelta.",
+      "takenElsewhere": "(ya elegido para otro turno)",
+      "noExperienced": "Después sin persona con experiencia: {dates}."
     },
     "done": {
       "requested": "Vacaciones solicitadas.",
-      "approved": "Vacaciones aprobadas, turnos redistribuidos.",
+      "approved": "Vacaciones aprobadas, sustituto e intercambio de vuelta registrados.",
       "approvedPlain": "Vacaciones aprobadas.",
       "rejected": "Solicitud rechazada.",
-      "entered": "Vacaciones registradas, turnos redistribuidos.",
+      "entered": "Vacaciones registradas, sustituto e intercambio de vuelta registrados.",
       "enteredPlain": "Vacaciones registradas.",
-      "changed": "Vacaciones cambiadas, turnos redistribuidos.",
+      "changed": "Vacaciones cambiadas, sustituto e intercambio de vuelta registrados.",
       "changedPlain": "Vacaciones cambiadas.",
-      "cancelled": "Vacaciones canceladas, turnos redistribuidos.",
       "cancelledPlain": "Vacaciones canceladas.",
       "withdrawn": "Retirado.",
-      "changeRequested": "Cambio solicitado."
-    }
+      "changeRequested": "Cambio solicitado.",
+      "swapRequested": "Intercambio de turno solicitado – {name} recibe un correo."
+    },
+    "overlapNote": "Coincide con un turno el {dates}",
+    "swapRequested": "Intercambio solicitado",
+    "overlapLegend": "Marco rojo: las vacaciones coinciden con un turno propio",
+    "requestOverlap": "Tienes turno el {dates} – la administración puede pedirte que lo intercambies primero.",
+    "enterOverlap": "{name} tiene turno el {dates} – al registrar eliges el sustituto y el intercambio de vuelta."
   }
 }

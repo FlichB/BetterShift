@@ -4,6 +4,8 @@
 // Shows what the card below the calendar shows and offers the same actions.
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { AlertTriangle } from "lucide-react";
+import { Pill } from "@/components/form-kit";
 import { PanelDialog } from "@/components/panel-dialog";
 import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import type { VacationView } from "@/lib/vacation/types";
@@ -61,6 +63,7 @@ export function VacationDetailsDialog({
         <Row label={t("vacation.details.status")}>
           <span className="inline-flex flex-wrap items-center gap-2">
             <VacationStatusPill status={vacation.status} />
+            {vacation.swapRequested && <Pill tone="warning">{t("vacation.swapRequested")}</Pill>}
             {vacation.direct && <span className="text-[13px] text-fg-secondary">{t("vacation.direct")}</span>}
           </span>
         </Row>
@@ -71,6 +74,13 @@ export function VacationDetailsDialog({
         )}
         {vacation.decisionNote && <Row label={t("vacation.reason")}>{vacation.decisionNote}</Row>}
       </dl>
+      {/* [fork] SPEC 12.56: the same overlap warning as on the card. */}
+      {vacation.overlaps.length > 0 && (
+        <p className="mt-3 flex items-start gap-1.5 text-[13px] text-warning">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          {t("vacation.overlapNote", { dates: vacation.overlaps.map((d) => fmt.short(d)).join(", ") })}
+        </p>
+      )}
       {vacation.pendingChange && (
         <div className="mt-3">
           <PendingChangeNote vacation={vacation} />

@@ -3,10 +3,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { outlookWorker } from "@/lib/outlook/worker";
-import { logVacationAction } from "@/lib/vacation/audit";
-import { requireManagerOf, vacationError, vacationErrorResponse, vacationSession } from "@/lib/vacation/http";
+import { decisionAudit, logVacationAction } from "@/lib/vacation/audit";
+import { readJson, requireManagerOf, vacationError, vacationErrorResponse, vacationSession } from "@/lib/vacation/http";
 import { vacationChanges, vacations } from "@/lib/vacation/schema";
 import { approveChange } from "@/lib/vacation/service";
+import type { DecisionOutcome } from "@/lib/vacation/types";
+import { parseDecision } from "@/lib/vacation/validate";
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -18,7 +20,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     if (!change || !before) return vacationError("notFound");
     const denied = await requireManagerOf(session.userId, before.userId);
     if (denied) return denied;
-    const updated = await approveChange(id, session.userId, new Date());
+    const decision = parseDecision(await readJson(request)); // [fork] SPEC 12.56
+    if (!decision.ok) return vacationError("invalid");
+    const outcome: DecisionOutcome = { sentAffected: [] };
+    const updated = await approveChange(id, session.userId, new Date(), decision.value, outcome);
     const after = db.select().from(vacations).where(eq(vacations.id, before.id)).get() ?? before;
     await logVacationAction("vacation.change_approved", session.userId, after, request, {
       changeKind: change.kind,
@@ -26,6 +31,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       previousEnd: before.endDate,
       previousStartTime: before.startTime,
       previousEndTime: before.endTime,
+      ...decisionAudit(decision.value, outcome),
     });
     outlookWorker.kick();
     return NextResponse.json(updated);

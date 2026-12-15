@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import { GET, PUT } from "@/app/api/notifications/preferences/route";
 import { DEFAULT_PREFERENCES, getPreferences } from "@/lib/notify/preferences";
-import { createUser } from "@/tests/helpers/seed";
+import { createUser, seedTeam } from "@/tests/helpers/seed";
 
 const session = vi.hoisted(() => ({ userId: null as string | null }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
@@ -39,5 +39,26 @@ describe("notification preferences route", () => {
   it("still rejects a non-boolean new switch", async () => {
     session.userId = createUser("Falsch");
     expect((await put({ ...DEFAULT_PREFERENCES, othersVacations: "no" })).status).toBe(400);
+  });
+});
+
+// [fork] SPEC 12.57: the "Dienste ohne erfahrene Person" switch is shown only to the Verwaltung.
+describe("notification preferences route: managesRotations", () => {
+  const flag = async () => (await (await GET(new NextRequest(url))).json()).managesRotations;
+
+  it("is true for the owner of a calendar and false for a plain member or a user without calendars", async () => {
+    const team = seedTeam({ members: 1 });
+    session.userId = team.ownerId;
+    expect(await flag()).toBe(true);
+    session.userId = team.memberIds[0];
+    expect(await flag()).toBe(false);
+    session.userId = createUser("Allein");
+    expect(await flag()).toBe(false);
+  });
+
+  it("travels with the PUT response too", async () => {
+    const team = seedTeam({ members: 1 });
+    session.userId = team.ownerId;
+    expect((await (await put(DEFAULT_PREFERENCES)).json()).managesRotations).toBe(true);
   });
 });

@@ -1,5 +1,5 @@
 // [fork] Urlaub: request body parsing and pure rule checks (SPEC 12.43 points 1, 5).
-import { MAX_NOTE_LENGTH, MAX_VACATION_DAYS, type DateRange, type VacationAction, type VacationErrorCode, type VacationSpan } from "@/lib/vacation/types";
+import { MAX_NOTE_LENGTH, MAX_VACATION_DAYS, type Assignment, type DateRange, type Decision, type VacationAction, type VacationErrorCode, type VacationSpan } from "@/lib/vacation/types";
 import { rangeDays, spansOverlap } from "@/lib/vacation/dates";
 
 type Parsed<T> = { ok: true; value: T } | { ok: false; error: VacationErrorCode };
@@ -109,4 +109,28 @@ export function parsePreviewAction(body: unknown): Parsed<VacationAction> {
     default:
       return { ok: false, error: "invalid" };
   }
+}
+
+/** [fork] SPEC 12.56: no overlap to resolve and nothing confirmed. */
+export const EMPTY_DECISION: Decision = { assignments: [], confirmSent: false };
+const MAX_ASSIGNMENTS = 50;
+
+/** [fork] SPEC 12.56: the Verwaltung's `{ assignments, confirmSent }`; a missing body or field means EMPTY_DECISION. */
+export function parseDecision(body: unknown): Parsed<Decision> {
+  if (body === undefined || body === null) return { ok: true, value: { assignments: [], confirmSent: false } };
+  if (typeof body !== "object" || Array.isArray(body)) return { ok: false, error: "invalid" };
+  const { assignments, confirmSent } = body as Record<string, unknown>;
+  if (confirmSent !== undefined && typeof confirmSent !== "boolean") return { ok: false, error: "invalid" };
+  if (assignments !== undefined && (!Array.isArray(assignments) || assignments.length > MAX_ASSIGNMENTS)) return { ok: false, error: "invalid" };
+  const parsed: Assignment[] = [];
+  for (const raw of (assignments as unknown[] | undefined) ?? []) {
+    if (typeof raw !== "object" || raw === null) return { ok: false, error: "invalid" };
+    const a = raw as Record<string, unknown>;
+    const shiftId = idOf(a.shiftId);
+    const substituteId = idOf(a.substituteId);
+    const counterShiftId = idOf(a.counterShiftId);
+    if (!shiftId || !substituteId || !counterShiftId) return { ok: false, error: "invalid" };
+    parsed.push({ shiftId, substituteId, counterShiftId });
+  }
+  return { ok: true, value: { assignments: parsed, confirmSent: confirmSent ?? false } };
 }

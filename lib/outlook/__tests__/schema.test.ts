@@ -33,6 +33,8 @@ describe("phase 3 schema", () => {
         dayOffExcludedIds: [],
         yearlyFairness: false,
         minPresent: null,
+        requireExperienced: false,
+        experiencedIds: [],
         reinforcedDates: [],
         holidayCalendarId: null,
         holidayOpenDates: [],
@@ -83,6 +85,7 @@ describe("phase 3 schema", () => {
       myVacations: true,
       vacationRequests: true,
       othersVacations: true, // [fork] SPEC 12.52
+      noExperienced: true, // [fork] SPEC 12.57
     });
   });
 });
