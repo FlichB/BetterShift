@@ -21,7 +21,8 @@ import { VacationServiceError } from "@/lib/vacation/errors";
 import { overlapsOf } from "@/lib/vacation/overlap";
 import { canRequestVacation, managedUserIds } from "@/lib/vacation/permissions";
 import { vacationChanges, vacations, type Vacation, type VacationChange } from "@/lib/vacation/schema";
-import type { ChangeKind, DateRange, Decision, DecisionOutcome, VacationBoard, VacationView } from "@/lib/vacation/types";
+import type { ChangeKind, ColleagueVacation, DateRange, Decision, DecisionOutcome, VacationBoard, VacationView } from "@/lib/vacation/types";
+import { vacationCalendarIds, vacationMemberIds } from "@/lib/vacation/calendars"; // [fork] SPEC 12.58
 import { checkCancel, checkChange, checkNewRange, EMPTY_DECISION } from "@/lib/vacation/validate";
 
 export { EMPTY_DECISION, VacationServiceError };
@@ -316,6 +317,7 @@ export async function withdrawChange(changeId: string, actorId: string, now: Dat
 
 /** [fork] SPEC 12.49: managed people with their nickname, by first then last name. */
 function peopleOf(userIds: string[]): { id: string; name: string; nickname: string | null }[] {
+  if (userIds.length === 0) return [];
   const names = loadNames(userIds);
   return db
     .select({ id: user.id, name: user.name })
@@ -368,6 +370,30 @@ function outlookIssuesOf(userIds: string[], now: Date): VacationBoard["outlookIs
   return rows.length ? { failed: rows.length, message: rows[0].error! } : null;
 }
 
+/** [fork] SPEC 12.58: everyone sharing an Urlaubskalender with the user, the user included; empty without one. */
+function circleIds(userId: string): string[] {
+  const ids = new Set<string>();
+  for (const calendarId of vacationCalendarIds(userId)) for (const id of vacationMemberIds(calendarId)) ids.add(id);
+  return [...ids];
+}
+
+/** [fork] SPEC 12.58: only the fields staff may see of a colleague's vacation. */
+function colleagueViews(rows: Vacation[]): ColleagueVacation[] {
+  if (rows.length === 0) return [];
+  const userIds = [...new Set(rows.map((r) => r.userId))];
+  const people = new Map(db.select({ id: user.id, name: user.name }).from(user).where(inArray(user.id, userIds)).all().map((u) => [u.id, u.name]));
+  const names = loadNames(userIds);
+  return rows.map((r) => ({
+    id: r.id,
+    user: { id: r.userId, name: people.get(r.userId) ?? "", nickname: names.get(r.userId)?.nickname ?? null },
+    startDate: r.startDate,
+    endDate: r.endDate,
+    startTime: r.startTime,
+    endTime: r.endTime,
+    status: r.status as "pending" | "approved",
+  }));
+}
+
 export async function listBoard(actorId: string, year: number, now: Date): Promise<VacationBoard> {
   const day = today(now);
   const yearStart = `${year}-01-01`;
@@ -395,11 +421,25 @@ export async function listBoard(actorId: string, year: number, now: Date): Promi
   const people = isManager
     ? peopleOf(managed)
     : [];
+  // [fork] SPEC 12.58: colleagues the caller does not manage, read-only and without private fields.
+  const circle = circleIds(actorId);
+  const managedSet = new Set(managed);
+  const colleagueIds = circle.filter((id) => id !== actorId && !managedSet.has(id));
+  const colleagues = colleagueIds.length
+    ? db
+        .select()
+        .from(vacations)
+        .where(and(inArray(vacations.userId, colleagueIds), inArray(vacations.status, ["pending", "approved"]), inYear))
+        .orderBy(asc(vacations.startDate))
+        .all()
+    : [];
   return {
     mine: views(mine, day),
     team: views(team, day),
     requests: views(requests, day),
     people,
+    colleagues: colleagueViews(colleagues),
+    calendarPeople: peopleOf([...new Set([...managed, ...circle])]),
     isManager,
     canRequest: canRequestVacation(actorId),
     outlookIssues: isManager ? outlookIssuesOf(managed, now) : null,

@@ -88,6 +88,17 @@ export interface VacationView {
   swapRequested: boolean;
 }
 
+/** [fork] SPEC 12.58: a colleague's vacation as staff see it – no notes, no change requests, no overlaps. */
+export interface ColleagueVacation {
+  id: string;
+  user: { id: string; name: string; nickname: string | null };
+  startDate: string;
+  endDate: string;
+  startTime: string | null;
+  endTime: string | null;
+  status: "pending" | "approved";
+}
+
 export interface VacationBoard {
   mine: VacationView[];
   /** Approved and pending vacations of everyone the caller manages, for the Urlaubskalender. */
@@ -95,6 +106,10 @@ export interface VacationBoard {
   /** Pending requests and pending change requests the caller decides. */
   requests: VacationView[];
   people: { id: string; name: string; nickname: string | null }[]; // [fork] SPEC 12.49
+  /** [fork] SPEC 12.58: approved and pending vacations of people sharing an Urlaubskalender with the caller, minus the caller and the people they manage. */
+  colleagues: ColleagueVacation[];
+  /** [fork] SPEC 12.58: the rows of the Urlaubskalender – managed people plus everyone sharing an Urlaubskalender with the caller. */
+  calendarPeople: { id: string; name: string; nickname: string | null }[];
   isManager: boolean;
   canRequest: boolean;
   /** Failing Outlook events of the managed people's vacations; null when there are none or the caller is no manager. */
