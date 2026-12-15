@@ -187,3 +187,51 @@ describe("GET /api/rotations/calendars (SPEC 12.48)", () => {
     expect(await flagOf()).toBe(true);
   });
 });
+
+// [fork] SPEC 12.57: a PUT without the experience fields keeps the stored rule and marks.
+describe("PUT /api/rotations/[id] experience rule (SPEC 12.57)", () => {
+  function seedRuled() {
+    const team = seedTeam({ members: 3 });
+    const [a, b] = team.memberIds;
+    const rotation = createRotation(
+      { ...inputFor(team), perShift: 2, requireExperienced: true, experiencedIds: [a, b] },
+      team.ownerId,
+    );
+    return { team, rotation };
+  }
+  const without = (input: RotationInput) => {
+    const rest: Partial<RotationInput> = { ...input };
+    delete rest.requireExperienced;
+    delete rest.experiencedIds;
+    return rest;
+  };
+
+  it("keeps rule and marks when the fields are left out", async () => {
+    const { team, rotation } = seedRuled();
+    const [a, b, c] = team.memberIds;
+    session.userId = team.ownerId;
+    expect((await put(rotation.id, without({ ...inputFor(team, [c, a, b]), perShift: 2 }))).status).toBe(200);
+    const stored = getRotation(rotation.id)!;
+    expect(stored.requireExperienced).toBe(true);
+    expect([...stored.experiencedIds].sort()).toEqual([a, b].sort());
+  });
+
+  it("drops the marks of removed Teilnehmer and still applies sent values", async () => {
+    const { team, rotation } = seedRuled();
+    const [, b, c] = team.memberIds;
+    session.userId = team.ownerId;
+    expect((await put(rotation.id, without({ ...inputFor(team, [b, c]), perShift: 2 }))).status).toBe(200);
+    expect(getRotation(rotation.id)!.experiencedIds).toEqual([b]);
+    expect((await put(rotation.id, { ...inputFor(team, [b, c]), perShift: 2 })).status).toBe(200);
+    expect(getRotation(rotation.id)!.requireExperienced).toBe(false);
+    expect(getRotation(rotation.id)!.experiencedIds).toEqual([]);
+  });
+
+  it("rejects a kept rule when the duty shrinks to one person", async () => {
+    const { team, rotation } = seedRuled();
+    session.userId = team.ownerId;
+    const res = await put(rotation.id, without(inputFor(team)));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "requireExperienced" });
+  });
+});
