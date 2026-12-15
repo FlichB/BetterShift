@@ -391,7 +391,10 @@ export function acceptOffer(id: string, acceptorId: string, counterShiftId: stri
 const offeredCalendarId = (tx: Reader, shiftId: string) =>
   tx.select({ calendarId: shifts.calendarId }).from(shifts).where(eq(shifts.id, shiftId)).get()!.calendarId;
 
-/** Spec D4/D5: a named Einspringer gets the Platz at once; offen an alle waits for acceptOffer. */
+/**
+ * Spec D4/D5: a named Einspringer gets the Platz at once; offen an alle waits for acceptOffer.
+ * Caller owns the transaction; pass result.cancelled to logResolved after commit and call expireDue before.
+ */
 export function forceSwapInTx(tx: Tx, input: ForceInput, actorId: string, now: Date): AcceptResult {
   const offered = loadSlot(tx, input.shiftId);
   if (!offered) throw new SwapServiceError("notDuty");
@@ -437,6 +440,7 @@ export function forceSwapInTx(tx: Tx, input: ForceInput, actorId: string, now: D
   return { swap, moves: check.moves, cancelled };
 }
 
+/** forceSwapInTx in its own transaction, after expireDue, logging what it cancelled. */
 export function forceSwap(input: ForceInput, actorId: string, now: Date): AcceptResult {
   expireDue(now);
   const result = db.transaction((tx) => forceSwapInTx(tx, input, actorId, now));
@@ -444,7 +448,10 @@ export function forceSwap(input: ForceInput, actorId: string, now: Date): Accept
   return result;
 }
 
-/** Spec D6: the Einspringer (or the management on their behalf) hands a duty to the absent user. */
+/**
+ * Spec D6: the Einspringer (or the management on their behalf) hands a duty to the absent user.
+ * Caller owns the transaction; pass result.cancelled to logResolved after commit and call expireDue before.
+ */
 export function chooseCounterInTx(tx: Tx, id: string, shiftId: string, actorId: string, now: Date): AcceptResult {
   const swap = loadOpen(tx, id);
   const chosen = loadSlot(tx, shiftId);
@@ -476,6 +483,7 @@ export function chooseCounterInTx(tx: Tx, id: string, shiftId: string, actorId: 
   return { swap: updated, moves: check.moves, cancelled };
 }
 
+/** chooseCounterInTx in its own transaction, after expireDue, logging what it cancelled. */
 export function chooseCounter(id: string, shiftId: string, actorId: string, now: Date): AcceptResult {
   expireDue(now);
   const result = db.transaction((tx) => chooseCounterInTx(tx, id, shiftId, actorId, now));
