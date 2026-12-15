@@ -100,6 +100,12 @@ export async function PUT(request: NextRequest, { params }: Context) {
         startDate: input.startDate,
         addedMemberIds: added, // [fork] SPEC 12.48
         removedMemberIds: removed, // [fork] SPEC 12.48
+        // [fork] SPEC 12.57: the experience switch (only when it changed) and the marks set or cleared.
+        ...(input.requireExperienced !== existing.requireExperienced && {
+          requireExperienced: { before: existing.requireExperienced, after: input.requireExperienced },
+        }),
+        addedExperiencedIds: addedMemberIds(existing.experiencedIds, input.experiencedIds),
+        removedExperiencedIds: addedMemberIds(input.experiencedIds, existing.experiencedIds),
       },
       request,
     });

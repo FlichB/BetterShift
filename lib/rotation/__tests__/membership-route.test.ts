@@ -218,13 +218,27 @@ describe("PUT /api/rotations/[id] experience rule (SPEC 12.57)", () => {
 
   it("drops the marks of removed Teilnehmer and still applies sent values", async () => {
     const { team, rotation } = seedRuled();
-    const [, b, c] = team.memberIds;
+    const [a, b, c] = team.memberIds;
     session.userId = team.ownerId;
     expect((await put(rotation.id, without({ ...inputFor(team, [b, c]), perShift: 2 }))).status).toBe(200);
     expect(getRotation(rotation.id)!.experiencedIds).toEqual([b]);
+    const firstLog = auditOf(rotation.id, "rotation.updated");
+    expect(firstLog).toMatchObject({ addedExperiencedIds: [], removedExperiencedIds: [a] });
+    expect(firstLog.requireExperienced).toBeUndefined();
     expect((await put(rotation.id, { ...inputFor(team, [b, c]), perShift: 2 })).status).toBe(200);
     expect(getRotation(rotation.id)!.requireExperienced).toBe(false);
     expect(getRotation(rotation.id)!.experiencedIds).toEqual([]);
+    const logs = db
+      .select()
+      .from(auditLogs)
+      .where(and(eq(auditLogs.resourceId, rotation.id), eq(auditLogs.action, "rotation.updated")))
+      .all()
+      .map((row) => JSON.parse(row.metadata!));
+    expect(logs.at(-1)).toMatchObject({
+      requireExperienced: { before: true, after: false },
+      addedExperiencedIds: [],
+      removedExperiencedIds: [b],
+    });
   });
 
   it("rejects a kept rule when the duty shrinks to one person", async () => {
