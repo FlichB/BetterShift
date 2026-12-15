@@ -2301,7 +2301,9 @@
       "consentDuty": "Dienst {date}",
       "consentDayOff": "Dienstfrei {date}",
       "consentHint": "Die betroffenen Termine wurden schon per Outlook verschickt. Bitte die Zustimmung selbst einholen.",
-      "confirmAnyway": "Trotzdem genehmigen"
+      "confirmAnyway": "Trotzdem genehmigen",
+      "invalid": "Diese Auswahl passt nicht zusammen (z. B. gleicher Rücktausch zweimal). Bitte Ersatz oder Rücktausch ändern.",
+      "takenElsewhere": "(schon bei einem anderen Dienst gewählt)"
     },
     "done": {
       "requested": "Urlaub beantragt.",

@@ -2301,7 +2301,9 @@
       "consentDuty": "Služba {date}",
       "consentDayOff": "Volno {date}",
       "consentHint": "Dotčené události už byly odeslány přes Outlook. Souhlas si prosím zajisti sám.",
-      "confirmAnyway": "Přesto schválit"
+      "confirmAnyway": "Přesto schválit",
+      "invalid": "Tento výběr do sebe nezapadá (např. stejná zpětná výměna dvakrát). Změň prosím zástup nebo zpětnou výměnu.",
+      "takenElsewhere": "(už vybráno u jiné služby)"
     },
     "done": {
       "requested": "O dovolenou bylo požádáno.",

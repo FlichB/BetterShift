@@ -19,7 +19,8 @@ import {
   type VacationCardMode,
 } from "@/components/vacation/vacation-card";
 import { RequestSheet, type RequestSheetMode, type RequestSheetValues } from "@/components/vacation/request-sheet";
-import { PreviewDialog } from "@/components/vacation/preview-dialog";
+import { PreviewDialog, type PreviewSettle } from "@/components/vacation/preview-dialog";
+import { SwapApiError } from "@/hooks/useSwaps";
 import { ReasonDialog } from "@/components/vacation/reason-dialog";
 import { CalendarNavigation, VacationCalendar, YearSwitcher } from "@/components/vacation/vacation-calendar";
 import { VacationDetailsDialog } from "@/components/vacation/details-dialog";
@@ -37,7 +38,7 @@ interface PreviewState {
   action: VacationAction;
   confirmText: string;
   /** decision: the dialog's Ersatz/Rücktausch and "Trotzdem genehmigen"; affected: at least one duty goes to an Ersatz. */
-  run: (decision: Decision, affected: boolean) => void;
+  run: (decision: Decision, affected: boolean, settle: PreviewSettle) => void;
 }
 interface ReasonState {
   kind: "reject" | "rejectChange" | "requestCancel";
@@ -79,6 +80,20 @@ export function VacationsPanel() {
     },
     onError,
   });
+  // [fork] SPEC 12.56: a confirmed preview closes only on success; a refusal goes back into the still open dialog.
+  const confirmed = (settle: PreviewSettle, message: string, after?: () => void) => ({
+    onSuccess: () => {
+      toast.success(message);
+      after?.();
+      settle.onSuccess();
+      setPreview(null);
+    },
+    onError: (error: unknown) => {
+      // The dialog shows the refusal inline; only a rate limit keeps its own toast with the wait time.
+      if (error instanceof SwapApiError && error.status === 429) onError(error);
+      settle.onError(error);
+    },
+  });
 
   const openSheet = (mode: RequestSheetMode, vacation?: VacationView) => {
     setSheet({ mode, vacation });
@@ -114,10 +129,10 @@ export function VacationsPanel() {
         setPreview({
           action: { kind: "approve", vacationId: v.id },
           confirmText: t("vacation.actions.approve"),
-          run: (decision, affected) =>
+          run: (decision, affected, settle) =>
             m.approve.mutate(
               { id: v.id, decision },
-              done(affected ? t("vacation.done.approved") : v.startTime ? t("vacation.doneTimed.approved") : t("vacation.done.approvedPlain"))
+              confirmed(settle, affected ? t("vacation.done.approved") : v.startTime ? t("vacation.doneTimed.approved") : t("vacation.done.approvedPlain"))
             ),
         });
         break;
@@ -126,10 +141,11 @@ export function VacationsPanel() {
           setPreview({
             action: { kind: "approveChange", changeId: change.id },
             confirmText: t("vacation.actions.approveChange"),
-            run: (decision, affected) =>
+            run: (decision, affected, settle) =>
               m.approveChange.mutate(
                 { id: change.id, decision },
-                done(
+                confirmed(
+                  settle,
                   // A cancellation never changes duties (SPEC 12.56).
                   change.kind === "cancel"
                     ? v.startTime
@@ -149,7 +165,7 @@ export function VacationsPanel() {
           action: { kind: "cancel", vacationId: v.id },
           confirmText: t("vacation.actions.cancel"),
           // A cancellation never changes duties (SPEC 12.56), so there is no decision to send.
-          run: () => m.cancel.mutate(v.id, done(v.startTime ? t("vacation.doneTimed.cancelled") : t("vacation.done.cancelledPlain"))),
+          run: (_decision, _affected, settle) => m.cancel.mutate(v.id, confirmed(settle, v.startTime ? t("vacation.doneTimed.cancelled") : t("vacation.done.cancelledPlain"))),
         });
         break;
     }
@@ -174,20 +190,20 @@ export function VacationsPanel() {
       setPreview({
         action: { kind: "enter", userId, startDate, endDate, startTime, endTime },
         confirmText: startTime ? t("vacation.timedEnter") : t("vacation.enter"),
-        run: (decision, affected) =>
+        run: (decision, affected, settle) =>
           m.enter.mutate(
             { userId, startDate, endDate, startTime, endTime, note, decision },
-            done(affected ? t("vacation.done.entered") : startTime ? t("vacation.doneTimed.entered") : t("vacation.done.enteredPlain"), closeSheet)
+            confirmed(settle, affected ? t("vacation.done.entered") : startTime ? t("vacation.doneTimed.entered") : t("vacation.done.enteredPlain"), closeSheet)
           ),
       });
     } else if (mode === "change" && vacation) {
       setPreview({
         action: { kind: "change", vacationId: vacation.id, startDate, endDate, startTime, endTime },
         confirmText: startTime ? t("vacation.timedEdit") : t("vacation.actions.edit"),
-        run: (decision, affected) =>
+        run: (decision, affected, settle) =>
           m.change.mutate(
             { id: vacation.id, startDate, endDate, startTime, endTime, decision },
-            done(affected ? t("vacation.done.changed") : startTime ? t("vacation.doneTimed.changed") : t("vacation.done.changedPlain"), closeSheet)
+            confirmed(settle, affected ? t("vacation.done.changed") : startTime ? t("vacation.doneTimed.changed") : t("vacation.done.changedPlain"), closeSheet)
           ),
       });
     }
@@ -327,10 +343,7 @@ export function VacationsPanel() {
           action={preview.action}
           confirmText={preview.confirmText}
           onCancel={() => setPreview(null)}
-          onConfirm={(decision, affected) => {
-            setPreview(null);
-            preview.run(decision, affected);
-          }}
+          onConfirm={(decision, affected, settle) => preview.run(decision, affected, settle)}
         />
       )}
       {reason && (

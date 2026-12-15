@@ -2,17 +2,27 @@
 
 // [fork] Shows what an Urlaub action does to the duties before it is confirmed (POST /api/vacations/preview).
 // SPEC 12.56: an overlapped own duty gets an Ersatz and a Rücktausch; already sent Outlook events need "Trotzdem genehmigen".
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { ConfirmationDialog } from "@/components/ui/confirmation-dialog";
 import { StatusBanner } from "@/components/status-banner";
 import { usePreview } from "@/hooks/useVacations";
+import { SwapApiError } from "@/hooks/useSwaps";
 import type { Assignment, Decision, SentAffected, VacationAction, VacationPreview } from "@/lib/vacation/types";
 import type { StaffingGap } from "@/lib/staffing/index";
 import { useVacationFormat } from "@/components/vacation/use-vacation-format";
 import { OverlapAssignmentRow } from "@/components/vacation/overlap-assignment-row";
 import { vacationErrorMessage } from "@/components/vacation/vacation-card";
+
+/** How the caller reports the confirming mutation back; the dialog stays open until onSuccess. */
+export interface PreviewSettle {
+  onSuccess: () => void;
+  onError: (error: unknown) => void;
+}
+
+// A stale preview: the confirming call refused it, so the preview is computed again.
+const RECOMPUTE = new Set(["sentAffected", "assignmentInvalid", "assignmentMissing"]);
 
 export function PreviewDialog({
   action,
@@ -24,7 +34,7 @@ export function PreviewDialog({
   confirmText: string;
   onCancel: () => void;
   /** affected: at least one duty goes to an Ersatz, so the caller can word its success message. */
-  onConfirm: (decision: Decision, affected: boolean) => void;
+  onConfirm: (decision: Decision, affected: boolean, settle: PreviewSettle) => void;
 }) {
   const t = useTranslations();
   const fmt = useVacationFormat();
@@ -34,6 +44,11 @@ export function PreviewDialog({
   const [data, setData] = useState<VacationPreview | null>(null);
   // null until the Verwaltung changes a choice; until then the preview's suggestions apply.
   const [chosen, setChosen] = useState<Assignment[] | null>(null);
+  // The dialog stays open while the confirming mutation runs and shows its refusal inline.
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<unknown>(null);
+  // Read in onOpenChange, which the confirm button triggers in the same click as onConfirm.
+  const submittingRef = useRef(false);
 
   // The dialog is mounted per action, so this runs once per opening; errors show inline.
   useEffect(() => {
@@ -47,13 +62,52 @@ export function PreviewDialog({
   const assignmentOf = (shiftId: string) => assignments.find((a) => a.shiftId === shiftId);
   const complete = overlaps.every((o) => assignmentOf(o.shiftId));
   const needsConsent = sentAffected.length > 0;
+  const invalid = data?.invalid === true;
 
   const choose = (assignment: Assignment) => {
     const next = [...assignments.filter((a) => a.shiftId !== assignment.shiftId), assignment];
     setChosen(next);
+    setSubmitError(null);
     // Only the latest call's onSuccess fires, so a slower earlier answer never overwrites a newer one.
     mutate({ action, assignments: next }, { onSuccess: setData });
   };
+
+  const confirm = () => {
+    const current = assignments;
+    submittingRef.current = true;
+    setSubmitting(true);
+    setSubmitError(null);
+    onConfirm({ assignments: current, confirmSent: needsConsent }, current.length > 0, {
+      // The caller closes the dialog.
+      onSuccess: () => {
+        submittingRef.current = false;
+        setSubmitting(false);
+      },
+      onError: (error) => {
+        submittingRef.current = false;
+        setSubmitting(false);
+        setSubmitError(error);
+        const code = error instanceof SwapApiError ? error.code : null;
+        if (!code || !RECOMPUTE.has(code)) return;
+        if (code === "sentAffected") {
+          // Someone got an Outlook event meanwhile: same choice, now with the consent list.
+          mutate({ action, assignments: current }, { onSuccess: setData });
+        } else {
+          // The duties or the people changed: start over from fresh suggestions.
+          setChosen(null);
+          mutate({ action }, { onSuccess: setData });
+        }
+      },
+    });
+  };
+
+  // Ersatz and Rücktausch of the other rows, so a row cannot pick the same Rücktausch (date) or Ersatz day twice.
+  const othersOf = (shiftId: string) =>
+    overlaps.flatMap((o) => {
+      const a = o.shiftId === shiftId ? undefined : assignmentOf(o.shiftId);
+      const date = a && o.options.find((p) => p.userId === a.substituteId)?.counters.find((c) => c.shiftId === a.counterShiftId)?.date;
+      return a ? [{ assignment: a, dutyDate: o.date, counterDate: date ?? null }] : [];
+    });
 
   // Staffing lines grouped by rotation.
   const staffingByRotation = new Map<string, StaffingGap[]>();
@@ -67,7 +121,9 @@ export function PreviewDialog({
   return (
     <ConfirmationDialog
       open
-      onOpenChange={(open) => !open && onCancel()}
+      onOpenChange={(open) => {
+        if (!open && !submittingRef.current) onCancel();
+      }}
       title={t("vacation.preview.title")}
       // hintPlain ("no duties are redistributed") only once the answer shows no overlapped duty.
       description={
@@ -80,8 +136,8 @@ export function PreviewDialog({
               : t("vacation.preview.loading")
       }
       confirmText={needsConsent ? t("vacation.preview.confirmAnyway") : confirmText}
-      confirmDisabled={!data || preview.isPending || preview.isError || !complete}
-      onConfirm={() => onConfirm({ assignments, confirmSent: needsConsent }, assignments.length > 0)}
+      confirmDisabled={!data || preview.isPending || preview.isError || !complete || invalid || submitting}
+      onConfirm={confirm}
     >
       <div className="flex max-h-[55vh] flex-col gap-3 overflow-y-auto">
         {/* The first answer: the description carries the loading or error text. */}
@@ -95,10 +151,23 @@ export function PreviewDialog({
             key={o.shiftId}
             overlap={o}
             assignment={assignmentOf(o.shiftId)}
-            disabled={!data}
+            others={othersOf(o.shiftId)}
+            disabled={!data || submitting}
             onChange={choose}
           />
         ))}
+        {data && invalid && !preview.isPending && (
+          <p className="flex items-start gap-1.5 text-[12.5px] text-danger" role="alert">
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            {t("vacation.preview.invalid")}
+          </p>
+        )}
+        {submitError !== null && (
+          <p className="flex items-start gap-1.5 text-[12.5px] text-danger" role="alert">
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            {vacationErrorMessage(submitError, t)}
+          </p>
+        )}
         {data && needsConsent && (
           <StatusBanner tone="warning" icon={AlertTriangle} title={t("vacation.preview.consentTitle")}>
             <ul className="my-1 flex flex-col gap-0.5">
@@ -120,7 +189,7 @@ export function PreviewDialog({
             ))}
           </div>
         ))}
-        {data && preview.isPending && (
+        {(submitting || (data && preview.isPending)) && (
           <p className="flex items-center gap-2 text-[12px] text-fg-tertiary" aria-live="polite">
             <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
             {t("vacation.preview.loading")}

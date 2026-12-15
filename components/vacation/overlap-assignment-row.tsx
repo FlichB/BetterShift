@@ -12,15 +12,25 @@ import { useVacationFormat } from "@/components/vacation/use-vacation-format";
 // Native selects: they behave well on phones and inside the AlertDialog (no portal focus trap issues).
 const selectClass = cn(inputClass, "w-full min-w-0 border border-control bg-surface-card text-fg-body disabled:opacity-60");
 
+/** What another row of the same dialog already took. */
+export interface OtherChoice {
+  assignment: Assignment;
+  dutyDate: string;
+  counterDate: string | null;
+}
+
 export function OverlapAssignmentRow({
   overlap,
   assignment,
+  others,
   disabled,
   onChange,
 }: {
   overlap: OverlapPreview;
   /** The chosen (or suggested) Ersatz and Rücktausch; undefined while nothing is chosen. */
   assignment: Assignment | undefined;
+  /** The other rows' choices: their Rücktausch (and its date) and an Ersatz on the same day are not offered again. */
+  others: OtherChoice[];
   disabled: boolean;
   onChange: (assignment: Assignment) => void;
 }) {
@@ -28,11 +38,16 @@ export function OverlapAssignmentRow({
   const fmt = useVacationFormat();
   const id = useId();
   const chosen = overlap.options.find((o) => o.userId === assignment?.substituteId);
+  const counterTaken = (c: { shiftId: string; date: string }) =>
+    others.some((o) => o.assignment.counterShiftId === c.shiftId || o.counterDate === c.date);
+  const substituteTaken = (userId: string) => others.some((o) => o.assignment.substituteId === userId && o.dutyDate === overlap.date);
+  const freeCounters = (o: { userId: string; counters: { shiftId: string; date: string }[] }) =>
+    substituteTaken(o.userId) ? [] : o.counters.filter((c) => !counterTaken(c));
 
   const pickSubstitute = (userId: string) => {
     const option = overlap.options.find((o) => o.userId === userId);
-    // Options without a Rücktausch are disabled, so the first counter always exists.
-    const counter = option?.counters[0];
+    // Options without a free Rücktausch are disabled, so a free counter always exists.
+    const counter = option && freeCounters(option)[0];
     if (option && counter) onChange({ shiftId: overlap.shiftId, substituteId: option.userId, counterShiftId: counter.shiftId });
   };
   const pickCounter = (counterShiftId: string) => {
@@ -59,11 +74,16 @@ export function OverlapAssignmentRow({
                 {t("vacation.preview.choose")}
               </option>
             )}
-            {overlap.options.map((o) => (
-              <option key={o.userId} value={o.userId} disabled={o.counters.length === 0}>
-                {o.counters.length === 0 ? `${o.name} ${t("vacation.preview.noCounter")}` : o.name}
-              </option>
-            ))}
+            {overlap.options.map((o) => {
+              const none = o.counters.length === 0;
+              // Picking an option re-chooses its Rücktausch, so one whose counters are all taken stays disabled too.
+              const taken = !none && freeCounters(o).length === 0 && o.userId !== assignment?.substituteId;
+              return (
+                <option key={o.userId} value={o.userId} disabled={none || taken}>
+                  {none ? `${o.name} ${t("vacation.preview.noCounter")}` : taken ? `${o.name} ${t("vacation.preview.takenElsewhere")}` : o.name}
+                </option>
+              );
+            })}
           </select>
         </label>
         <label htmlFor={`${id}-counter`} className="flex min-w-0 flex-col gap-1 text-[12px] text-fg-secondary">
@@ -76,11 +96,15 @@ export function OverlapAssignmentRow({
             onChange={(e) => pickCounter(e.target.value)}
           >
             {!chosen && <option value="">{t("vacation.preview.choose")}</option>}
-            {chosen?.counters.map((c) => (
-              <option key={c.shiftId} value={c.shiftId}>
-                {c.sent ? `${fmt.short(c.date)} · ${t("vacation.preview.sent")}` : fmt.short(c.date)}
-              </option>
-            ))}
+            {chosen?.counters.map((c) => {
+              const taken = counterTaken(c) && c.shiftId !== assignment?.counterShiftId;
+              const label = c.sent ? `${fmt.short(c.date)} · ${t("vacation.preview.sent")}` : fmt.short(c.date);
+              return (
+                <option key={c.shiftId} value={c.shiftId} disabled={taken}>
+                  {taken ? `${label} ${t("vacation.preview.takenElsewhere")}` : label}
+                </option>
+              );
+            })}
           </select>
         </label>
       </div>

@@ -2301,7 +2301,9 @@
       "consentDuty": "Turno {date}",
       "consentDayOff": "Día libre {date}",
       "consentHint": "Las citas afectadas ya se enviaron por Outlook. Obtén tú mismo el consentimiento.",
-      "confirmAnyway": "Aprobar de todos modos"
+      "confirmAnyway": "Aprobar de todos modos",
+      "invalid": "Esta selección no encaja (p. ej., el mismo intercambio de vuelta dos veces). Cambia el sustituto o el intercambio de vuelta.",
+      "takenElsewhere": "(ya elegido para otro turno)"
     },
     "done": {
       "requested": "Vacaciones solicitadas.",

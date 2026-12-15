@@ -2301,7 +2301,9 @@
       "consentDuty": "Duty {date}",
       "consentDayOff": "Day off {date}",
       "consentHint": "The affected events were already sent via Outlook. Please obtain the consent yourself.",
-      "confirmAnyway": "Approve anyway"
+      "confirmAnyway": "Approve anyway",
+      "invalid": "This selection doesn't fit together (e.g. the same return swap twice). Please change the replacement or the return swap.",
+      "takenElsewhere": "(already chosen for another duty)"
     },
     "done": {
       "requested": "Vacation requested.",

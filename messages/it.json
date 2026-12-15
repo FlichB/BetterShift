@@ -2301,7 +2301,9 @@
       "consentDuty": "Turno {date}",
       "consentDayOff": "Giorno libero {date}",
       "consentHint": "Gli appuntamenti interessati sono già stati inviati tramite Outlook. Ottieni tu stesso il consenso.",
-      "confirmAnyway": "Approva comunque"
+      "confirmAnyway": "Approva comunque",
+      "invalid": "Questa selezione non è coerente (ad es. lo stesso scambio di ritorno due volte). Cambia il sostituto o lo scambio di ritorno.",
+      "takenElsewhere": "(già scelto per un altro turno)"
     },
     "done": {
       "requested": "Ferie richieste.",

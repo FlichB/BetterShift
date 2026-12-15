@@ -2301,7 +2301,9 @@
       "consentDuty": "Service {date}",
       "consentDayOff": "Jour de repos {date}",
       "consentHint": "Les rendez-vous concernés ont déjà été envoyés via Outlook. Obtiens toi-même l’accord.",
-      "confirmAnyway": "Approuver quand même"
+      "confirmAnyway": "Approuver quand même",
+      "invalid": "Cette sélection n’est pas cohérente (p. ex. le même échange retour deux fois). Modifie le remplaçant ou l’échange retour.",
+      "takenElsewhere": "(déjà choisi pour un autre service)"
     },
     "done": {
       "requested": "Congé demandé.",
