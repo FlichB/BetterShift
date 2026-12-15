@@ -49,7 +49,8 @@ export type PlanWarning =
   | { kind: "lockedNonMember"; shiftId: string; date: string; userId: string }
   | { kind: "lockedWithoutDuty"; shiftId: string; date: string; userIds: string[] }
   | { kind: "lockedOverCapacity"; shiftId: string; date: string; userIds: string[]; capacity: number }
-  | { kind: "understaffed"; shiftId: string | null; date: string; capacity: number; filled: number }; // [fork] Urlaub
+  | { kind: "understaffed"; shiftId: string | null; date: string; capacity: number; filled: number } // [fork] Urlaub
+  | { kind: "noExperienced"; shiftId: string | null; date: string }; // [fork] SPEC 12.57
 
 export interface ExistingClosure extends DutyTemplate {
   shiftId: string;
@@ -83,6 +84,8 @@ export interface PlanInput {
   memberIds: string[];
   perShift: number;
   now: Date;
+  /** [fork] SPEC 12.57: set while the experience rule is active. */
+  experiencedIds?: string[];
 }
 
 function fieldsDiffer(a: DutyTemplate, b: DutyTemplate): boolean {
@@ -103,6 +106,10 @@ export function planGeneration(input: PlanInput): DutyPlan {
   const existingByDate = new Map(input.existing.map((e) => [e.date, e]));
   const entries: PlanEntry[] = [];
   const warnings: PlanWarning[] = [];
+  const experienced = input.experiencedIds?.length ? new Set(input.experiencedIds) : null; // [fork] SPEC 12.57
+  const checkExperience = (shiftId: string | null, date: string, userIds: string[]) => {
+    if (experienced && !userIds.some((u) => experienced.has(u))) warnings.push({ kind: "noExperienced", shiftId, date });
+  };
 
   for (const duty of desired) {
     const capacity = duty.capacity ?? perShift;
@@ -115,6 +122,7 @@ export function planGeneration(input: PlanInput): DutyPlan {
 
     if (!current) {
       if (!hasStarted(duty.date, template.startTime, now)) {
+        checkExperience(null, duty.date, duty.userIds);
         entries.push({ kind: "create", date: duty.date, userIds: duty.userIds, capacity });
       }
       continue;
@@ -146,6 +154,7 @@ export function planGeneration(input: PlanInput): DutyPlan {
     const fieldsChanged = fieldsDiffer(current, template) || current.presetId !== presetId;
     const capacityChanged = current.signupCapacity !== seats;
 
+    checkExperience(current.shiftId, current.date, target);
     if (add.length === 0 && remove.length === 0 && !fieldsChanged && !capacityChanged) {
       entries.push({ kind: "unchanged", shiftId: current.shiftId, date: current.date, userIds: target, locked, capacity: seats });
     } else {

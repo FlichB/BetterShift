@@ -506,6 +506,7 @@ function buildPlan(
     memberIds: rotation.memberIds,
     perShift: rotation.perShift,
     now,
+    experiencedIds: rule.experiencedIds, // [fork] SPEC 12.57
   });
   const closures = planClosures({
     desired: days.closures,

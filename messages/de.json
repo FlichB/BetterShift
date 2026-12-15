@@ -1626,7 +1626,8 @@
         "lockedNonMember": "{date}: {user} ist kein Teilnehmer mehr, hat aber einen getauschten Platz.",
         "lockedWithoutDuty": "{date}: Kein Dienst mehr geplant, aber getauschte Plätze vorhanden – der Dienst bleibt bestehen.",
         "lockedOverCapacity": "{date}: Mehr getauschte Plätze ({count}) als jetzt geplant – der Dienst behält alle getauschten Plätze.",
-        "understaffed": "{date}: Nur {filled} von {capacity} Plätzen besetzt."
+        "understaffed": "{date}: Nur {filled} von {capacity} Plätzen besetzt.",
+        "noExperienced": "{date}: Dienst ohne erfahrene Person."
       },
       "unlock": "Sperre aufheben",
       "skipReason": "Grund des Ausfalls",

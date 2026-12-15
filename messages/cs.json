@@ -1626,7 +1626,8 @@
         "lockedNonMember": "{date}: {user} už není účastník, ale má vyměněné místo.",
         "lockedWithoutDuty": "{date}: Žádná služba už není naplánovaná, ale existují vyměněná místa – služba zůstane.",
         "lockedOverCapacity": "{date}: Víc vyměněných míst ({count}) než je teď plánováno – služba si ponechá všechna vyměněná místa.",
-        "understaffed": "{date}: obsazeno jen {filled} z {capacity} míst."
+        "understaffed": "{date}: obsazeno jen {filled} z {capacity} míst.",
+        "noExperienced": "{date}: Služba bez zkušené osoby."
       },
       "unlock": "Odstranit zámek",
       "skipReason": "Důvod zavření",

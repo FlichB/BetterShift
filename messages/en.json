@@ -1626,7 +1626,8 @@
         "lockedNonMember": "{date}: {user} is no longer a participant but has a swapped slot.",
         "lockedWithoutDuty": "{date}: No duty planned any more, but swapped slots exist – the duty stays.",
         "lockedOverCapacity": "{date}: More swapped Plätze ({count}) than now planned – the duty keeps all swapped Plätze.",
-        "understaffed": "{date}: Only {filled} of {capacity} places filled."
+        "understaffed": "{date}: Only {filled} of {capacity} places filled.",
+        "noExperienced": "{date}: Duty without an experienced person."
       },
       "unlock": "Remove lock",
       "skipReason": "Reason for closing",

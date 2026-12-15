@@ -1626,7 +1626,8 @@
         "lockedNonMember": "{date}: {user} ya no participa, pero tiene una plaza intercambiada.",
         "lockedWithoutDuty": "{date}: Ya no hay ningún turno previsto, pero existen plazas intercambiadas: el turno se mantiene.",
         "lockedOverCapacity": "{date}: Más plazas intercambiadas ({count}) de las previstas ahora; el turno conserva todas las plazas intercambiadas.",
-        "understaffed": "{date}: Solo {filled} de {capacity} plazas ocupadas."
+        "understaffed": "{date}: Solo {filled} de {capacity} plazas ocupadas.",
+        "noExperienced": "{date}: Turno sin persona con experiencia."
       },
       "unlock": "Quitar bloqueo",
       "skipReason": "Motivo del cierre",
