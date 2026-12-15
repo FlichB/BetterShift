@@ -129,6 +129,9 @@ Mit dem Schalter „Gerecht pro Kalenderjahr“ beginnt mit dem ersten Diensttag
 
 Mit dem Schalter **„Mindestens 1 erfahrene Person pro Dienst“** sorgt der Generator dafür, dass in jedem Dienst mindestens eine als **erfahren** markierte Person ist. Markiert wird in derselben Box, je Teilnehmer; nur die Verwaltung sieht Schalter und Markierung, Mitarbeiter nie.
 
+- Der Schalter braucht **mindestens 2 Personen pro Dienst**; bei 1 Person pro Dienst lässt er sich nicht einschalten.
+- Die Häkchen **„erfahren“** erscheinen nur, solange der Schalter an ist. Schaltest du ihn aus, bleiben die Markierungen gespeichert und sind beim erneuten Einschalten wieder da.
+
 - Der Generator ändert nur, **wer mit wem** Dienst hat – nicht, wie viele Dienste jemand bekommt. Diese Regel ist ihm wichtiger als „nicht zwei Dienste hintereinander“.
 - Reichen die Erfahrenen nicht (z. B. 3 Erfahrene bei 4 Diensten pro Runde), bleiben einzelne Dienste ohne; die Vorschau nennt sie als **„Dienst ohne erfahrene Person“**.
 - Der Schalter wirkt ab der nächsten Generierung bzw. beim automatischen Fortschreiben ab Planende; bestehende Dienste ändern sich erst beim Neu-Generieren.
