@@ -2089,11 +2089,11 @@
         "dayOffReminder": "The proposals by {holder} for the day off for the duty on {duty} have been waiting 3 days for an answer.",
         "vacationRequested": "{holder} requests vacation from {from} to {to}.",
         "vacationChangeRequested": "{holder} wants to change or cancel the vacation from {from} to {to}.",
-        "vacationApproved": "Your vacation from {from} to {to} is approved. Your duties in that period were reassigned.",
+        "vacationApproved": "Your vacation from {from} to {to} is approved.",
         "vacationRejected": "Your vacation request from {from} to {to} was declined.",
         "vacationChangeApproved": "Your change is approved: vacation now {from} to {to} (before {previous}).",
         "vacationChangeRejected": "Your change to the vacation from {from} to {to} was declined.",
-        "vacationEntered": "Vacation from {from} to {to} was entered for you. Your duties in that period were reassigned.",
+        "vacationEntered": "Vacation from {from} to {to} was entered for you.",
         "vacationChanged": "Your vacation was changed: now {from} to {to} (before {previous}).",
         "vacationCancelled": "Your vacation from {from} to {to} was cancelled.",
         "vacationSwapRequested": "Your vacation from {from} to {to} overlaps your duty on {dates}. Please swap this duty via the swap board; after that your vacation can be approved.",
@@ -2280,29 +2280,47 @@
       "approveChange": "Approve change",
       "rejectChange": "Decline change",
       "edit": "Change",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "requestSwap": "Request duty swap"
     },
     "preview": {
       "title": "Effect on the duties",
-      "loading": "Calculating the new plan …",
+      "loading": "Calculating the effects …",
       "none": "No duties affected.",
       "staffing": "On {date} only {present} of at least {minimum} would be present.",
-      "overlapPending": "Duty on {date} – replacement and return swap follow in the next step.",
-      "hintPlain": "No duties are redistributed."
+      "hintPlain": "No duties are redistributed.",
+      "hintOverlap": "The vacation overlaps own duties. Choose a replacement and the return swap for each duty.",
+      "overlapDuty": "Duty on {date} · {rotation}",
+      "substitute": "Replacement",
+      "counter": "Return swap",
+      "choose": "Please choose",
+      "noCounter": "(no return swap possible)",
+      "sent": "already sent",
+      "noSubstitute": "No suitable replacement found – please choose a replacement and a return swap.",
+      "consentTitle": "This change needs the consent of:",
+      "consentDuty": "Duty {date}",
+      "consentDayOff": "Day off {date}",
+      "consentHint": "The affected events were already sent via Outlook. Please obtain the consent yourself.",
+      "confirmAnyway": "Approve anyway"
     },
     "done": {
       "requested": "Vacation requested.",
-      "approved": "Vacation approved, duties redistributed.",
+      "approved": "Vacation approved, replacement and return swap entered.",
       "approvedPlain": "Vacation approved.",
       "rejected": "Request declined.",
-      "entered": "Vacation entered, duties redistributed.",
+      "entered": "Vacation entered, replacement and return swap applied.",
       "enteredPlain": "Vacation entered.",
-      "changed": "Vacation changed, duties redistributed.",
+      "changed": "Vacation changed, replacement and return swap entered.",
       "changedPlain": "Vacation changed.",
-      "cancelled": "Vacation cancelled, duties redistributed.",
       "cancelledPlain": "Vacation cancelled.",
       "withdrawn": "Withdrawn.",
-      "changeRequested": "Change requested."
-    }
+      "changeRequested": "Change requested.",
+      "swapRequested": "Duty swap requested – {name} gets an email."
+    },
+    "overlapNote": "Overlaps a duty on {dates}",
+    "swapRequested": "Swap requested",
+    "overlapLegend": "Red frame: vacation overlaps an own duty",
+    "requestOverlap": "You are on duty on {dates} – the administration may ask you to swap it first.",
+    "enterOverlap": "{name} is on duty on {dates} – when entering you choose the replacement and return swap."
   }
 }

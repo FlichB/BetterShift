@@ -1,5 +1,4 @@
 // [fork] Urlaub (SPEC 12.43, design docs/superpowers/specs/2026-10-28-urlaub-design.md).
-import type { PlanWarning } from "@/lib/rotation/plan";
 import type { StaffingGap } from "@/lib/staffing/index";
 
 export type VacationStatus = "pending" | "approved" | "rejected" | "withdrawn" | "cancelled";
@@ -50,7 +49,7 @@ export interface VacationSpan extends DateRange {
   endTime: string | null;
 }
 
-/** The actions that change approved vacations; each one previews and replans. */
+/** The actions that change approved vacations; each one previews first (SPEC 12.56: no regeneration). */
 export type VacationAction =
   | { kind: "approve"; vacationId: string }
   | { kind: "enter"; userId: string; startDate: string; endDate: string; startTime: string | null; endTime: string | null }
@@ -100,20 +99,6 @@ export interface VacationBoard {
   canRequest: boolean;
   /** Failing Outlook events of the managed people's vacations; null when there are none or the caller is no manager. */
   outlookIssues: { failed: number; message: string } | null;
-}
-
-export interface RotationPreview {
-  rotationId: string;
-  rotationName: string;
-  calendarName: string;
-  changes: { date: string; before: string[]; after: string[] }[];
-  warnings: PlanWarning[];
-  /** Werktage below the Mindestbesetzung after the action (SPEC 12.44). */
-  staffing: StaffingGap[];
-}
-
-export interface LegacyVacationPreview {
-  rotations: RotationPreview[];
 }
 
 /** SPEC 12.45: the calendar's Urlaub switch. Rotation members always have Urlaub there; the switch covers everyone else. */

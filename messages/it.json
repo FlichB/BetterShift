@@ -2089,11 +2089,11 @@
         "dayOffReminder": "Le proposte di {holder} per il giorno libero per il turno del {duty} sono in attesa di risposta da 3 giorni.",
         "vacationRequested": "{holder} richiede ferie dal {from} al {to}.",
         "vacationChangeRequested": "{holder} vuole modificare o annullare le ferie dal {from} al {to}.",
-        "vacationApproved": "Le tue ferie dal {from} al {to} sono approvate. I tuoi turni in questo periodo sono stati riassegnati.",
+        "vacationApproved": "Le tue ferie dal {from} al {to} sono approvate.",
         "vacationRejected": "La tua richiesta di ferie dal {from} al {to} è stata rifiutata.",
         "vacationChangeApproved": "La tua modifica è approvata: ferie ora dal {from} al {to} (prima: {previous}).",
         "vacationChangeRejected": "La tua modifica delle ferie dal {from} al {to} è stata rifiutata.",
-        "vacationEntered": "Sono state registrate per te ferie dal {from} al {to}. I tuoi turni in questo periodo sono stati riassegnati.",
+        "vacationEntered": "Sono state registrate per te ferie dal {from} al {to}.",
         "vacationChanged": "Le tue ferie sono state modificate: ora dal {from} al {to} (prima: {previous}).",
         "vacationCancelled": "Le tue ferie dal {from} al {to} sono state annullate.",
         "vacationSwapRequested": "Le tue ferie dal {from} al {to} si sovrappongono al tuo turno del {dates}. Scambia questo turno tramite la borsa dei cambi; dopo potremo approvare le tue ferie.",
@@ -2280,29 +2280,47 @@
       "approveChange": "Approva modifica",
       "rejectChange": "Rifiuta modifica",
       "edit": "Modifica",
-      "cancel": "Annulla"
+      "cancel": "Annulla",
+      "requestSwap": "Richiedi scambio di turno"
     },
     "preview": {
       "title": "Effetto sui turni",
-      "loading": "Calcolo del nuovo piano …",
+      "loading": "Calcolo degli effetti …",
       "none": "Nessun turno interessato.",
       "staffing": "Il {date} sarebbero presenti solo {present} su almeno {minimum}.",
-      "overlapPending": "Turno del {date} – sostituto e scambio di ritorno seguono nel passaggio successivo.",
-      "hintPlain": "Nessun turno viene ridistribuito."
+      "hintPlain": "Nessun turno viene ridistribuito.",
+      "hintOverlap": "Le ferie si sovrappongono a turni propri. Scegli per ogni turno un sostituto e lo scambio di ritorno.",
+      "overlapDuty": "Turno del {date} · {rotation}",
+      "substitute": "Sostituto",
+      "counter": "Scambio di ritorno",
+      "choose": "Scegli",
+      "noCounter": "(nessuno scambio di ritorno possibile)",
+      "sent": "già inviato",
+      "noSubstitute": "Nessun sostituto adatto trovato – scegli un sostituto e uno scambio di ritorno.",
+      "consentTitle": "Questa modifica richiede il consenso di:",
+      "consentDuty": "Turno {date}",
+      "consentDayOff": "Giorno libero {date}",
+      "consentHint": "Gli appuntamenti interessati sono già stati inviati tramite Outlook. Ottieni tu stesso il consenso.",
+      "confirmAnyway": "Approva comunque"
     },
     "done": {
       "requested": "Ferie richieste.",
-      "approved": "Ferie approvate, turni ridistribuiti.",
+      "approved": "Ferie approvate, sostituto e scambio di ritorno inseriti.",
       "approvedPlain": "Ferie approvate.",
       "rejected": "Richiesta rifiutata.",
-      "entered": "Ferie inserite, turni ridistribuiti.",
+      "entered": "Ferie inserite, sostituto e scambio di ritorno inseriti.",
       "enteredPlain": "Ferie inserite.",
-      "changed": "Ferie modificate, turni ridistribuiti.",
+      "changed": "Ferie modificate, sostituto e scambio di ritorno inseriti.",
       "changedPlain": "Ferie modificate.",
-      "cancelled": "Ferie annullate, turni ridistribuiti.",
       "cancelledPlain": "Ferie annullate.",
       "withdrawn": "Ritirato.",
-      "changeRequested": "Modifica richiesta."
-    }
+      "changeRequested": "Modifica richiesta.",
+      "swapRequested": "Scambio di turno richiesto – {name} riceve un'e-mail."
+    },
+    "overlapNote": "Si sovrappone a un turno il {dates}",
+    "swapRequested": "Scambio richiesto",
+    "overlapLegend": "Bordo rosso: le ferie si sovrappongono a un turno proprio",
+    "requestOverlap": "Il {dates} sei di turno – l'amministrazione può chiederti di scambiarlo prima.",
+    "enterOverlap": "{name} è di turno il {dates} – all'inserimento scegli il sostituto e lo scambio di ritorno."
   }
 }

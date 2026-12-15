@@ -2089,11 +2089,11 @@
         "dayOffReminder": "Die Vorschläge von {holder} für das Dienstfrei zum Dienst am {duty} warten seit 3 Tagen auf Antwort.",
         "vacationRequested": "{holder} beantragt Urlaub von {from} bis {to}.",
         "vacationChangeRequested": "{holder} möchte den Urlaub von {from} bis {to} ändern oder stornieren.",
-        "vacationApproved": "Dein Urlaub von {from} bis {to} ist genehmigt. Deine Dienste in diesem Zeitraum wurden neu verteilt.",
+        "vacationApproved": "Dein Urlaub von {from} bis {to} ist genehmigt.",
         "vacationRejected": "Dein Urlaubsantrag von {from} bis {to} wurde abgelehnt.",
         "vacationChangeApproved": "Deine Änderung ist genehmigt: Urlaub jetzt {from} bis {to} (vorher {previous}).",
         "vacationChangeRejected": "Deine Änderung zum Urlaub von {from} bis {to} wurde abgelehnt.",
-        "vacationEntered": "Für dich wurde Urlaub von {from} bis {to} eingetragen. Deine Dienste in diesem Zeitraum wurden neu verteilt.",
+        "vacationEntered": "Für dich wurde Urlaub von {from} bis {to} eingetragen.",
         "vacationChanged": "Dein Urlaub wurde geändert: jetzt {from} bis {to} (vorher {previous}).",
         "vacationCancelled": "Dein Urlaub von {from} bis {to} wurde storniert.",
         "vacationSwapRequested": "Dein Urlaub von {from} bis {to} überschneidet deinen Dienst am {dates}. Bitte tausche diesen Dienst über die Tauschbörse; danach kann dein Urlaub genehmigt werden.",
@@ -2280,29 +2280,47 @@
       "approveChange": "Änderung genehmigen",
       "rejectChange": "Änderung ablehnen",
       "edit": "Ändern",
-      "cancel": "Stornieren"
+      "cancel": "Stornieren",
+      "requestSwap": "Diensttausch anfordern"
     },
     "preview": {
       "title": "Auswirkungen auf die Dienste",
-      "loading": "Neuplanung wird berechnet …",
+      "loading": "Auswirkungen werden berechnet …",
       "none": "Keine Dienste betroffen.",
       "staffing": "Am {date} wären nur {present} von mindestens {minimum} anwesend.",
-      "overlapPending": "Dienst am {date} – Ersatz und Rücktausch folgen im nächsten Schritt.",
-      "hintPlain": "Es werden keine Dienste neu verteilt."
+      "hintPlain": "Es werden keine Dienste neu verteilt.",
+      "hintOverlap": "Der Urlaub überschneidet eigene Dienste. Wähle für jeden Dienst einen Ersatz und den Rücktausch.",
+      "overlapDuty": "Dienst am {date} · {rotation}",
+      "substitute": "Ersatz",
+      "counter": "Rücktausch",
+      "choose": "Bitte wählen",
+      "noCounter": "(kein Rücktausch möglich)",
+      "sent": "schon verschickt",
+      "noSubstitute": "Kein passender Ersatz gefunden – bitte Ersatz und Rücktausch wählen.",
+      "consentTitle": "Für diese Änderung braucht es die Zustimmung von:",
+      "consentDuty": "Dienst {date}",
+      "consentDayOff": "Dienstfrei {date}",
+      "consentHint": "Die betroffenen Termine wurden schon per Outlook verschickt. Bitte die Zustimmung selbst einholen.",
+      "confirmAnyway": "Trotzdem genehmigen"
     },
     "done": {
       "requested": "Urlaub beantragt.",
-      "approved": "Urlaub genehmigt, Dienste neu verteilt.",
+      "approved": "Urlaub genehmigt, Ersatz und Rücktausch eingetragen.",
       "approvedPlain": "Urlaub genehmigt.",
       "rejected": "Antrag abgelehnt.",
-      "entered": "Urlaub eingetragen, Dienste neu verteilt.",
+      "entered": "Urlaub eingetragen, Ersatz und Rücktausch übernommen.",
       "enteredPlain": "Urlaub eingetragen.",
-      "changed": "Urlaub geändert, Dienste neu verteilt.",
+      "changed": "Urlaub geändert, Ersatz und Rücktausch eingetragen.",
       "changedPlain": "Urlaub geändert.",
-      "cancelled": "Urlaub storniert, Dienste neu verteilt.",
       "cancelledPlain": "Urlaub storniert.",
       "withdrawn": "Zurückgezogen.",
-      "changeRequested": "Änderung beantragt."
-    }
+      "changeRequested": "Änderung beantragt.",
+      "swapRequested": "Diensttausch angefordert – {name} bekommt eine Mail."
+    },
+    "overlapNote": "Überschneidet Dienst am {dates}",
+    "swapRequested": "Tausch angefordert",
+    "overlapLegend": "Rot umrandet: Urlaub überschneidet einen eigenen Dienst",
+    "requestOverlap": "Du hast am {dates} Dienst – die Verwaltung kann verlangen, dass du ihn zuerst tauschst.",
+    "enterOverlap": "{name} hat am {dates} Dienst – beim Eintragen wählst du Ersatz und Rücktausch."
   }
 }

@@ -2089,11 +2089,11 @@
         "dayOffReminder": "Les propositions de {holder} pour le jour de repos pour le service du {duty} attendent une réponse depuis 3 jours.",
         "vacationRequested": "{holder} demande des congés du {from} au {to}.",
         "vacationChangeRequested": "{holder} souhaite modifier ou annuler les congés du {from} au {to}.",
-        "vacationApproved": "Tes congés du {from} au {to} sont approuvés. Tes services de cette période ont été réattribués.",
+        "vacationApproved": "Tes congés du {from} au {to} sont approuvés.",
         "vacationRejected": "Ta demande de congés du {from} au {to} a été refusée.",
         "vacationChangeApproved": "Ta modification est approuvée : congés désormais du {from} au {to} (avant : {previous}).",
         "vacationChangeRejected": "Ta modification des congés du {from} au {to} a été refusée.",
-        "vacationEntered": "Des congés du {from} au {to} ont été enregistrés pour toi. Tes services de cette période ont été réattribués.",
+        "vacationEntered": "Des congés du {from} au {to} ont été enregistrés pour toi.",
         "vacationChanged": "Tes congés ont été modifiés : désormais du {from} au {to} (avant : {previous}).",
         "vacationCancelled": "Tes congés du {from} au {to} ont été annulés.",
         "vacationSwapRequested": "Tes congés du {from} au {to} chevauchent ton service du {dates}. Merci d'échanger ce service via la bourse d'échange ; tes congés pourront ensuite être approuvés.",
@@ -2280,29 +2280,47 @@
       "approveChange": "Approuver le changement",
       "rejectChange": "Refuser le changement",
       "edit": "Modifier",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "requestSwap": "Demander un échange de service"
     },
     "preview": {
       "title": "Effet sur les services",
-      "loading": "Calcul du nouveau planning …",
+      "loading": "Calcul des effets …",
       "none": "Aucun service concerné.",
       "staffing": "Le {date}, {present, plural, one {seule # personne} other {seules # personnes}} sur au moins {minimum} seraient présentes.",
-      "overlapPending": "Service le {date} – le remplaçant et l’échange retour suivent à l’étape suivante.",
-      "hintPlain": "Aucun service n'est redistribué."
+      "hintPlain": "Aucun service n'est redistribué.",
+      "hintOverlap": "Le congé chevauche des services propres. Choisis pour chaque service un remplaçant et l’échange retour.",
+      "overlapDuty": "Service le {date} · {rotation}",
+      "substitute": "Remplaçant",
+      "counter": "Échange retour",
+      "choose": "Choisir",
+      "noCounter": "(aucun échange retour possible)",
+      "sent": "déjà envoyé",
+      "noSubstitute": "Aucun remplaçant adapté trouvé – choisis un remplaçant et un échange retour.",
+      "consentTitle": "Ce changement nécessite l’accord de :",
+      "consentDuty": "Service {date}",
+      "consentDayOff": "Jour de repos {date}",
+      "consentHint": "Les rendez-vous concernés ont déjà été envoyés via Outlook. Obtiens toi-même l’accord.",
+      "confirmAnyway": "Approuver quand même"
     },
     "done": {
       "requested": "Congé demandé.",
-      "approved": "Congé approuvé, services redistribués.",
+      "approved": "Congé approuvé, remplaçant et échange retour saisis.",
       "approvedPlain": "Congé approuvé.",
       "rejected": "Demande refusée.",
-      "entered": "Congé saisi, services redistribués.",
+      "entered": "Congé saisi, remplaçant et échange retour saisis.",
       "enteredPlain": "Congé saisi.",
-      "changed": "Congé modifié, services redistribués.",
+      "changed": "Congé modifié, remplaçant et échange retour saisis.",
       "changedPlain": "Congé modifié.",
-      "cancelled": "Congé annulé, services redistribués.",
       "cancelledPlain": "Congé annulé.",
       "withdrawn": "Retiré.",
-      "changeRequested": "Changement demandé."
-    }
+      "changeRequested": "Changement demandé.",
+      "swapRequested": "Échange de service demandé – {name} reçoit un e-mail."
+    },
+    "overlapNote": "Chevauche un service le {dates}",
+    "swapRequested": "Échange demandé",
+    "overlapLegend": "Cadre rouge : le congé chevauche un service propre",
+    "requestOverlap": "Tu es de service le {dates} – l’administration peut te demander de l’échanger d’abord.",
+    "enterOverlap": "{name} est de service le {dates} – à la saisie, tu choisis le remplaçant et l’échange retour."
   }
 }

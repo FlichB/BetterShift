@@ -124,6 +124,8 @@ export function RequestSheet({
     (mode === "request" || (mode === "enter" && form.userId !== "")) && !form.timed
   );
   const gapDates = [...new Set((staffing.data?.gaps ?? []).map((g) => g.date))].sort();
+  const overlapDates = [...new Set(staffing.data?.overlaps ?? [])].sort();
+  const chosenPerson = people.find((p) => p.id === form.userId);
   // SPEC 12.46: with "Teil des Tages" selected the entry is a Zeitausgleich/Dienstfreistellung, not an Urlaub.
   const title =
     mode === "request"
@@ -253,6 +255,18 @@ export function RequestSheet({
               count: gapDates.length,
               dates: gapDates.map((d) => fmt.short(d)).join(", "),
             })}
+          </InfoNote>
+        )}
+
+        {/* [fork] SPEC 12.56: the range overlaps the person's own duties; informs, never blocks */}
+        {(mode === "request" || mode === "enter") && !form.timed && staffing.isSuccess && overlapDates.length > 0 && (
+          <InfoNote icon={AlertTriangle}>
+            {mode === "request"
+              ? t("vacation.requestOverlap", { dates: overlapDates.map((d) => fmt.short(d)).join(", ") })
+              : t("vacation.enterOverlap", {
+                  name: chosenPerson ? personLabel(chosenPerson) : "",
+                  dates: overlapDates.map((d) => fmt.short(d)).join(", "),
+                })}
           </InfoNote>
         )}
 

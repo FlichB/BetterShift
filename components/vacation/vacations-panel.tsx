@@ -2,7 +2,7 @@
 
 // [fork] Content of the "Urlaub" tab on /swaps: own vacations and, for the Verwaltung, open requests,
 // the Urlaubskalender and entering vacations. Mutations are deliberately not optimistic: the server
-// replans the duties and may refuse, so the UI waits for the response (buttons disabled while pending).
+// applies Ersatz and Rücktausch and may refuse, so the UI waits for the response (buttons disabled while pending).
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -10,7 +10,7 @@ import { AlertTriangle, CalendarPlus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { InfoNote, SectionLabel } from "@/components/form-kit";
 import { useVacationBoard, useVacationMutations } from "@/hooks/useVacations";
-import type { VacationAction, VacationView } from "@/lib/vacation/types";
+import type { Decision, VacationAction, VacationView } from "@/lib/vacation/types";
 import {
   VacationCard,
   toastVacationError,
@@ -24,6 +24,7 @@ import { ReasonDialog } from "@/components/vacation/reason-dialog";
 import { CalendarNavigation, VacationCalendar, YearSwitcher } from "@/components/vacation/vacation-calendar";
 import { VacationDetailsDialog } from "@/components/vacation/details-dialog";
 import { todayLocal } from "@/components/vacation/use-vacation-format";
+import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { calendarWindow, focusWithYear, navYear, windowYears, type VacationCalendarView } from "@/lib/vacation/calendar-window";
 
 const emptyClass = "rounded-[11px] border border-dashed border-control px-3.5 py-6 text-center text-[13px] text-fg-tertiary";
@@ -35,8 +36,8 @@ interface SheetState {
 interface PreviewState {
   action: VacationAction;
   confirmText: string;
-  /** affected: the preview reassigned at least one duty. */
-  run: (affected: boolean) => void;
+  /** decision: the dialog's Ersatz/Rücktausch and "Trotzdem genehmigen"; affected: at least one duty goes to an Ersatz. */
+  run: (decision: Decision, affected: boolean) => void;
 }
 interface ReasonState {
   kind: "reject" | "rejectChange" | "requestCancel";
@@ -106,13 +107,16 @@ export function VacationsPanel() {
       case "rejectChange":
         setReason({ kind: action, vacation: v });
         break;
+      case "requestSwap":
+        m.requestSwap.mutate(v.id, done(t("vacation.done.swapRequested", { name: personLabel(v.user) })));
+        break;
       case "approve":
         setPreview({
           action: { kind: "approve", vacationId: v.id },
           confirmText: t("vacation.actions.approve"),
-          run: (affected) =>
+          run: (decision, affected) =>
             m.approve.mutate(
-              v.id,
+              { id: v.id, decision },
               done(affected ? t("vacation.done.approved") : v.startTime ? t("vacation.doneTimed.approved") : t("vacation.done.approvedPlain"))
             ),
         });
@@ -122,16 +126,15 @@ export function VacationsPanel() {
           setPreview({
             action: { kind: "approveChange", changeId: change.id },
             confirmText: t("vacation.actions.approveChange"),
-            run: (affected) =>
+            run: (decision, affected) =>
               m.approveChange.mutate(
-                change.id,
+                { id: change.id, decision },
                 done(
+                  // A cancellation never changes duties (SPEC 12.56).
                   change.kind === "cancel"
-                    ? affected
-                      ? t("vacation.done.cancelled")
-                      : v.startTime
-                        ? t("vacation.doneTimed.cancelled")
-                        : t("vacation.done.cancelledPlain")
+                    ? v.startTime
+                      ? t("vacation.doneTimed.cancelled")
+                      : t("vacation.done.cancelledPlain")
                     : affected
                       ? t("vacation.done.changed")
                       : change.startTime
@@ -145,17 +148,14 @@ export function VacationsPanel() {
         setPreview({
           action: { kind: "cancel", vacationId: v.id },
           confirmText: t("vacation.actions.cancel"),
-          run: (affected) =>
-            m.cancel.mutate(
-              v.id,
-              done(affected ? t("vacation.done.cancelled") : v.startTime ? t("vacation.doneTimed.cancelled") : t("vacation.done.cancelledPlain"))
-            ),
+          // A cancellation never changes duties (SPEC 12.56), so there is no decision to send.
+          run: () => m.cancel.mutate(v.id, done(v.startTime ? t("vacation.doneTimed.cancelled") : t("vacation.done.cancelledPlain"))),
         });
         break;
     }
   };
 
-  // Requests go straight to the server; changes to approved vacations show the replan first.
+  // Requests go straight to the server; changes to approved vacations show their effect on the duties first.
   // The sheet stays open under the preview and closes once the change succeeded.
   const submit = ({ userId, startDate, endDate, startTime, endTime, note }: RequestSheetValues) => {
     if (!sheet) return;
@@ -174,9 +174,9 @@ export function VacationsPanel() {
       setPreview({
         action: { kind: "enter", userId, startDate, endDate, startTime, endTime },
         confirmText: startTime ? t("vacation.timedEnter") : t("vacation.enter"),
-        run: (affected) =>
+        run: (decision, affected) =>
           m.enter.mutate(
-            { userId, startDate, endDate, startTime, endTime, note },
+            { userId, startDate, endDate, startTime, endTime, note, decision },
             done(affected ? t("vacation.done.entered") : startTime ? t("vacation.doneTimed.entered") : t("vacation.done.enteredPlain"), closeSheet)
           ),
       });
@@ -184,9 +184,9 @@ export function VacationsPanel() {
       setPreview({
         action: { kind: "change", vacationId: vacation.id, startDate, endDate, startTime, endTime },
         confirmText: startTime ? t("vacation.timedEdit") : t("vacation.actions.edit"),
-        run: (affected) =>
+        run: (decision, affected) =>
           m.change.mutate(
-            { id: vacation.id, startDate, endDate, startTime, endTime },
+            { id: vacation.id, startDate, endDate, startTime, endTime, decision },
             done(affected ? t("vacation.done.changed") : startTime ? t("vacation.doneTimed.changed") : t("vacation.done.changedPlain"), closeSheet)
           ),
       });
@@ -327,9 +327,9 @@ export function VacationsPanel() {
           action={preview.action}
           confirmText={preview.confirmText}
           onCancel={() => setPreview(null)}
-          onConfirm={(affected) => {
+          onConfirm={(decision, affected) => {
             setPreview(null);
-            preview.run(affected);
+            preview.run(decision, affected);
           }}
         />
       )}

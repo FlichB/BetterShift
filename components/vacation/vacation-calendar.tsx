@@ -202,9 +202,31 @@ export function VacationCalendar({
     if (span) byPerson.set(v.user.id, [...(byPerson.get(v.user.id) ?? []), { vacation: v, ...span }]);
   }
   const listed = people.filter((p) => byPerson.has(p.id));
+  // [fork] SPEC 12.56: screen readers hear the overlap through the entry's label.
   const label = (v: VacationView) =>
-    `${personLabel(v.user)}: ${v.startTime ? `${t("vacation.kindName.timed")}, ` : ""}${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}`;
+    `${personLabel(v.user)}: ${v.startTime ? `${t("vacation.kindName.timed")}, ` : ""}${fmt.formatSpan(v)} · ${fmt.statusLabel(v.status)}${
+      v.overlaps.length > 0 ? ` · ${t("vacation.overlapNote", { dates: v.overlaps.map((d) => fmt.short(d)).join(", ") })}` : ""
+    }`;
+  const hasOverlaps = [...byPerson.values()].some((entries) => entries.some(({ vacation }) => vacation.overlaps.length > 0));
   const rowHeight = view === "year" ? "h-5" : view === "weeks" ? "h-6" : "h-9";
+
+  /** [fork] SPEC 12.56: a red frame on each day a whole-day vacation overlaps an own duty. */
+  const overlapMarkers = (v: VacationView) =>
+    v.startTime
+      ? []
+      : v.overlaps.flatMap((date) => {
+          const span = spanInWindow(win, date, date);
+          return span
+            ? [
+                <span
+                  key={`${v.id}-overlap-${date}`}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 rounded-[3px] border-2 border-red-600 dark:border-red-400"
+                  style={{ left: pct(span.offset), width: pct(1), minWidth: 4 }}
+                />,
+              ]
+            : [];
+        });
 
   const entry = (v: VacationView, offset: number, length: number) => {
     const approved = v.status === "approved";
@@ -307,7 +329,10 @@ export function VacationCalendar({
                     ))}
                   </div>
                 )}
-                {(byPerson.get(p.id) ?? []).map(({ vacation, offset, length }) => entry(vacation, offset, length))}
+                {(byPerson.get(p.id) ?? []).flatMap(({ vacation, offset, length }) => [
+                  entry(vacation, offset, length),
+                  ...overlapMarkers(vacation),
+                ])}
               </div>
             </div>
           ))}
@@ -332,7 +357,8 @@ export function VacationCalendar({
                     className={cn(
                       "rounded-sm text-left underline decoration-line underline-offset-2 hover:decoration-fg-tertiary",
                       focusRing,
-                      highlightId === v.id && "bg-amber-100 dark:bg-amber-950"
+                      highlightId === v.id && "bg-amber-100 dark:bg-amber-950",
+                      v.overlaps.length > 0 && "border-2 border-red-600 px-0.5 dark:border-red-400"
                     )}
                   >
                     {v.startTime ? `${fmt.short(v.startDate)} ${v.startTime}–${v.endTime}` : `${fmt.short(v.startDate)}–${fmt.short(v.endDate)}`}
@@ -344,6 +370,12 @@ export function VacationCalendar({
           ))
         )}
       </div>
+      {hasOverlaps && (
+        <p className="flex items-center gap-2 text-[12px] text-fg-secondary">
+          <span aria-hidden="true" className="inline-block size-3 shrink-0 rounded-[3px] border-2 border-red-600 dark:border-red-400" />
+          {t("vacation.overlapLegend")}
+        </p>
+      )}
     </>
   );
 }

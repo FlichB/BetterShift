@@ -2089,11 +2089,11 @@
         "dayOffReminder": "Las propuestas de {holder} para el día libre para el servicio del {duty} llevan 3 días esperando respuesta.",
         "vacationRequested": "{holder} solicita vacaciones del {from} al {to}.",
         "vacationChangeRequested": "{holder} quiere modificar o cancelar las vacaciones del {from} al {to}.",
-        "vacationApproved": "Tus vacaciones del {from} al {to} están aprobadas. Tus turnos en ese periodo se han reasignado.",
+        "vacationApproved": "Tus vacaciones del {from} al {to} están aprobadas.",
         "vacationRejected": "Tu solicitud de vacaciones del {from} al {to} fue rechazada.",
         "vacationChangeApproved": "Tu cambio está aprobado: vacaciones ahora del {from} al {to} (antes {previous}).",
         "vacationChangeRejected": "Tu cambio de las vacaciones del {from} al {to} fue rechazado.",
-        "vacationEntered": "Se han registrado para ti vacaciones del {from} al {to}. Tus turnos en ese periodo se han reasignado.",
+        "vacationEntered": "Se han registrado para ti vacaciones del {from} al {to}.",
         "vacationChanged": "Tus vacaciones se han modificado: ahora del {from} al {to} (antes {previous}).",
         "vacationCancelled": "Tus vacaciones del {from} al {to} fueron canceladas.",
         "vacationSwapRequested": "Tus vacaciones del {from} al {to} coinciden con tu servicio del {dates}. Cambia ese servicio en la bolsa de cambios; después se podrán aprobar tus vacaciones.",
@@ -2280,29 +2280,47 @@
       "approveChange": "Aprobar cambio",
       "rejectChange": "Rechazar cambio",
       "edit": "Cambiar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "requestSwap": "Solicitar intercambio de turno"
     },
     "preview": {
       "title": "Efecto en los turnos",
-      "loading": "Calculando el nuevo plan …",
+      "loading": "Calculando los efectos …",
       "none": "Ningún turno afectado.",
       "staffing": "El {date} solo estarían presentes {present} de al menos {minimum}.",
-      "overlapPending": "Turno el {date}: el sustituto y el intercambio de vuelta siguen en el próximo paso.",
-      "hintPlain": "No se redistribuye ningún turno."
+      "hintPlain": "No se redistribuye ningún turno.",
+      "hintOverlap": "Las vacaciones coinciden con turnos propios. Elige para cada turno un sustituto y el intercambio de vuelta.",
+      "overlapDuty": "Turno el {date} · {rotation}",
+      "substitute": "Sustituto",
+      "counter": "Intercambio de vuelta",
+      "choose": "Elegir",
+      "noCounter": "(sin intercambio de vuelta posible)",
+      "sent": "ya enviado",
+      "noSubstitute": "No se encontró un sustituto adecuado – elige un sustituto y un intercambio de vuelta.",
+      "consentTitle": "Este cambio necesita el consentimiento de:",
+      "consentDuty": "Turno {date}",
+      "consentDayOff": "Día libre {date}",
+      "consentHint": "Las citas afectadas ya se enviaron por Outlook. Obtén tú mismo el consentimiento.",
+      "confirmAnyway": "Aprobar de todos modos"
     },
     "done": {
       "requested": "Vacaciones solicitadas.",
-      "approved": "Vacaciones aprobadas, turnos redistribuidos.",
+      "approved": "Vacaciones aprobadas, sustituto e intercambio de vuelta registrados.",
       "approvedPlain": "Vacaciones aprobadas.",
       "rejected": "Solicitud rechazada.",
-      "entered": "Vacaciones registradas, turnos redistribuidos.",
+      "entered": "Vacaciones registradas, sustituto e intercambio de vuelta registrados.",
       "enteredPlain": "Vacaciones registradas.",
-      "changed": "Vacaciones cambiadas, turnos redistribuidos.",
+      "changed": "Vacaciones cambiadas, sustituto e intercambio de vuelta registrados.",
       "changedPlain": "Vacaciones cambiadas.",
-      "cancelled": "Vacaciones canceladas, turnos redistribuidos.",
       "cancelledPlain": "Vacaciones canceladas.",
       "withdrawn": "Retirado.",
-      "changeRequested": "Cambio solicitado."
-    }
+      "changeRequested": "Cambio solicitado.",
+      "swapRequested": "Intercambio de turno solicitado – {name} recibe un correo."
+    },
+    "overlapNote": "Coincide con un turno el {dates}",
+    "swapRequested": "Intercambio solicitado",
+    "overlapLegend": "Marco rojo: las vacaciones coinciden con un turno propio",
+    "requestOverlap": "Tienes turno el {dates} – la administración puede pedirte que lo intercambies primero.",
+    "enterOverlap": "{name} tiene turno el {dates} – al registrar eliges el sustituto y el intercambio de vuelta."
   }
 }
