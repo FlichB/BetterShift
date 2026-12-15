@@ -105,6 +105,15 @@ describe("Diensttausch mails (SPEC 12.56)", () => {
     expect(kinds.filter((k) => k === "vacation_swap_resolved")).toHaveLength(1);
   });
 
+  it("does not report a request as resolved when the duty date merely passed (F8)", async () => {
+    const s = await seedDuties();
+    const v = await requestVacation(s.m0, { startDate: "2026-11-07", endDate: "2026-11-07", startTime: null, endTime: null, note: null }, now);
+    requestSwap(v.id, s.team.ownerId, now);
+    // m0 still holds 2026-11-07; the day (and the vacation start) passed without a swap.
+    expect(enqueueResolvedSwapRequests(new Date(2026, 10, 8, 12, 0))).toBe(0);
+    expect(enqueueResolvedSwapRequests(new Date(2026, 10, 7, 12, 0))).toBe(0);
+  });
+
   it("renders the swap request with the duty dates", async () => {
     const { t, locale } = await getMailTranslator();
     const mail = renderVacationMail(

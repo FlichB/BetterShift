@@ -16,13 +16,14 @@ import { renderVacationMail } from "@/lib/vacation/render";
 import { vacationChanges, vacationOutbox, vacations } from "@/lib/vacation/schema";
 
 const MAILS_PER_RUN = 20;
+// Earlier than every date, so overlapsOf() counts begun duty days too.
+const ANY_DAY = "0000-00-00";
 
 /**
  * [fork] SPEC 12.56: a pending request with "Diensttausch anfordern" whose person no longer holds a duty inside the
  * vacation tells the Verwaltung once that it can be approved. Returns how many mails were queued.
  */
 export function enqueueResolvedSwapRequests(now: Date): number {
-  const today = formatDateToLocal(now);
   const waiting = db
     .select()
     .from(vacations)
@@ -30,7 +31,9 @@ export function enqueueResolvedSwapRequests(now: Date): number {
     .all();
   let queued = 0;
   for (const v of waiting) {
-    if (overlapsOf(db, v.userId, { from: v.startDate, to: v.endDate }, today).length > 0) continue;
+    // Resolved means no Platz inside the vacation is still held, past days included: a duty date that merely
+    // passed (or a vacation that began) without a swap is no resolution.
+    if (overlapsOf(db, v.userId, { from: v.startDate, to: v.endDate }, ANY_DAY).length > 0) continue;
     db.transaction((tx) => {
       const marked = tx
         .update(vacations)
