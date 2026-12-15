@@ -1675,6 +1675,11 @@
         "generic": "No ha funcionado. Inténtalo de nuevo."
       }
     },
+    "experience": {
+      "title": "Próximos turnos sin persona con experiencia",
+      "none": "Todos los próximos turnos tienen una persona con experiencia.",
+      "duty": "{date}: {names}"
+    },
     "autoExtend": {
       "title": "Ampliar automáticamente",
       "hint": "Amplía el plan una vez al día hasta el final del mes de la antelación. Las nuevas plazas las asigna el propietario del calendario; los turnos, intercambios y bloqueos existentes no se tocan.",

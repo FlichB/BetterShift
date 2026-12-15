@@ -1675,6 +1675,11 @@
         "generic": "Das hat nicht geklappt. Bitte erneut versuchen."
       }
     },
+    "experience": {
+      "title": "Kommende Dienste ohne erfahrene Person",
+      "none": "Jeder kommende Dienst hat eine erfahrene Person.",
+      "duty": "{date}: {names}"
+    },
     "autoExtend": {
       "title": "Automatisch fortschreiben",
       "hint": "Verlängert den Plan einmal am Tag bis zum Monatsende des Vorlaufs. Neue Plätze trägt der Kalenderbesitzer ein; bestehende Dienste, Tausche und Sperren bleiben unberührt.",

@@ -5,7 +5,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { shiftSignups } from "@/lib/db/schema";
 import { createRotation, runGeneration } from "@/lib/rotation/service";
-import { rotationDuties, rotationSlotLocks } from "@/lib/rotation/schema";
+import { rotationDuties, rotationMembers, rotationSlotLocks, rotations } from "@/lib/rotation/schema";
 import { seedTeam } from "@/tests/helpers/seed";
 
 export const now = new Date(2026, 9, 22, 12, 0); // Thu 2026-10-22 12:00
@@ -63,4 +63,14 @@ export async function seedDuties() {
   return { team, rotation, duty, holders, locks, m0, m1, m2, m3, m4, m5 };
 }
 
-export const sorted = (...ids: string[]) => [...ids].sort();
+/** [fork] SPEC 12.57: switch the experience rule of the seeded rotation on (or off) and mark people experienced. */
+export function markExperienced(s: { rotation: { id: string } }, userIds: string[], required = true): void {
+  db.update(rotations).set({ requireExperienced: required }).where(eq(rotations.id, s.rotation.id)).run();
+  for (const userId of userIds)
+    db.update(rotationMembers)
+      .set({ experienced: true })
+      .where(and(eq(rotationMembers.rotationId, s.rotation.id), eq(rotationMembers.userId, userId)))
+      .run();
+}
+
+export const sorted =(...ids: string[]) => [...ids].sort();

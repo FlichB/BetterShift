@@ -1675,6 +1675,11 @@
         "generic": "That did not work. Please try again."
       }
     },
+    "experience": {
+      "title": "Upcoming duties without an experienced person",
+      "none": "Every upcoming duty has an experienced person.",
+      "duty": "{date}: {names}"
+    },
     "autoExtend": {
       "title": "Extend automatically",
       "hint": "Extends the plan once a day to the end of the month of the lead time. New slots are assigned by the calendar owner; existing duties, swaps and locks stay untouched.",

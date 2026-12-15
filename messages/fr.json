@@ -1675,6 +1675,11 @@
         "generic": "Cela n'a pas fonctionné. Réessaie."
       }
     },
+    "experience": {
+      "title": "Prochains services sans personne expérimentée",
+      "none": "Chaque service à venir a une personne expérimentée.",
+      "duty": "{date}: {names}"
+    },
     "autoExtend": {
       "title": "Prolonger automatiquement",
       "hint": "Prolonge le planning une fois par jour jusqu'à la fin du mois de l'anticipation. Les nouvelles places sont attribuées par le propriétaire de l'agenda ; les services, échanges et verrouillages existants restent inchangés.",

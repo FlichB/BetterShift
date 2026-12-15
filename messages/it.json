@@ -1675,6 +1675,11 @@
         "generic": "Non ha funzionato. Riprova."
       }
     },
+    "experience": {
+      "title": "Prossimi turni senza persona esperta",
+      "none": "Ogni prossimo turno ha una persona esperta.",
+      "duty": "{date}: {names}"
+    },
     "autoExtend": {
       "title": "Prolunga automaticamente",
       "hint": "Prolunga il piano una volta al giorno fino alla fine del mese dell'anticipo. I nuovi posti li assegna il proprietario del calendario; turni, scambi e blocchi esistenti restano invariati.",
