@@ -1941,7 +1941,8 @@
       "submit": "Forcer",
       "confirmTitle": "Forcer cet échange ?",
       "confirmPerson": "La place de {absent} passe immédiatement à {name}. {name} choisit ensuite l'un de ses propres services des 3 prochains mois, qui ira à {absent}.",
-      "confirmEveryone": "Le service de {absent} apparaît comme « Remplaçant recherché ». Celui ou celle qui le prend reçoit la place immédiatement, puis choisit en échange l'un de ses propres services des 3 prochains mois."
+      "confirmEveryone": "Le service de {absent} apparaît comme « Remplaçant recherché ». Celui ou celle qui le prend reçoit la place immédiatement, puis choisit en échange l'un de ses propres services des 3 prochains mois.",
+      "noExperienced": "Avec cette personne, aucune personne expérimentée n'est de service."
     }
   },
   "dayOff": {
@@ -2323,7 +2324,8 @@
       "consentHint": "Les rendez-vous concernés ont déjà été envoyés via Outlook. Obtiens toi-même l’accord.",
       "confirmAnyway": "Approuver quand même",
       "invalid": "Cette sélection n’est pas cohérente (p. ex. le même échange retour deux fois). Modifie le remplaçant ou l’échange retour.",
-      "takenElsewhere": "(déjà choisi pour un autre service)"
+      "takenElsewhere": "(déjà choisi pour un autre service)",
+      "noExperienced": "Ensuite sans personne expérimentée : {dates}."
     },
     "done": {
       "requested": "Congé demandé.",

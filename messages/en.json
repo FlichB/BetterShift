@@ -1941,7 +1941,8 @@
       "submit": "Force",
       "confirmTitle": "Force this swap?",
       "confirmPerson": "{absent}'s place goes to {name} immediately. {name} then picks one of their own duties in the next 3 months, which goes to {absent}.",
-      "confirmEveryone": "{absent}'s duty appears as “Cover needed”. Whoever takes it gets the place immediately and then picks one of their own duties in the next 3 months in return."
+      "confirmEveryone": "{absent}'s duty appears as “Cover needed”. Whoever takes it gets the place immediately and then picks one of their own duties in the next 3 months in return.",
+      "noExperienced": "With this person, nobody experienced is on duty."
     }
   },
   "dayOff": {
@@ -2323,7 +2324,8 @@
       "consentHint": "The affected events were already sent via Outlook. Please obtain the consent yourself.",
       "confirmAnyway": "Approve anyway",
       "invalid": "This selection doesn't fit together (e.g. the same return swap twice). Please change the replacement or the return swap.",
-      "takenElsewhere": "(already chosen for another duty)"
+      "takenElsewhere": "(already chosen for another duty)",
+      "noExperienced": "Afterwards without an experienced person: {dates}."
     },
     "done": {
       "requested": "Vacation requested.",

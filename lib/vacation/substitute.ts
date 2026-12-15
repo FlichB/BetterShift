@@ -4,6 +4,7 @@ import { dayOffs } from "@/lib/dayoff/schema";
 import { user } from "@/lib/db/schema";
 import { outlookEvents } from "@/lib/outlook/schema";
 import { placeKey } from "@/lib/outlook/desired";
+import { activeExperienced, hasExperienced } from "@/lib/rotation/experience"; // [fork] SPEC 12.57
 import { rotationDuties, rotationMembers } from "@/lib/rotation/schema";
 import { counterWindowEnd } from "@/lib/swap/rules";
 import { dutiesOf, loadSlot } from "@/lib/swap/service";
@@ -85,6 +86,7 @@ export function assignmentsFit(reader: Reader, userId: string, overlaps: Overlap
  */
 export function overlapOptions(reader: Reader, userId: string, overlap: Overlap, vacation: DateRange, keys: Set<string>, taken: Taken = emptyTaken()): OverlapPreview {
   const holders = loadSlot(reader, overlap.shiftId)?.holderIds ?? [];
+  const experienced = activeExperienced(reader, overlap.rotationId); // [fork] SPEC 12.57
   const members = reader
     .select({ userId: rotationMembers.userId, position: rotationMembers.position, name: user.name })
     .from(rotationMembers)
@@ -124,14 +126,24 @@ export function overlapOptions(reader: Reader, userId: string, overlap: Overlap,
     const free = taken.substituteDates.has(`${m.userId}:${overlap.date}`)
       ? []
       : counters.filter((c) => !taken.counters.has(c.shiftId) && !taken.personDates.has(c.date));
-    return { option, free, position: m.position, load, unsent: free.some((c) => !c.sent) };
+    // [fork] SPEC 12.57: the duty keeps an experienced person once m replaces the absent person;
+    // a Rücktausch keeps one once the absent person replaces m there.
+    const keeps = !experienced || hasExperienced([...holders.filter((u) => u !== userId), m.userId], experienced);
+    const counterKeeps = (shiftId: string) =>
+      !experienced || hasExperienced([...(loadSlot(reader, shiftId)?.holderIds ?? []).filter((u) => u !== m.userId), userId], experienced);
+    return { option, free, position: m.position, load, unsent: free.some((c) => !c.sent), keeps, counterKeeps };
   });
 
   const ranked = rows
     .filter((r) => r.free.length > 0)
-    .sort((a, b) => Number(b.unsent) - Number(a.unsent) || a.load - b.load || a.position - b.position);
+    .sort((a, b) => Number(b.keeps) - Number(a.keeps) || Number(b.unsent) - Number(a.unsent) || a.load - b.load || a.position - b.position);
   const best = ranked[0];
-  const counter = best && (best.free.find((c) => !c.sent) ?? best.free[0]);
+  const counter =
+    best &&
+    (best.free.find((c) => best.counterKeeps(c.shiftId) && !c.sent) ??
+      best.free.find((c) => best.counterKeeps(c.shiftId)) ??
+      best.free.find((c) => !c.sent) ??
+      best.free[0]);
   return {
     ...overlap,
     options: rows.map((r) => r.option),

@@ -1941,7 +1941,8 @@
       "submit": "Vynutit",
       "confirmTitle": "Vynutit tuto výměnu?",
       "confirmPerson": "Místo uživatele {absent} okamžitě přebírá {name}. {name} si poté vybere jednu vlastní službu z následujících 3 měsíců, která připadne uživateli {absent}.",
-      "confirmEveryone": "Služba uživatele {absent} se zobrazí jako „Hledá se zástup“. Kdo ji převezme, získá místo okamžitě a poté si jako náhradu vybere jednu vlastní službu z následujících 3 měsíců."
+      "confirmEveryone": "Služba uživatele {absent} se zobrazí jako „Hledá se zástup“. Kdo ji převezme, získá místo okamžitě a poté si jako náhradu vybere jednu vlastní službu z následujících 3 měsíců.",
+      "noExperienced": "S touto osobou není ve službě nikdo zkušený."
     }
   },
   "dayOff": {
@@ -2323,7 +2324,8 @@
       "consentHint": "Dotčené události už byly odeslány přes Outlook. Souhlas si prosím zajisti sám.",
       "confirmAnyway": "Přesto schválit",
       "invalid": "Tento výběr do sebe nezapadá (např. stejná zpětná výměna dvakrát). Změň prosím zástup nebo zpětnou výměnu.",
-      "takenElsewhere": "(už vybráno u jiné služby)"
+      "takenElsewhere": "(už vybráno u jiné služby)",
+      "noExperienced": "Poté bez zkušené osoby: {dates}."
     },
     "done": {
       "requested": "O dovolenou bylo požádáno.",

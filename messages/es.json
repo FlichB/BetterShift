@@ -1941,7 +1941,8 @@
       "submit": "Forzar",
       "confirmTitle": "¿Forzar este intercambio?",
       "confirmPerson": "El puesto de {absent} pasa de inmediato a {name}. Después, {name} elige uno de sus propios turnos de los próximos 3 meses, que pasará a {absent}.",
-      "confirmEveryone": "El turno de {absent} aparece como «Se busca suplente». Quien lo asuma recibe el puesto de inmediato y después elige a cambio uno de sus propios turnos de los próximos 3 meses."
+      "confirmEveryone": "El turno de {absent} aparece como «Se busca suplente». Quien lo asuma recibe el puesto de inmediato y después elige a cambio uno de sus propios turnos de los próximos 3 meses.",
+      "noExperienced": "Con esta persona no hay nadie con experiencia en el turno."
     }
   },
   "dayOff": {
@@ -2323,7 +2324,8 @@
       "consentHint": "Las citas afectadas ya se enviaron por Outlook. Obtén tú mismo el consentimiento.",
       "confirmAnyway": "Aprobar de todos modos",
       "invalid": "Esta selección no encaja (p. ej., el mismo intercambio de vuelta dos veces). Cambia el sustituto o el intercambio de vuelta.",
-      "takenElsewhere": "(ya elegido para otro turno)"
+      "takenElsewhere": "(ya elegido para otro turno)",
+      "noExperienced": "Después sin persona con experiencia: {dates}."
     },
     "done": {
       "requested": "Vacaciones solicitadas.",

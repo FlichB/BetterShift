@@ -156,6 +156,12 @@ export function PreviewDialog({
             onChange={choose}
           />
         ))}
+        {data && data.noExperienced.length > 0 && (
+          <p className="flex items-start gap-1.5 text-[13px] text-warning">
+            <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            {t("vacation.preview.noExperienced", { dates: data.noExperienced.map((d) => fmt.short(d)).join(", ") })}
+          </p>
+        )}
         {data && invalid && !preview.isPending && (
           <p className="flex items-start gap-1.5 text-[12.5px] text-danger" role="alert">
             <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />

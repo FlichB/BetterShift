@@ -1941,7 +1941,8 @@
       "submit": "Forza",
       "confirmTitle": "Forzare questo scambio?",
       "confirmPerson": "Il posto di {absent} passa subito a {name}. Poi {name} sceglie uno dei propri turni dei prossimi 3 mesi, che andrà a {absent}.",
-      "confirmEveryone": "Il turno di {absent} compare come «Cercasi sostituto». Chi lo prende riceve subito il posto e poi sceglie in cambio uno dei propri turni dei prossimi 3 mesi."
+      "confirmEveryone": "Il turno di {absent} compare come «Cercasi sostituto». Chi lo prende riceve subito il posto e poi sceglie in cambio uno dei propri turni dei prossimi 3 mesi.",
+      "noExperienced": "Con questa persona nessuno esperto è in turno."
     }
   },
   "dayOff": {
@@ -2323,7 +2324,8 @@
       "consentHint": "Gli appuntamenti interessati sono già stati inviati tramite Outlook. Ottieni tu stesso il consenso.",
       "confirmAnyway": "Approva comunque",
       "invalid": "Questa selezione non è coerente (ad es. lo stesso scambio di ritorno due volte). Cambia il sostituto o lo scambio di ritorno.",
-      "takenElsewhere": "(già scelto per un altro turno)"
+      "takenElsewhere": "(già scelto per un altro turno)",
+      "noExperienced": "Dopo senza persona esperta: {dates}."
     },
     "done": {
       "requested": "Ferie richieste.",

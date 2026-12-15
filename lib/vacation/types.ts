@@ -180,6 +180,8 @@ export interface VacationPreview {
   staffing: StaffingGap[];
   /** The complete set of assignments does not fit together (e.g. the same Rücktausch twice); confirming would fail. */
   invalid: boolean;
+  /** [fork] SPEC 12.57: dates of duties (overlapped or Rücktausch) left without an experienced person by the assignments. */
+  noExperienced: string[];
 }
 /** [fork] SPEC 12.56: what an action reports back for its audit entry. */
 export interface DecisionOutcome {

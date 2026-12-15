@@ -1941,7 +1941,8 @@
       "submit": "Erzwingen",
       "confirmTitle": "Tausch erzwingen?",
       "confirmPerson": "Der Platz von {absent} geht sofort an {name}. {name} wählt danach einen eigenen Dienst der nächsten 3 Monate, der an {absent} geht.",
-      "confirmEveryone": "Der Dienst von {absent} erscheint als „Einspringen gesucht“. Wer übernimmt, bekommt den Platz sofort und wählt danach einen eigenen Dienst der nächsten 3 Monate als Ausgleich."
+      "confirmEveryone": "Der Dienst von {absent} erscheint als „Einspringen gesucht“. Wer übernimmt, bekommt den Platz sofort und wählt danach einen eigenen Dienst der nächsten 3 Monate als Ausgleich.",
+      "noExperienced": "Mit dieser Person ist keine erfahrene Person im Dienst."
     }
   },
   "dayOff": {
@@ -2323,7 +2324,8 @@
       "consentHint": "Die betroffenen Termine wurden schon per Outlook verschickt. Bitte die Zustimmung selbst einholen.",
       "confirmAnyway": "Trotzdem genehmigen",
       "invalid": "Diese Auswahl passt nicht zusammen (z. B. gleicher Rücktausch zweimal). Bitte Ersatz oder Rücktausch ändern.",
-      "takenElsewhere": "(schon bei einem anderen Dienst gewählt)"
+      "takenElsewhere": "(schon bei einem anderen Dienst gewählt)",
+      "noExperienced": "Danach ohne erfahrene Person: {dates}."
     },
     "done": {
       "requested": "Urlaub beantragt.",

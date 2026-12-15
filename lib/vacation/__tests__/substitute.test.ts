@@ -5,7 +5,7 @@ import { outlookEvents } from "@/lib/outlook/schema";
 import { placeKey } from "@/lib/outlook/desired";
 import { overlapsOf } from "@/lib/vacation/overlap";
 import { overlapOptions, sentKeys } from "@/lib/vacation/substitute";
-import { now, seedDuties } from "@/lib/swap/__tests__/fixtures";
+import { markExperienced, now, seedDuties } from "@/lib/swap/__tests__/fixtures";
 import { eq } from "drizzle-orm";
 import { createRotation, runGeneration } from "@/lib/rotation/service";
 import { rotationDuties } from "@/lib/rotation/schema";
@@ -16,6 +16,19 @@ const sent = (shiftId: string, userId: string) =>
   db.insert(outlookEvents).values({ eventKey: placeKey(shiftId, userId), shiftId, userId, eventId: `dry-${shiftId}-${userId}`, state: "active", startsAt: new Date() }).run();
 
 describe("overlapOptions", () => {
+  // [fork] SPEC 12.57: m0 (experienced) is away on 11-07 [m0,m1]; m1 is not experienced.
+  it("prefers an Ersatz who keeps an experienced person on the duty", async () => {
+    const s = await seedDuties();
+    const range = { from: "2026-11-07", to: "2026-11-07" };
+    const [overlap] = overlapsOf(db, s.m0, range, "2026-10-22");
+    const plain = overlapOptions(db, s.m0, overlap, range, sentKeys(db));
+    const other = plain.options.find((o) => o.userId !== plain.suggestion!.substituteId && o.counters.length > 0)!.userId;
+    markExperienced(s, [s.m0, other]);
+    const ruled = overlapOptions(db, s.m0, overlap, range, sentKeys(db));
+    expect(ruled.suggestion!.substituteId).toBe(other);
+    expect(ruled.options).toEqual(plain.options); // nothing about experience reaches the client
+  });
+
   it("suggests an available Teilnehmer and a later duty of theirs", async () => {
     const s = await seedDuties();
     const own = SATURDAYS.find((d) => s.holders(s.duty(d)).includes(s.m0))!;

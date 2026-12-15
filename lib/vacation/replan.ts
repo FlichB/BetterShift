@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { formatDateToLocal } from "@/lib/date-utils";
 import { addDays } from "@/lib/rotation/dates";
+import { hasExperienced, shiftExperience } from "@/lib/rotation/experience"; // [fork] SPEC 12.57
 import type { Tx, VacationOverride } from "@/lib/rotation/service";
 import { SwapServiceError } from "@/lib/swap/service";
 import { applyAssignments, sentAffectedBy, simulate } from "@/lib/vacation/assign";
@@ -165,5 +166,18 @@ export async function previewAction(action: VacationAction, now: Date, assignmen
     }
   }
   const staffing = replan ? staffingGaps(db, userId, override.ranges, targetRange(db, action), today) : [];
-  return { overlaps: previews, assignments: chosen, sentAffected, staffing, invalid };
+  // [fork] SPEC 12.57: which duties the chosen Ersatz and Rücktausch leave without an experienced person.
+  const noExperienced = [
+    ...new Set(
+      chosen.flatMap((a) => {
+        const dates: string[] = [];
+        const duty = shiftExperience(db, a.shiftId);
+        if (duty && !hasExperienced([...duty.holderIds.filter((u) => u !== userId), a.substituteId], duty.experienced)) dates.push(duty.date);
+        const counter = shiftExperience(db, a.counterShiftId);
+        if (counter && !hasExperienced([...counter.holderIds.filter((u) => u !== a.substituteId), userId], counter.experienced)) dates.push(counter.date);
+        return dates;
+      })
+    ),
+  ].sort();
+  return { overlaps: previews, assignments: chosen, sentAffected, staffing, invalid, noExperienced };
 }
