@@ -2,7 +2,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/sessions";
 import { db } from "@/lib/db";
-import { formatDateToLocal } from "@/lib/date-utils";
 import { experienceStatus } from "@/lib/rotation/experience";
 import { rotationErrorResponse } from "@/lib/rotation/http";
 import { canManageRotations } from "@/lib/rotation/permissions";
@@ -17,7 +16,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (!(await canManageRotations(user?.id, rotation.calendarId))) {
       return NextResponse.json({ error: "forbidden" }, { status: 403 });
     }
-    return NextResponse.json(experienceStatus(db, id, formatDateToLocal(new Date())));
+    return NextResponse.json(experienceStatus(db, id, new Date()));
   } catch (error) {
     return rotationErrorResponse(error, "Failed to load the experience status:");
   }

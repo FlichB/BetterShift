@@ -1,7 +1,6 @@
 // [fork] Sends queued swap notifications via Graph sendMail from the organizer mailbox (spec 12.27).
 import { and, asc, eq, isNull, lte, or } from "drizzle-orm";
 import { logSystemEvent } from "@/lib/audit-log";
-import { formatDateToLocal } from "@/lib/date-utils"; // [fork] SPEC 12.57
 import { db } from "@/lib/db";
 import { lacksExperienced } from "@/lib/rotation/experience"; // [fork] SPEC 12.57
 import { shifts, user } from "@/lib/db/schema";
@@ -110,10 +109,9 @@ export async function dispatchNotifications(client: GraphClient, config: Outlook
       }
       // [fork] SPEC 12.57: one mail per duty of the swap that still has no experienced person.
       if (row.kind === "no_experienced") {
-        const today = formatDateToLocal(now);
         const lacking = [swap.offeredShiftId, swap.acceptedShiftId]
           .filter((id): id is string => Boolean(id))
-          .filter((id) => lacksExperienced(db, id, today))
+          .filter((id) => lacksExperienced(db, id, now))
           .map((id) => loadSlot(db, id))
           .filter((slot): slot is NonNullable<typeof slot> => slot !== null);
         const managers = lacking.length ? await resolveRecipients(row.kind, swap, offered.duty.calendarId, row.actorUserId) : [];
