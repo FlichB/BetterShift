@@ -11,6 +11,7 @@ import { loadNames } from "@/lib/people/service"; // [fork] SPEC 12.49
 import { transferDayOff } from "@/lib/dayoff/service"; // [fork]
 import { calendars, shiftSignups, shifts, user } from "@/lib/db/schema";
 import { enqueueSwapEvent, offerKind } from "@/lib/notify/enqueue";
+import { hasExperienced, shiftExperience } from "@/lib/rotation/experience"; // [fork] SPEC 12.57
 import { addDays, hasStarted } from "@/lib/rotation/dates"; // [fork] addDays
 import { rotationDuties, rotationSlotLocks, rotations } from "@/lib/rotation/schema";
 import { vacations } from "@/lib/vacation/schema"; // [fork]
@@ -332,6 +333,27 @@ const hasOpenForcedOffer = (tx: Reader, shiftId: string, userId: string) =>
     )
     .get() !== undefined;
 
+/**
+ * [fork] SPEC 12.57: snapshot which of the given duties have an experienced holder; `lost()` after
+ * the moves tells whether one of them no longer has. Duties without an active rule are ignored.
+ */
+function watchExperience(tx: Reader, shiftIds: string[]) {
+  const before = new Map(
+    shiftIds.flatMap((id) => {
+      const s = shiftExperience(tx, id);
+      return s ? [[id, hasExperienced(s.holderIds, s.experienced)] as const] : [];
+    })
+  );
+  return {
+    lost: () =>
+      [...before].some(([id, had]) => {
+        if (!had) return false;
+        const s = shiftExperience(tx, id);
+        return s !== null && !hasExperienced(s.holderIds, s.experienced);
+      }),
+  };
+}
+
 export function acceptOffer(id: string, acceptorId: string, counterShiftId: string | null, now: Date): AcceptResult {
   expireDue(now);
   const result = db.transaction((tx): AcceptResult => {
@@ -359,6 +381,7 @@ export function acceptOffer(id: string, acceptorId: string, counterShiftId: stri
     });
     if (!check.ok) throw new SwapServiceError(check.error);
 
+    const experience = watchExperience(tx, [...new Set(check.moves.map((m) => m.shiftId))]); // [fork] SPEC 12.57
     for (const move of check.moves) applyMove(tx, move, acceptorId, now);
     const forced = swap.type === "forced";
     const accepted = tx
@@ -374,6 +397,7 @@ export function acceptOffer(id: string, acceptorId: string, counterShiftId: stri
       .returning()
       .get();
     enqueueSwapEvent(tx, forced ? "duty_transferred" : "offer_accepted", accepted, acceptorId, now);
+    if (experience.lost()) enqueueSwapEvent(tx, "no_experienced", accepted, acceptorId, now); // [fork] SPEC 12.57
 
     // Open offers of a Platz that just changed hands can no longer be honoured.
     const cancelled = cancelOffersOf(
@@ -465,6 +489,7 @@ export function chooseCounterInTx(tx: Tx, id: string, shiftId: string, actorId: 
   });
   if (!check.ok) throw new SwapServiceError(check.error);
 
+  const experience = watchExperience(tx, [...new Set(check.moves.map((m) => m.shiftId))]); // [fork] SPEC 12.57
   for (const move of check.moves) applyMove(tx, move, actorId, now);
   const updated = tx
     .update(shiftSwaps)
@@ -474,6 +499,8 @@ export function chooseCounterInTx(tx: Tx, id: string, shiftId: string, actorId: 
     .get();
   if (!updated) throw new SwapServiceError("counterNotDue");
   enqueueSwapEvent(tx, "counter_chosen", updated, actorId, now);
+  // [fork] SPEC 12.57: only the Einspringer's own choice; the Verwaltung sees the hint in its dialog instead.
+  if (actorId === swap.acceptedByUserId && experience.lost()) enqueueSwapEvent(tx, "no_experienced", updated, actorId, now);
   const cancelled = cancelOffersOf(
     tx,
     check.moves.map((m) => ({ shiftId: m.shiftId, userId: m.fromUserId })),
