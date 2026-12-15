@@ -12,15 +12,16 @@ import { logReconcileEventsLater } from "@/lib/dayoff/audit";
 import type { ReconcileEvent } from "@/lib/dayoff/service";
 import type { Tx } from "@/lib/rotation/service";
 import { logResolved } from "@/lib/swap/audit";
-import type { ResolvedSwap } from "@/lib/swap/service";
+import { expireDue, type ResolvedSwap } from "@/lib/swap/service";
 import { applyAssignments, sentAffectedBy, simulate } from "@/lib/vacation/assign";
+import { assignmentsFit, sentKeys } from "@/lib/vacation/substitute";
 import { blockingRanges } from "@/lib/vacation/dates";
 import { enqueueVacation } from "@/lib/vacation/enqueue";
 import { VacationServiceError } from "@/lib/vacation/errors";
 import { overlapsOf } from "@/lib/vacation/overlap";
 import { canRequestVacation, managedUserIds } from "@/lib/vacation/permissions";
 import { vacationChanges, vacations, type Vacation, type VacationChange } from "@/lib/vacation/schema";
-import type { ChangeKind, DateRange, Decision, VacationBoard, VacationView } from "@/lib/vacation/types";
+import type { ChangeKind, DateRange, Decision, DecisionOutcome, VacationBoard, VacationView } from "@/lib/vacation/types";
 import { checkCancel, checkChange, checkNewRange, EMPTY_DECISION } from "@/lib/vacation/validate";
 
 export { EMPTY_DECISION, VacationServiceError };
@@ -60,10 +61,14 @@ function coversOverlaps(shiftIds: string[], decision: Decision): boolean {
  * [fork] SPEC 12.56: writes the action, then hands every overlapped duty to its Ersatz and gives the person the
  * Rücktausch, and moves Dienstfreie off the vacation days – never regenerates a rotation.
  */
-function decide<T>(userId: string, range: DateRange | null, actorId: string, now: Date, decision: Decision, write: (tx: Tx) => T): T {
+function decide<T>(userId: string, range: DateRange | null, actorId: string, now: Date, decision: Decision, write: (tx: Tx) => T, outcome?: DecisionOutcome): T {
   const overlaps = range ? overlapsOf(db, userId, range, today(now)) : [];
   if (!coversOverlaps(overlaps.map((o) => o.shiftId), decision)) fail("assignmentMissing");
   if (overlaps.length > 0) {
+    // Like the public forceSwap: settle due offers first (expireDue logs them itself).
+    expireDue(now);
+    // The dialog's choices are re-derived, never trusted: offered Ersatz and Rücktausch, no two rows colliding.
+    if (!assignmentsFit(db, userId, overlaps, range!, sentKeys(db), decision.assignments)) fail("assignmentInvalid");
     const affected = simulate((tx) =>
       sentAffectedBy(
         tx,
@@ -76,6 +81,7 @@ function decide<T>(userId: string, range: DateRange | null, actorId: string, now
       )
     );
     if (affected.length > 0 && !decision.confirmSent) throw new VacationServiceError("sentAffected", affected);
+    if (outcome) outcome.sentAffected = affected;
   }
   let events: ReconcileEvent[] = [];
   let cancelled: ResolvedSwap[] = [];
@@ -145,7 +151,7 @@ export async function rejectVacation(id: string, actorId: string, note: string, 
   return reload(id);
 }
 
-export async function approveVacation(id: string, actorId: string, now: Date, decision: Decision = EMPTY_DECISION): Promise<Vacation> {
+export async function approveVacation(id: string, actorId: string, now: Date, decision: Decision = EMPTY_DECISION, outcome?: DecisionOutcome): Promise<Vacation> {
   const v = loadVacation(id);
   if (v.status !== "pending") fail("wrongStatus");
   // Re-check: another vacation may have been approved since the request.
@@ -156,11 +162,11 @@ export async function approveVacation(id: string, actorId: string, now: Date, de
     const late = checkNewRange(spanOf(v), today(now), blockingRanges(tx, v.userId, { vacationId: id }));
     if (late) fail(late);
     enqueueVacation(tx, "vacation_approved", id, actorId, now);
-  });
+  }, outcome);
   return reload(id);
 }
 
-export async function enterVacation(userId: string, body: RangeBody, actorId: string, now: Date, decision: Decision = EMPTY_DECISION): Promise<Vacation> {
+export async function enterVacation(userId: string, body: RangeBody, actorId: string, now: Date, decision: Decision = EMPTY_DECISION, outcome?: DecisionOutcome): Promise<Vacation> {
   if (!canRequestVacation(userId)) fail("notEligible");
   const error = checkNewRange(spanOf(body), today(now), blockingRanges(db, userId));
   if (error) fail(error);
@@ -187,11 +193,11 @@ export async function enterVacation(userId: string, body: RangeBody, actorId: st
       .get();
     enqueueVacation(tx, "vacation_entered", row.id, actorId, now);
     return row.id;
-  });
+  }, outcome);
   return reload(id);
 }
 
-export async function changeVacation(id: string, range: TimedRange, actorId: string, now: Date, decision: Decision = EMPTY_DECISION): Promise<Vacation> {
+export async function changeVacation(id: string, range: TimedRange, actorId: string, now: Date, decision: Decision = EMPTY_DECISION, outcome?: DecisionOutcome): Promise<Vacation> {
   const v = loadVacation(id);
   if (v.status !== "approved") fail("wrongStatus");
   const error = checkChange(spanOf(v), spanOf(range), today(now), blockingRanges(db, v.userId, { vacationId: id }));
@@ -203,7 +209,7 @@ export async function changeVacation(id: string, range: TimedRange, actorId: str
     // A pending change request of the person is answered by the direct change.
     tx.update(vacationChanges).set({ status: "rejected", decidedBy: actorId, decidedAt: now, updatedAt: now }).where(and(eq(vacationChanges.vacationId, id), eq(vacationChanges.status, "pending"))).run();
     enqueueVacation(tx, "vacation_changed", id, actorId, now, { previousStart: v.startDate, previousEnd: v.endDate });
-  });
+  }, outcome);
   return reload(id);
 }
 
@@ -262,7 +268,7 @@ export async function requestChange(
   });
 }
 
-export async function approveChange(changeId: string, actorId: string, now: Date, decision: Decision = EMPTY_DECISION): Promise<VacationChange> {
+export async function approveChange(changeId: string, actorId: string, now: Date, decision: Decision = EMPTY_DECISION, outcome?: DecisionOutcome): Promise<VacationChange> {
   const c = loadChange(changeId);
   if (c.status !== "pending") fail("wrongStatus");
   const v = loadVacation(c.vacationId);
@@ -286,7 +292,7 @@ export async function approveChange(changeId: string, actorId: string, now: Date
     // An approved cancel request reads like a cancellation for the person.
     if (c.kind === "cancel") enqueueVacation(tx, "vacation_cancelled", v.id, actorId, now, { changeId });
     else enqueueVacation(tx, "vacation_change_approved", v.id, actorId, now, { changeId, previousStart: v.startDate, previousEnd: v.endDate });
-  });
+  }, outcome);
   return loadChange(changeId);
 }
 
@@ -341,7 +347,8 @@ function views(rows: Vacation[], today: string): VacationView[] {
       decisionNote: r.decisionNote,
       // [fork] SPEC 12.56: open whole-day vacations carry the duty days they overlap.
       overlaps: r.startTime === null && (r.status === "pending" || r.status === "approved") ? overlapsOf(db, r.userId, { from: r.startDate, to: r.endDate }, today).map((o) => o.date) : [],
-      swapRequested: r.status === "pending" && r.swapRequestedAt !== null,
+      // Once the resolution was mailed the request is answered, so it can be made again.
+      swapRequested: r.status === "pending" && r.swapRequestedAt !== null && r.swapResolvedNotifiedAt === null,
       direct: r.requestedBy !== r.userId,
       pendingChange: c ? { id: c.id, kind: c.kind, startDate: c.startDate, endDate: c.endDate, startTime: c.startTime, endTime: c.endTime, note: c.note, status: c.status, decisionNote: c.decisionNote } : null,
     };

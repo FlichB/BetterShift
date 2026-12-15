@@ -1,7 +1,7 @@
 // [fork] Typed audit metadata for Urlaub events. Passed as the generic of
 // logUserAction<T>()/logSystemEvent<T>() so lib/audit-log.ts's union stays untouched.
 import { logUserAction } from "@/lib/audit-log";
-import type { Assignment, VacationNotificationKind } from "@/lib/vacation/types";
+import type { Assignment, Decision, DecisionOutcome, SentAffected, VacationNotificationKind } from "@/lib/vacation/types";
 
 export interface VacationNotificationFailedMetadata {
   kind: VacationNotificationKind;
@@ -56,6 +56,16 @@ export interface VacationAuditMetadata {
   assignments?: Assignment[];
   /** [fork] SPEC 12.56: "Trotzdem genehmigen" was confirmed for already sent Outlook events. */
   sentConfirmed?: boolean;
+  /** [fork] SPEC 12.56: who had already got the Outlook events that "Trotzdem genehmigen" changed. */
+  sentAffected?: SentAffected[];
+}
+
+/** [fork] SPEC 12.56: the audit fields of an Ersatz/Rücktausch decision; empty when there was nothing to decide. */
+export function decisionAudit(decision: Decision, outcome: DecisionOutcome): Partial<VacationAuditMetadata> {
+  return {
+    ...(decision.assignments.length > 0 || decision.confirmSent ? { assignments: decision.assignments, sentConfirmed: decision.confirmSent } : {}),
+    ...(decision.confirmSent && outcome.sentAffected.length > 0 ? { sentAffected: outcome.sentAffected } : {}),
+  };
 }
 
 /**

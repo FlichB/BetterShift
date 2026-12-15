@@ -8,7 +8,7 @@ import { rotationDuties, rotationMembers } from "@/lib/rotation/schema";
 import { counterWindowEnd } from "@/lib/swap/rules";
 import { dutiesOf, loadSlot } from "@/lib/swap/service";
 import { isOnVacation, type Reader } from "@/lib/vacation/dates";
-import type { DateRange, Overlap, OverlapPreview, SubstituteOption } from "@/lib/vacation/types";
+import type { Assignment, DateRange, Overlap, OverlapPreview, SubstituteOption } from "@/lib/vacation/types";
 
 /** Keys of Outlook events that really went out (dry-run ids count). */
 export function sentKeys(reader: Reader): Set<string> {
@@ -39,7 +39,51 @@ function availableOn(reader: Reader, userId: string, date: string): boolean {
   return !dutiesOf(reader, userId).some((d) => d.date === date);
 }
 
-export function overlapOptions(reader: Reader, userId: string, overlap: Overlap, vacation: DateRange, keys: Set<string>): OverlapPreview {
+/** Choices of earlier rows of the same decision, which a later row's suggestion must not collide with. */
+export interface Taken {
+  /** Rücktausch shifts already chosen. */
+  counters: Set<string>;
+  /** Dates on which the person already gets a Rücktausch. */
+  personDates: Set<string>;
+  /** `${substituteId}:${date}` of an Ersatz already taking a duty that day. */
+  substituteDates: Set<string>;
+}
+
+export const emptyTaken = (): Taken => ({ counters: new Set(), personDates: new Set(), substituteDates: new Set() });
+
+/** Records a row's assignment so later rows avoid it; false when it collides with an earlier row. */
+export function take(taken: Taken, overlap: OverlapPreview, assignment: { substituteId: string; counterShiftId: string }): boolean {
+  const date = overlap.options.find((o) => o.userId === assignment.substituteId)?.counters.find((c) => c.shiftId === assignment.counterShiftId)?.date;
+  const substituteKey = `${assignment.substituteId}:${overlap.date}`;
+  const collides = taken.counters.has(assignment.counterShiftId) || (date !== undefined && taken.personDates.has(date)) || taken.substituteDates.has(substituteKey);
+  taken.counters.add(assignment.counterShiftId);
+  if (date !== undefined) taken.personDates.add(date);
+  taken.substituteDates.add(substituteKey);
+  return !collides;
+}
+
+/**
+ * Every overlap has an offered Ersatz and one of their offered Rücktausch duties, and no two rows share a Rücktausch,
+ * a Rücktausch date or an Ersatz on the same day. The server never trusts the dialog's choices without this.
+ */
+export function assignmentsFit(reader: Reader, userId: string, overlaps: Overlap[], vacation: DateRange, keys: Set<string>, assignments: Assignment[]): boolean {
+  const taken = emptyTaken();
+  for (const overlap of overlaps) {
+    const a = assignments.find((x) => x.shiftId === overlap.shiftId);
+    if (!a) return false;
+    const preview = overlapOptions(reader, userId, overlap, vacation, keys);
+    const option = preview.options.find((o) => o.userId === a.substituteId);
+    if (!option || !option.counters.some((c) => c.shiftId === a.counterShiftId)) return false;
+    if (!take(taken, preview, a)) return false;
+  }
+  return true;
+}
+
+/**
+ * Ersatz options for one overlapped duty. The options list every fitting Ersatz and Rücktausch; the suggestion
+ * also avoids what earlier rows of the same decision already took (`taken`).
+ */
+export function overlapOptions(reader: Reader, userId: string, overlap: Overlap, vacation: DateRange, keys: Set<string>, taken: Taken = emptyTaken()): OverlapPreview {
   const holders = loadSlot(reader, overlap.shiftId)?.holderIds ?? [];
   const members = reader
     .select({ userId: rotationMembers.userId, position: rotationMembers.position, name: user.name })
@@ -52,22 +96,21 @@ export function overlapOptions(reader: Reader, userId: string, overlap: Overlap,
 
   const windowEnd = counterWindowEnd(overlap.date);
   const year = overlap.date.slice(0, 4);
-  const yearShifts = new Set(
-    reader
-      .select({ shiftId: rotationDuties.shiftId, date: rotationDuties.date })
-      .from(rotationDuties)
-      .where(and(eq(rotationDuties.rotationId, overlap.rotationId), eq(rotationDuties.kind, "duty")))
-      .all()
-      .filter((r) => r.date.startsWith(year))
-      .map((r) => r.shiftId)
-  );
+  const rotationShifts = reader
+    .select({ shiftId: rotationDuties.shiftId, date: rotationDuties.date })
+    .from(rotationDuties)
+    .where(and(eq(rotationDuties.rotationId, overlap.rotationId), eq(rotationDuties.kind, "duty")))
+    .all();
+  // The Rücktausch is a later duty of the same rotation, so the consent check of the person's rotations covers it.
+  const ofRotation = new Set(rotationShifts.map((r) => r.shiftId));
+  const yearShifts = new Set(rotationShifts.filter((r) => r.date.startsWith(year)).map((r) => r.shiftId));
 
   const rows = members.map((m) => {
     const duties = dutiesOf(reader, m.userId);
     const counters = duties
       .filter(
         (d) =>
-          d.calendarId === overlap.calendarId &&
+          ofRotation.has(d.shiftId) &&
           d.date > vacation.to &&
           d.date <= windowEnd &&
           !(loadSlot(reader, d.shiftId)?.holderIds ?? []).includes(userId) &&
@@ -77,14 +120,18 @@ export function overlapOptions(reader: Reader, userId: string, overlap: Overlap,
       .map((d) => ({ shiftId: d.shiftId, date: d.date, sent: keys.has(placeKey(d.shiftId, m.userId)) }));
     const load = duties.filter((d) => yearShifts.has(d.shiftId)).length;
     const option: SubstituteOption = { userId: m.userId, name: m.name, counters };
-    return { option, position: m.position, load, unsent: counters.some((c) => !c.sent) };
+    // What the suggestion may still use after earlier rows: no shared Rücktausch, no double booking.
+    const free = taken.substituteDates.has(`${m.userId}:${overlap.date}`)
+      ? []
+      : counters.filter((c) => !taken.counters.has(c.shiftId) && !taken.personDates.has(c.date));
+    return { option, free, position: m.position, load, unsent: free.some((c) => !c.sent) };
   });
 
   const ranked = rows
-    .filter((r) => r.option.counters.length > 0)
+    .filter((r) => r.free.length > 0)
     .sort((a, b) => Number(b.unsent) - Number(a.unsent) || a.load - b.load || a.position - b.position);
   const best = ranked[0];
-  const counter = best && (best.option.counters.find((c) => !c.sent) ?? best.option.counters[0]);
+  const counter = best && (best.free.find((c) => !c.sent) ?? best.free[0]);
   return {
     ...overlap,
     options: rows.map((r) => r.option),

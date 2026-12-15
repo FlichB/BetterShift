@@ -2,9 +2,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { formatDateToLocal } from "@/lib/date-utils";
 import { outlookWorker } from "@/lib/outlook/worker";
-import { logVacationAction } from "@/lib/vacation/audit";
+import { decisionAudit, logVacationAction } from "@/lib/vacation/audit";
 import { readJson, requireManagerOf, vacationError, vacationErrorResponse, vacationSession } from "@/lib/vacation/http";
 import { enterVacation, listBoard, requestVacation } from "@/lib/vacation/service";
+import type { DecisionOutcome } from "@/lib/vacation/types";
 import { parseDecision, parseRangeBody } from "@/lib/vacation/validate";
 
 export async function GET(request: NextRequest) {
@@ -36,10 +37,11 @@ export async function POST(request: NextRequest) {
       if (denied) return denied;
       const decision = parseDecision(body); // [fork] SPEC 12.56
       if (!decision.ok) return vacationError("invalid");
-      const entered = await enterVacation(target, range.value, session.userId, now, decision.value);
+      const outcome: DecisionOutcome = { sentAffected: [] };
+      const entered = await enterVacation(target, range.value, session.userId, now, decision.value, outcome);
       await logVacationAction("vacation.entered", session.userId, entered, request, {
         note: entered.note,
-        ...(decision.value.assignments.length > 0 || decision.value.confirmSent ? { assignments: decision.value.assignments, sentConfirmed: decision.value.confirmSent } : {}),
+        ...decisionAudit(decision.value, outcome),
       });
       outlookWorker.kick();
       return NextResponse.json(entered, { status: 201 });

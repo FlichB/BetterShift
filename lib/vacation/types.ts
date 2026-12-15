@@ -163,4 +163,11 @@ export interface VacationPreview {
   sentAffected: SentAffected[];
   /** Werktage below the Mindestbesetzung after the action (SPEC 12.44). */
   staffing: StaffingGap[];
+  /** The complete set of assignments does not fit together (e.g. the same Rücktausch twice); confirming would fail. */
+  invalid: boolean;
+}
+/** [fork] SPEC 12.56: what an action reports back for its audit entry. */
+export interface DecisionOutcome {
+  /** Already sent Outlook events the confirmed assignments changed ("Trotzdem genehmigen"). */
+  sentAffected: SentAffected[];
 }

@@ -10,7 +10,7 @@ import { approvedRanges, type Reader } from "@/lib/vacation/dates";
 import { overlapsOf } from "@/lib/vacation/overlap";
 import { vacationChanges, vacations } from "@/lib/vacation/schema";
 import { staffingGaps, targetRange } from "@/lib/vacation/staffing";
-import { overlapOptions, sentKeys } from "@/lib/vacation/substitute";
+import { assignmentsFit, emptyTaken, overlapOptions, sentKeys, take } from "@/lib/vacation/substitute";
 import type { Assignment, DateRange, SentAffected, VacationAction, VacationPreview, VacationSpan } from "@/lib/vacation/types";
 import { VacationServiceError } from "@/lib/vacation/errors";
 
@@ -131,27 +131,39 @@ export async function previewAction(action: VacationAction, now: Date, assignmen
   const range = actionRange(db, action);
   const overlaps = range ? overlapsOf(db, userId, range, today) : [];
   const keys = sentKeys(db);
-  const previews = overlaps.map((o) => overlapOptions(db, userId, o, range!, keys));
+  // Built row by row: a later suggestion avoids the Ersatz and Rücktausch the earlier ones took.
+  const taken = emptyTaken();
+  const previews = overlaps.map((o) => {
+    const p = overlapOptions(db, userId, o, range!, keys, taken);
+    if (p.suggestion) take(taken, p, p.suggestion);
+    return p;
+  });
   const chosen = assignments ?? previews.flatMap((p) => (p.suggestion ? [{ shiftId: p.shiftId, ...p.suggestion }] : []));
   let sentAffected: SentAffected[] = [];
+  let invalid = false;
+  // The confirming call answers assignmentInvalid for exactly these cases, so the dialog blocks them up front.
   if (overlaps.length > 0 && chosen.length === overlaps.length) {
-    try {
-      sentAffected = simulate((tx) =>
-        sentAffectedBy(
-          tx,
-          userId,
-          (t) => {
-            writePreviewVacation(t, action, userId);
-            applyAssignments(t, userId, chosen, userId, now);
-          },
-          today
-        )
-      );
-    } catch (e) {
-      // A chosen Ersatz or Rücktausch no longer fits; the confirming call answers assignmentInvalid.
-      if (!(e instanceof SwapServiceError)) throw e;
+    if (!assignmentsFit(db, userId, overlaps, range!, keys, chosen)) invalid = true;
+    else {
+      try {
+        sentAffected = simulate((tx) =>
+          sentAffectedBy(
+            tx,
+            userId,
+            (t) => {
+              writePreviewVacation(t, action, userId);
+              applyAssignments(t, userId, chosen, userId, now);
+            },
+            today
+          )
+        );
+      } catch (e) {
+        // A chosen Ersatz or Rücktausch breaks a swap rule.
+        if (!(e instanceof SwapServiceError)) throw e;
+        invalid = true;
+      }
     }
   }
   const staffing = replan ? staffingGaps(db, userId, override.ranges, targetRange(db, action), today) : [];
-  return { overlaps: previews, assignments: chosen, sentAffected, staffing };
+  return { overlaps: previews, assignments: chosen, sentAffected, staffing, invalid };
 }
