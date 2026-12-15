@@ -249,6 +249,8 @@ function toRule(
     heldDuties: r.yearlyFairness ? loadHeldDuties(reader, r.id, formatDateToLocal(now)) : {},
     deltaOverrides: r.yearlyFairness ? loadDeltaOverrides(reader, r.id) : {},
     absences: [...absences].flatMap(([userId, list]) => list.map((range) => ({ userId, from: range.from, to: range.to }))), // [fork] Urlaub
+    // [fork] SPEC 12.57: only while the rule is on and someone is marked experienced.
+    experiencedIds: r.requireExperienced && r.experiencedIds.length > 0 ? r.experiencedIds : undefined,
   };
 }
 
