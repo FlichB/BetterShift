@@ -23,6 +23,8 @@ const valid = {
   dayOffExcludedIds: [] as string[],
   yearlyFairness: false,
   minPresent: null as number | null,
+  requireExperienced: false,
+  experiencedIds: [] as string[],
   reinforcedDates: [] as { date: string; perShift: number }[],
 };
 
@@ -300,5 +302,33 @@ describe("addedMemberIds (SPEC 12.48)", () => {
     expect(addedMemberIds(["a", "b"], ["d", "a", "b", "e"])).toEqual(["d", "e"]);
     expect(addedMemberIds(["a", "b"], ["b", "x"])).toEqual(["x"]);
     expect(addedMemberIds([], ["a"])).toEqual(["a"]);
+  });
+});
+
+// [fork] SPEC 12.57
+describe("experienced", () => {
+  it("defaults to off and nobody experienced", () => {
+    const { requireExperienced, experiencedIds, ...rest } = valid;
+    void requireExperienced;
+    void experiencedIds;
+    expect(validateRotationInput(rest)).toMatchObject({ ok: true, value: { requireExperienced: false, experiencedIds: [] } });
+  });
+
+  it("accepts members as experienced and drops duplicates", () => {
+    expect(validateRotationInput({ ...valid, requireExperienced: true, experiencedIds: ["a", "c", "a"] })).toMatchObject({
+      ok: true,
+      value: { requireExperienced: true, experiencedIds: ["a", "c"] },
+    });
+  });
+
+  it("rejects non-members and non-booleans", () => {
+    expect(validateRotationInput({ ...valid, experiencedIds: ["x"] })).toEqual({ ok: false, error: "experienced" });
+    expect(validateRotationInput({ ...valid, experiencedIds: "a" })).toEqual({ ok: false, error: "experienced" });
+    expect(validateRotationInput({ ...valid, requireExperienced: "yes" })).toEqual({ ok: false, error: "requireExperienced" });
+  });
+
+  it("needs at least 2 Plätze per duty for the rule", () => {
+    expect(validateRotationInput({ ...valid, perShift: 1, requireExperienced: true })).toEqual({ ok: false, error: "requireExperienced" });
+    expect(validateRotationInput({ ...valid, perShift: 1, requireExperienced: false, experiencedIds: ["a"] })).toMatchObject({ ok: true });
   });
 });

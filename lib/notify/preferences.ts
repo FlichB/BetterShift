@@ -14,6 +14,7 @@ export const DEFAULT_PREFERENCES: NotificationPreferences = {
   vacationRequests: true,
   // [fork] SPEC 12.53: covers all team events ("Termine der anderen in Outlook"); the name stays from 12.52.
   othersVacations: true,
+  noExperienced: true, // [fork] SPEC 12.57
 };
 
 export function preferenceFor(kind: NotificationKind): keyof NotificationPreferences {
@@ -29,6 +30,8 @@ export function preferenceFor(kind: NotificationKind): keyof NotificationPrefere
     case "duty_transferred":
     case "counter_chosen":
       return "myOffers";
+    case "no_experienced":
+      return "noExperienced"; // [fork] SPEC 12.57
   }
 }
 
@@ -44,6 +47,7 @@ export function getPreferences(userId: string): NotificationPreferences {
         myVacations: row.myVacations,
         vacationRequests: row.vacationRequests,
         othersVacations: row.othersVacations, // [fork] SPEC 12.52
+        noExperienced: row.noExperienced, // [fork] SPEC 12.57
       }
     : { ...DEFAULT_PREFERENCES };
 }
@@ -56,16 +60,27 @@ export function setPreferences(userId: string, prefs: NotificationPreferences): 
   return prefs;
 }
 
-/** A request body: like NotificationPreferences, but an older client may omit othersVacations (SPEC 12.52). */
-export type NotificationPreferencesInput = Omit<NotificationPreferences, "othersVacations"> & { othersVacations?: boolean };
+/** A request body: like NotificationPreferences, but an older client may omit othersVacations (SPEC 12.52) and noExperienced (SPEC 12.57). */
+export type NotificationPreferencesInput = Omit<NotificationPreferences, "othersVacations" | "noExperienced"> & {
+  othersVacations?: boolean;
+  noExperienced?: boolean;
+};
 
-/** The seven classic boolean switches plus an optional eighth; anything else is rejected. */
+/** The seven classic boolean switches plus optional newer ones; anything else is rejected. */
 export function validatePreferences(body: unknown): NotificationPreferencesInput | null {
   if (typeof body !== "object" || body === null) return null;
-  const { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations } = body as Record<string, unknown>;
+  const { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations, noExperienced } =
+    body as Record<string, unknown>;
   const flags = [offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests];
   if (!flags.every((flag) => typeof flag === "boolean")) return null;
-  if (othersVacations === undefined) return { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests } as NotificationPreferencesInput;
-  if (typeof othersVacations !== "boolean") return null;
-  return { offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests, othersVacations } as NotificationPreferencesInput;
+  if (othersVacations !== undefined && typeof othersVacations !== "boolean") return null;
+  if (noExperienced !== undefined && typeof noExperienced !== "boolean") return null; // [fork] SPEC 12.57
+  return {
+    ...({ offersToAll, offersToMe, myOffers, myDayOffs, dayOffRequests, myVacations, vacationRequests } as Omit<
+      NotificationPreferences,
+      "othersVacations" | "noExperienced"
+    >),
+    ...(othersVacations !== undefined ? { othersVacations } : {}),
+    ...(noExperienced !== undefined ? { noExperienced } : {}),
+  };
 }

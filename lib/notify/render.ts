@@ -62,6 +62,8 @@ function subjectOf(kind: NotificationKind, t: MailTranslator, duty: string): str
       return t("notifications.mail.subject.dutyTransferred", { duty });
     case "counter_chosen":
       return t("notifications.mail.subject.counterChosen", { duty });
+    case "no_experienced":
+      throw new Error("no_experienced is not a swap party mail"); // [fork] SPEC 12.57: rendered by its own template
   }
 }
 
@@ -86,6 +88,8 @@ function leadOf(ctx: MailContext, t: MailTranslator, duty: string, locale: strin
         duty,
         counter: ctx.accepted ? formatDuty(ctx.accepted, t, locale) : "",
       });
+    case "no_experienced":
+      throw new Error("no_experienced is not a swap party mail"); // [fork] SPEC 12.57: rendered by its own template
   }
 }
 

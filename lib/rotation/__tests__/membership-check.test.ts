@@ -29,6 +29,8 @@ function inputFor(team: ReturnType<typeof seedTeam>, memberIds: string[] = team.
     dayOffExcludedIds: [],
     yearlyFairness: false,
     minPresent: null,
+    requireExperienced: false,
+    experiencedIds: [],
     reinforcedDates: [],
   };
 }

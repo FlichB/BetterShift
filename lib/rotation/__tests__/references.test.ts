@@ -36,6 +36,8 @@ beforeEach(() => {
     dayOffExcludedIds: [],
     yearlyFairness: false,
     minPresent: null,
+    requireExperienced: false,
+    experiencedIds: [],
     reinforcedDates: [],
   };
 });

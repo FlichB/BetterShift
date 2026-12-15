@@ -58,6 +58,9 @@ export async function resolveRecipients(
     case "counter_chosen":
       ids = [swap.offeredByUserId];
       break;
+    case "no_experienced":
+      ids = []; // [fork] SPEC 12.57: addressed to the Verwaltung by its own resolver, not through the swap parties
+      break;
   }
   ids = ids.filter((id) => id !== actorUserId);
   if (ids.length === 0) return [];

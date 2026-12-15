@@ -46,6 +46,7 @@ export interface RotationDetail extends Rotation {
   dayOffExcludedIds: string[];
   /** [fork] Jahresausgleich: userId → since when a Teilnehmer (SPEC 12.41). */
   memberSince: Record<string, string>;
+  experiencedIds: string[]; // [fork] SPEC 12.57
 }
 
 /** [fork] Urlaub: a hypothetical set of approved ranges for one user, used by previews. */
@@ -88,7 +89,12 @@ export interface PreparedGeneration {
 
 function withMembers(tx: Tx | typeof db, rotation: Rotation): RotationDetail {
   const members = tx
-    .select({ userId: rotationMembers.userId, dayOff: rotationMembers.dayOff, joinedOn: rotationMembers.joinedOn })
+    .select({
+      userId: rotationMembers.userId,
+      dayOff: rotationMembers.dayOff,
+      joinedOn: rotationMembers.joinedOn,
+      experienced: rotationMembers.experienced, // [fork] SPEC 12.57
+    })
     .from(rotationMembers)
     .where(eq(rotationMembers.rotationId, rotation.id))
     .orderBy(asc(rotationMembers.position))
@@ -98,6 +104,7 @@ function withMembers(tx: Tx | typeof db, rotation: Rotation): RotationDetail {
     memberIds: members.map((m) => m.userId),
     dayOffExcludedIds: members.filter((m) => !m.dayOff).map((m) => m.userId), // [fork] Dienstfrei
     memberSince: Object.fromEntries(members.map((m) => [m.userId, m.joinedOn])), // [fork] Jahresausgleich
+    experiencedIds: members.filter((m) => m.experienced).map((m) => m.userId), // [fork] SPEC 12.57
   };
 }
 
@@ -247,6 +254,7 @@ function toRule(
 
 function writeMembers(tx: Tx, rotationId: string, input: RotationInput, joinedToday: string): void {
   const excluded = new Set(input.dayOffExcludedIds); // [fork] Dienstfrei
+  const experienced = new Set(input.experiencedIds); // [fork] SPEC 12.57
   // [fork] Jahresausgleich: staying Teilnehmer keep their joinedOn; new ones join joinedToday.
   const since = new Map(
     tx
@@ -265,6 +273,7 @@ function writeMembers(tx: Tx, rotationId: string, input: RotationInput, joinedTo
         position,
         dayOff: !excluded.has(userId),
         joinedOn: since.get(userId) ?? joinedToday,
+        experienced: experienced.has(userId), // [fork] SPEC 12.57
       }))
     )
     .run();
@@ -291,6 +300,7 @@ function configValues(input: RotationInput) {
     dayOffTiming: input.dayOffTiming, // [fork] Dienstfrei
     yearlyFairness: input.yearlyFairness, // [fork] Jahresausgleich
     minPresent: input.minPresent, // [fork] Mindestbesetzung
+    requireExperienced: input.requireExperienced, // [fork] SPEC 12.57
     // [fork] SPEC 12.51: left out = keep the stored value (update) or the column default (create).
     ...(input.autoExtendEnabled !== undefined ? { autoExtendEnabled: input.autoExtendEnabled } : {}),
     ...(input.autoExtendMonths !== undefined ? { autoExtendMonths: input.autoExtendMonths } : {}),

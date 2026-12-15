@@ -33,6 +33,8 @@ export interface RotationFormState {
   dayOffExcludedIds: string[];
   yearlyFairness: boolean; // [fork] Jahresausgleich
   minPresent: number | null; // [fork] Mindestbesetzung
+  requireExperienced: boolean; // [fork] SPEC 12.57
+  experiencedIds: string[]; // [fork] SPEC 12.57
   autoExtendEnabled: boolean; // [fork] SPEC 12.51
   autoExtendMonths: number; // [fork] SPEC 12.51
 }
@@ -68,6 +70,8 @@ export function useRotationForm(calendar: RotationCalendar, rotation: RotationDe
           dayOffExcludedIds: rotation.dayOffExcludedIds, // [fork] Dienstfrei
           yearlyFairness: rotation.yearlyFairness, // [fork] Jahresausgleich
           minPresent: rotation.minPresent, // [fork] Mindestbesetzung
+          requireExperienced: rotation.requireExperienced, // [fork] SPEC 12.57
+          experiencedIds: rotation.experiencedIds, // [fork] SPEC 12.57
           autoExtendEnabled: rotation.autoExtendEnabled, // [fork] SPEC 12.51
           autoExtendMonths: rotation.autoExtendMonths, // [fork] SPEC 12.51
         }
@@ -93,6 +97,8 @@ export function useRotationForm(calendar: RotationCalendar, rotation: RotationDe
           dayOffExcludedIds: [], // [fork] Dienstfrei
           yearlyFairness: true, // [fork] Jahresausgleich: new rotations on (SPEC 12.41)
           minPresent: null, // [fork] Mindestbesetzung
+          requireExperienced: false, // [fork] SPEC 12.57
+          experiencedIds: [], // [fork] SPEC 12.57
           autoExtendEnabled: false, // [fork] SPEC 12.51: a new rotation has no plan end yet
           autoExtendMonths: DEFAULT_AUTO_EXTEND_MONTHS, // [fork] SPEC 12.51
         }
@@ -176,6 +182,9 @@ export function useRotationForm(calendar: RotationCalendar, rotation: RotationDe
     dayOffExcludedIds: state.dayOffExcludedIds.filter((id) => state.memberIds.includes(id)), // [fork] Dienstfrei
     yearlyFairness: state.yearlyFairness, // [fork] Jahresausgleich
     minPresent: state.minPresent, // [fork] Mindestbesetzung
+    requireExperienced: state.requireExperienced, // [fork] SPEC 12.57
+    // a removed Teilnehmer leaves no stale entry behind
+    experiencedIds: state.experiencedIds.filter((id) => state.memberIds.includes(id)), // [fork] SPEC 12.57
     // [fork] SPEC 12.51: only admins send switch and lead; the server keeps omitted fields
     ...(calendar.canAdministerMembership
       ? { autoExtendEnabled: state.autoExtendEnabled, autoExtendMonths: state.autoExtendMonths }

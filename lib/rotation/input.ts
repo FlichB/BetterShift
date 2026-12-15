@@ -26,5 +26,7 @@ export function inputFromRotation(rotation: RotationDetail): RotationInput {
     dayOffExcludedIds: rotation.dayOffExcludedIds,
     yearlyFairness: rotation.yearlyFairness,
     minPresent: rotation.minPresent, // [fork]
+    requireExperienced: rotation.requireExperienced, // [fork] SPEC 12.57
+    experiencedIds: rotation.experiencedIds, // [fork] SPEC 12.57
   };
 }

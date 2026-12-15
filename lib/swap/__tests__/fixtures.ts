@@ -33,6 +33,8 @@ export async function seedDuties() {
       dayOffExcludedIds: [],
       yearlyFairness: false,
       minPresent: null,
+      requireExperienced: false,
+      experiencedIds: [],
       reinforcedDates: [],
       holidayCalendarId: null,
       holidayOpenDates: [],

@@ -13,7 +13,8 @@ export type NotificationKind =
   | "forced_to_all"
   | "forced_to_me"
   | "duty_transferred"
-  | "counter_chosen";
+  | "counter_chosen"
+  | "no_experienced"; // [fork] SPEC 12.57: to the Verwaltung after a swap
 export type NotificationStatus = "pending" | "sent" | "skipped" | "failed";
 
 /** One event per swap action; recipients are resolved when the mail is sent. */
@@ -56,4 +57,5 @@ export const notificationPreferences = sqliteTable("notification_preferences", {
   // [fork] SPEC 12.53: covers all team events ("Termine der anderen in Outlook"); the name stays from 12.52.
   othersVacations: integer("others_vacations", { mode: "boolean" }).notNull().default(true),
   vacationRequests: integer("vacation_requests", { mode: "boolean" }).notNull().default(true), // [fork] Urlaub
+  noExperienced: integer("no_experienced", { mode: "boolean" }).notNull().default(true), // [fork] SPEC 12.57
 });

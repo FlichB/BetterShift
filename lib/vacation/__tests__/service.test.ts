@@ -175,6 +175,8 @@ describe("rotations that cannot be planned", () => {
         dayOffExcludedIds: [],
         yearlyFairness: false,
         minPresent: null,
+        requireExperienced: false,
+        experiencedIds: [],
         reinforcedDates: [],
         holidayCalendarId: null,
         holidayOpenDates: [],

@@ -8,6 +8,7 @@ export interface NotificationPreferences {
   myVacations: boolean; // [fork] Urlaub
   vacationRequests: boolean; // [fork] Urlaub
   othersVacations: boolean; // [fork] SPEC 12.52: team events of others' vacations in Outlook
+  noExperienced: boolean; // [fork] SPEC 12.57: mail to the Verwaltung
 }
 
 export interface NotificationSettings {

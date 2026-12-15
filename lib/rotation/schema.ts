@@ -48,6 +48,8 @@ export const rotations = sqliteTable(
     // [fork] Jahresausgleich (SPEC 12.41): cut rounds at year ends and settle the previous year's Delta.
     yearlyFairness: integer("yearly_fairness", { mode: "boolean" }).notNull().default(false),
     minPresent: integer("min_present"), // [fork] Mindestbesetzung an Werktagen, null = off (SPEC 12.44)
+    // [fork] SPEC 12.57: at least one experienced person per duty; only active with someone marked experienced.
+    requireExperienced: integer("require_experienced", { mode: "boolean" }).notNull().default(false),
     // [fork phase 3] Mirror this rotation's duties into the office@ calendar (spec 12.24).
     outlookEnabled: integer("outlook_enabled", { mode: "boolean" }).notNull().default(false),
     // [fork] Outlook-Horizont (SPEC 12.47): months ahead office@ sends events (null = unlimited) and when the limit moves on.
@@ -82,6 +84,8 @@ export const rotationMembers = sqliteTable(
     // [fork] Jahresausgleich (SPEC 12.41): since when this person is a Teilnehmer (local YYYY-MM-DD).
     // Always written by writeMembers; the empty default only exists for the migration backfill.
     joinedOn: text("joined_on").notNull().default(""),
+    // [fork] SPEC 12.57: set by the Verwaltung, never shown to staff.
+    experienced: integer("experienced", { mode: "boolean" }).notNull().default(false),
   },
   (table) => [primaryKey({ columns: [table.rotationId, table.userId] })]
 );

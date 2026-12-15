@@ -46,6 +46,8 @@ function inputFor(team: Team, memberIds: string[] = team.memberIds): RotationInp
     dayOffExcludedIds: [],
     yearlyFairness: false,
     minPresent: null,
+    requireExperienced: false,
+    experiencedIds: [],
     reinforcedDates: [],
   };
 }

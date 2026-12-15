@@ -78,6 +78,8 @@ describe("Abgleich with Mindestbesetzung", () => {
         dayOffExcludedIds: [],
         yearlyFairness: false,
         minPresent: null,
+        requireExperienced: false,
+        experiencedIds: [],
         reinforcedDates: [],
         holidayCalendarId: null,
         holidayOpenDates: [],

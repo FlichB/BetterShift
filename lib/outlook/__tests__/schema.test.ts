@@ -33,6 +33,8 @@ describe("phase 3 schema", () => {
         dayOffExcludedIds: [],
         yearlyFairness: false,
         minPresent: null,
+        requireExperienced: false,
+        experiencedIds: [],
         reinforcedDates: [],
         holidayCalendarId: null,
         holidayOpenDates: [],
