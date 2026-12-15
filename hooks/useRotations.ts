@@ -122,7 +122,7 @@ export function useRotationAutoExtend(rotationId: string | undefined) {
 /** [fork] SPEC 12.57: experienced Teilnehmer of a duty's rotation (null = rule not active); Verwaltung only. */
 export function useDutyExperience(shiftId: string, enabled = true) {
   return useQuery({
-    queryKey: [...rotationQueryKeys.all, "dutyExperience", shiftId] as const,
+    queryKey: rotationQueryKeys.dutyExperience(shiftId),
     queryFn: () => request<{ experiencedIds: string[] | null }>(`/api/rotations/experience?shiftId=${encodeURIComponent(shiftId)}`),
     enabled,
     retry: false,
