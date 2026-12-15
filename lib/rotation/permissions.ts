@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { user as userTable } from "@/lib/db/schema";
 import type { User } from "@/lib/auth";
-import { getCalendarAccess } from "@/lib/auth/permissions";
+import { getCalendarAccess, getUserAccessibleCalendars } from "@/lib/auth/permissions";
 import { isAdmin, siteAdminCanEditCalendar } from "@/lib/auth/admin";
 import { isAuthEnabled } from "@/lib/auth/feature-flags";
 
@@ -33,4 +33,12 @@ export async function canAdministerRotationMembership(
   if (!isAuthEnabled()) return true;
   if (!userId || !isAdmin(loadUser(userId))) return false;
   return canManageRotations(userId, calendarId);
+}
+
+/** [fork] SPEC 12.57: whether the caller manages rotations in any calendar (same set as /api/rotations/calendars). */
+export async function managesAnyRotations(userId: string | null | undefined): Promise<boolean> {
+  for (const { id } of await getUserAccessibleCalendars(userId)) {
+    if (await canManageRotations(userId, id)) return true;
+  }
+  return false;
 }

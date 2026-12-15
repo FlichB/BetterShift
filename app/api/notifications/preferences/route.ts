@@ -8,6 +8,7 @@ import type { NotificationSettings } from "@/lib/notify/types";
 import { isOutlookConfigured } from "@/lib/outlook/config";
 import { outlookWorker } from "@/lib/outlook/worker"; // [fork] SPEC 12.52
 import { readJson } from "@/lib/rotation/http";
+import { managesAnyRotations } from "@/lib/rotation/permissions"; // [fork] SPEC 12.57
 
 const notFound = () => NextResponse.json({ error: "notFound" }, { status: 404 });
 const unauthorized = () => NextResponse.json({ error: "forbidden" }, { status: 401 });
@@ -16,7 +17,11 @@ export async function GET(request: NextRequest) {
   if (!isAuthEnabled()) return notFound();
   const user = await getSessionUser(request.headers);
   if (!user) return unauthorized();
-  const body: NotificationSettings = { configured: isOutlookConfigured(), preferences: getPreferences(user.id) };
+  const body: NotificationSettings = {
+    configured: isOutlookConfigured(),
+    preferences: getPreferences(user.id),
+    managesRotations: await managesAnyRotations(user.id), // [fork] SPEC 12.57
+  };
   return NextResponse.json(body);
 }
 
@@ -35,7 +40,11 @@ export async function PUT(request: NextRequest) {
     othersVacations: input.othersVacations ?? stored.othersVacations,
     noExperienced: input.noExperienced ?? stored.noExperienced,
   };
-  const body: NotificationSettings = { configured: isOutlookConfigured(), preferences: setPreferences(user.id, preferences) };
+  const body: NotificationSettings = {
+    configured: isOutlookConfigured(),
+    preferences: setPreferences(user.id, preferences),
+    managesRotations: await managesAnyRotations(user.id), // [fork] SPEC 12.57
+  };
   outlookWorker.kick(); // [fork] SPEC 12.52: "othersVacations" changes the invitees of team events
   return NextResponse.json(body);
 }
