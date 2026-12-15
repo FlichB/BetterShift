@@ -2191,6 +2191,7 @@
     "mine": "Le mie ferie",
     "requests": "Richieste aperte",
     "calendar": "Calendario ferie",
+    "calendarReadOnly": "Ferie e richieste del team – per coordinarsi. Solo l'amministrazione può modificarle.",
     "request": "Richiedi ferie",
     "requestStaffing": "Per {count, plural, one {# giorno lavorativo} other {# giorni lavorativi}} il team sarebbe sotto organico ({dates}). Decide la gestione.",
     "enter": "Inserisci ferie",

@@ -25,6 +25,7 @@ import { ReasonDialog } from "@/components/vacation/reason-dialog";
 import { CalendarNavigation, VacationCalendar, YearSwitcher } from "@/components/vacation/vacation-calendar";
 import { VacationDetailsDialog } from "@/components/vacation/details-dialog";
 import { todayLocal } from "@/components/vacation/use-vacation-format";
+import { colleagueView } from "@/lib/vacation/colleague"; // [fork] SPEC 12.58
 import { personLabel } from "@/lib/people/names"; // [fork] SPEC 12.49
 import { calendarWindow, focusWithYear, navYear, windowYears, type VacationCalendarView } from "@/lib/vacation/calendar-window";
 
@@ -54,7 +55,9 @@ export function VacationsPanel() {
   const board = useVacationBoard(year);
   // The board loads per calendar year; a window across the turn of the year needs the other year too.
   const otherYear = windowYears(calendarWindow(view, focus)).find((y) => y !== year);
-  const otherBoard = useVacationBoard(otherYear ?? year, otherYear !== undefined && board.data?.isManager === true);
+  // [fork] SPEC 12.58: staff with an Urlaubskalender navigate across the year too.
+  const hasCalendar = (board.data?.isManager ?? false) || (board.data?.calendarPeople.length ?? 0) > 0;
+  const otherBoard = useVacationBoard(otherYear ?? year, otherYear !== undefined && hasCalendar);
   const calendarRef = useRef<HTMLElement>(null);
   const [highlight, setHighlight] = useState<{ id: string } | null>(null);
   const [details, setDetails] = useState<{ id: string; open: boolean } | null>(null);
@@ -228,10 +231,23 @@ export function VacationsPanel() {
     list.map((v) => <VacationCard key={v.id} vacation={v} mode={mode} busy={busy} onAction={act(v)} />);
   // Approved vacations the Verwaltung can still change or cancel; the rest is visible in the calendar.
   const editable = (data?.team ?? []).filter((v) => vacationActions(v, "team", today).length > 0);
-  const team = [...new Map([...(data?.team ?? []), ...(otherYear !== undefined ? (otherBoard.data?.team ?? []) : [])].map((v) => [v.id, v])).values()];
-  // Calendar entries act like their card: an open request decides, everything else is a team entry.
-  const detailsMode = (v: VacationView): VacationCardMode => (data?.requests.some((r) => r.id === v.id) ? "request" : "team");
-  const detailsVacation = details && (data?.requests.find((v) => v.id === details.id) ?? team.find((v) => v.id === details.id));
+  const boards = [data, otherYear !== undefined ? otherBoard.data : undefined].filter((b): b is NonNullable<typeof b> => Boolean(b));
+  const byId = <T extends { id: string }>(list: T[]) => [...new Map(list.map((v) => [v.id, v])).values()];
+  const team = byId(boards.flatMap((b) => b.team));
+  const mineShown = byId(boards.flatMap((b) => b.mine)).filter((v) => v.status === "pending" || v.status === "approved");
+  // [fork] SPEC 12.58: the calendar shows the managed team, the caller's own entries and read-only colleagues.
+  const entries = byId([...team, ...mineShown, ...boards.flatMap((b) => b.colleagues).map(colleagueView)]);
+  // Calendar entries act like their card: an open request decides, a team entry is edited, the
+  // caller's own entry offers their own actions, a colleague's entry only shows.
+  const detailsMode = (v: VacationView): VacationCardMode =>
+    data?.requests.some((r) => r.id === v.id)
+      ? "request"
+      : team.some((x) => x.id === v.id)
+        ? "team"
+        : mineShown.some((x) => x.id === v.id)
+          ? "mine"
+          : "colleague";
+  const detailsVacation = details && (data?.requests.find((v) => v.id === details.id) ?? entries.find((v) => v.id === details.id));
   const showInCalendar = (v: VacationView) => {
     setView("weeks");
     setFocus(v.startDate);
@@ -241,8 +257,8 @@ export function VacationsPanel() {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* The Verwaltung gets the year control above the Urlaubskalender instead. */}
-      {!data?.isManager && <YearSwitcher year={year} onChange={(y) => setFocus(focusWithYear(view, focus, y))} />}
+      {/* Whoever sees the Urlaubskalender gets the year control above it instead. */}
+      {data && !hasCalendar && <YearSwitcher year={year} onChange={(y) => setFocus(focusWithYear(view, focus, y))} />}
 
       {board.isError && !data ? (
         <div className="flex flex-col items-start gap-2.5">
@@ -287,27 +303,32 @@ export function VacationsPanel() {
                   ))
                 )}
               </section>
+            </>
+          )}
 
-              <section ref={calendarRef} className="flex scroll-mt-4 flex-col gap-2.5">
-                <div className="flex items-center justify-between gap-2">
-                  <SectionLabel className="mb-0">{t("vacation.calendar")}</SectionLabel>
+          {hasCalendar && (
+            <section ref={calendarRef} className="flex scroll-mt-4 flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <SectionLabel className="mb-0">{t("vacation.calendar")}</SectionLabel>
+                {data.isManager && (
                   <Button size="sm" variant="outline" onClick={() => openSheet("enter")}>
                     <CalendarPlus className="size-4" />
                     {t("vacation.enter")}
                   </Button>
-                </div>
-                <CalendarNavigation view={view} focus={focus} onViewChange={setView} onFocusChange={setFocus} />
-                <VacationCalendar
-                  view={view}
-                  focus={focus}
-                  people={data.people}
-                  team={team}
-                  highlightId={highlight?.id ?? null}
-                  onOpen={(v) => setDetails({ id: v.id, open: true })}
-                />
-                {cards(editable, "team")}
-              </section>
-            </>
+                )}
+              </div>
+              {!data.isManager && <p className="text-[13px] text-fg-secondary">{t("vacation.calendarReadOnly")}</p>}
+              <CalendarNavigation view={view} focus={focus} onViewChange={setView} onFocusChange={setFocus} />
+              <VacationCalendar
+                view={view}
+                focus={focus}
+                people={data.calendarPeople}
+                team={entries}
+                highlightId={highlight?.id ?? null}
+                onOpen={(v) => setDetails({ id: v.id, open: true })}
+              />
+              {data.isManager && cards(editable, "team")}
+            </section>
           )}
         </>
       )}

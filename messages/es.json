@@ -2191,6 +2191,7 @@
     "mine": "Mis vacaciones",
     "requests": "Solicitudes abiertas",
     "calendar": "Calendario de vacaciones",
+    "calendarReadOnly": "Vacaciones y solicitudes del equipo – para coordinarse. Solo la administración puede modificarlas.",
     "request": "Solicitar vacaciones",
     "requestStaffing": "En {count, plural, one {# día laborable} other {# días laborables}} el equipo quedaría sin personal suficiente ({dates}). La administración decide.",
     "enter": "Registrar vacaciones",

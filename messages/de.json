@@ -2191,6 +2191,7 @@
     "mine": "Meine Urlaube",
     "requests": "Offene Anträge",
     "calendar": "Urlaubskalender",
+    "calendarReadOnly": "Urlaube und Anträge im Team – zur Abstimmung. Ändern kann sie nur die Verwaltung.",
     "request": "Urlaub beantragen",
     "requestStaffing": "An {count, plural, one {# Werktag} other {# Werktagen}} wäre das Team unterbesetzt ({dates}). Die Verwaltung entscheidet.",
     "enter": "Urlaub eintragen",

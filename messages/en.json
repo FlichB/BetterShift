@@ -2191,6 +2191,7 @@
     "mine": "My vacations",
     "requests": "Open requests",
     "calendar": "Vacation calendar",
+    "calendarReadOnly": "Team vacations and requests – for coordination. Only the administration can change them.",
     "request": "Request vacation",
     "requestStaffing": "On {count, plural, one {# weekday} other {# weekdays}} the team would be understaffed ({dates}). The managers decide.",
     "enter": "Enter vacation",

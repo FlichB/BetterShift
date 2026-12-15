@@ -2191,6 +2191,7 @@
     "mine": "Mes congés",
     "requests": "Demandes ouvertes",
     "calendar": "Calendrier des congés",
+    "calendarReadOnly": "Congés et demandes de l'équipe – pour se coordonner. Seule l'administration peut les modifier.",
     "request": "Demander un congé",
     "requestStaffing": "Sur {count, plural, one {# jour ouvré} other {# jours ouvrés}}, l'équipe serait en sous-effectif ({dates}). La gestion décide.",
     "enter": "Saisir un congé",

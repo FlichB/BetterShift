@@ -76,7 +76,7 @@ const STATUS_TONE: Record<VacationStatus, "neutral" | "brand" | "success" | "dan
   cancelled: "neutral",
 };
 
-export type VacationCardMode = "mine" | "request" | "team";
+export type VacationCardMode = "mine" | "request" | "team" | "colleague";
 export type VacationCardAction =
   | "withdraw"
   | "requestChange"
@@ -108,6 +108,9 @@ export function vacationActions(vacation: VacationView, mode: VacationCardMode, 
     case "team":
       if (pendingChange) return [];
       return [...(changeable ? ["edit" as const] : []), ...(cancellable ? ["cancel" as const] : [])];
+    case "colleague":
+      // [fork] SPEC 12.58: a colleague's entry is read-only.
+      return [];
   }
 }
 

@@ -2191,6 +2191,7 @@
     "mine": "Moje dovolené",
     "requests": "Otevřené žádosti",
     "calendar": "Kalendář dovolených",
+    "calendarReadOnly": "Dovolené a žádosti týmu – pro domluvu. Měnit je může jen správa.",
     "request": "Požádat o dovolenou",
     "requestStaffing": "V {count, plural, one {# pracovním dni} few {# pracovních dnech} other {# pracovních dnech}} by tým byl nedostatečně obsazen ({dates}). Rozhodne správa.",
     "enter": "Zapsat dovolenou",
